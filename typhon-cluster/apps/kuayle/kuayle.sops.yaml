@@ -1,0 +1,39 @@
+# The secrets of Kuayle. The password is hex, because DATABASE_URL holds it
+# as it is.
+# - POSTGRES_PASSWORD is the password of the user kuayle. DATABASE_URL uses
+#   it for the migrations and the server.
+# - JWT_SECRET signs the sessions. Kuayle also makes the keys of the backups
+#   and of the imports from it, so do not change it.
+apiVersion: v1
+kind: Secret
+metadata:
+    name: kuayle
+type: Opaque
+stringData:
+    POSTGRES_PASSWORD: ENC[AES256_GCM,data:v5Bluh5I78ks0nEy9QezSG/xvYCkMvqyPi3qTBfhFWfwBezWaUA4rltLPEuiDXy/,iv:0yF8afVCrSTlkDvSmPGJsCEeeY1nCo/XQoU2YoxrUA8=,tag:jXAbliOYFpq59ZuOPJzuPA==,type:str]
+    DATABASE_URL: ENC[AES256_GCM,data:l96FeDwY/BgF+35q5BIs5PpzTo/nhsAOqwCchhMuUTHufCDmkAUjW+k6R8DEXjj68PvdK7D2QD9e2Dp6lcwt/E5IqnfO3UOvs8U1CKdXno6FHv4dL9UOfpFr4OloyNy0OpgHAMn0ag==,iv:2QoxBoJddeCAzzNsofoGj1/4QFq6OOBkB7VZfOQ26YY=,tag:2Gf53od9R2CPCqZQpic2UA==,type:str]
+    JWT_SECRET: ENC[AES256_GCM,data:utf4O/B2iJCx7SCd70NIuO+snB+uv6VajXp4Qx6VJPcqNoFSDeGipUk3NfYkEYX1kfovPgoZvUlzScGSu0ipsQ==,iv:rnhbrEP0ZNt2bqIRJ8CBFMU5+B4txtaxCDNDIGq+laU=,tag:ejvHVLAywVlzcJYxeXyGwA==,type:str]
+sops:
+    age:
+        - enc: |
+            -----BEGIN AGE ENCRYPTED FILE-----
+            YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBrd1ZyWS9oS0tEdnp6OThX
+            TWdOcG5BMDl0TUdNVTU3a2JFekRpd0M3UFhnCkV4ZFRSN055dzUzU0hKOUpZeVJv
+            MlFRbW5oQ1RQUkNiRHdWbktwVVdQSnMKLS0tIDArVDJkd2VkOWNEOUdmK2hZbG9N
+            QWF1WGlkZkVFZWxjVlV2bFF2d25GSkEKX3yTkrvIo9Ifn6bdNsnRikyQ2dy9aWu1
+            VzQZeprz84mcOGEdC5WlgXpqwjSoH46d7DPpiJdj63asZC6fGMW6NA==
+            -----END AGE ENCRYPTED FILE-----
+          recipient: age1dj7cjpt7nmnm89sn5e6evshkkc6zacga8eazkce5eww789clw9jq5tlp4d
+        - enc: |
+            -----BEGIN AGE ENCRYPTED FILE-----
+            YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBmK3JOVExsZE81TWJKeXl4
+            RnVwQ3BPelVjSVlNR2dTWmVNa29ONFptMVY4Cit1V1VIY3hLMnMyMDVJRXVIMW1w
+            NzJ4RzBIZTVUYzRWVEQvb2h1ejlIU3cKLS0tIDhKWFN4aUFJYTJTVDhiNStDWk9l
+            c1VNWk1EMlluYWkrVFRZdVJtbUpzbGMKI9XpvZYb3QNVIvapmtxTbMhqK2cAhXsO
+            oPhKSnQCF8W88ogCQoW1BekWb6ha4hUq4+fo/iaaWdtf6yVd9RmdnA==
+            -----END AGE ENCRYPTED FILE-----
+          recipient: age1zzl2a35end05nnw7ajecjyk3zz46azqjnhq09h63k9yjhznua3yqvqmcwk
+    encrypted_regex: ^(data|stringData)$
+    lastmodified: "2026-11-28T18:10:59Z"
+    mac: ENC[AES256_GCM,data:YW5mXBTN8ZeqJhpEYeEA0X9jJEs1l/GKVQgkJpj8ee1bfbXBQhgivabu78ieBxb+muhOnLVBGLFlemnTiWrSz/LvMltdlSvOC1oExMSgdy5uD4VZfLtJo/KOYQ+81IvpOIexu5zbt4V6PvbK38THG2GGZrf3b7CqD2pNI0ZCHY8=,iv:RimVc7VorS+vtGC6aTVqsL/LhuIrzqFgmtSbjAJUzM4=,tag:aDDpz59j3DdlbG4S6eYfDA==,type:str]
+    version: 3.13.3

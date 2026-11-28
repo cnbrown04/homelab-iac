@@ -9,6 +9,7 @@ resources:
   - jackett
   - jellyfin
   - karakeep
+  - kuayle
   - prowlarr
   - qbittorrent
   - radarr

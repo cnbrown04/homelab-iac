@@ -296,6 +296,21 @@ the cluster.
     superuser. Keep it on 17, because the image of Tuff has `pg_dump` 17.
   - The uploads and the dumps before each migration are in
     `/lethe/k8s/tuff/{storage,backups}`. User 1000 owns them.
+- Kuayle is at `kuayle.buildwithcaleb.com`, with the Pangolin login in front
+  of its own login. The owner tests it as an issue tracker.
+  - Registration is open until the owner turns it off in Settings, so its
+    Pangolin resource must keep SSO on.
+  - Each workspace sets its own OIDC in Workspace settings -> SSO. The page
+    shows the callback URL for Pocket ID.
+  - The API and the web container (Caddy with the UI) are two containers in
+    one pod. An init container runs the migrations, because the server does
+    not run them.
+  - The server needs `REDIS_URL`, but it does not use Redis. So no Redis runs.
+  - Postgres 17 is a pod, not PlanetScale, because Kuayle is a test. Keep it
+    on 17, because the API image has `pg_dump` 17.
+  - The uploads and the backups are in `/lethe/k8s/kuayle/{uploads,backups}`.
+    User 1000 owns them. `JWT_SECRET` also makes the key of the backups, so
+    do not change it.
 - The Flux Operator manages the Flux controllers through the FluxInstance
   `flux` in `typhon-cluster/infrastructure/configs/flux/`. It has no
   `spec.sync`, because `typhon-cluster/flux/sync.yaml` keeps the source. The
