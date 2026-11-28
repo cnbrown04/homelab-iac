@@ -303,14 +303,14 @@ pangolin_blueprint_resources:
           method: http
           hostname: "{{ pangolin_typhon_target }}"
           port: 80
-    # Kuayle has its own login, but registration is open until the owner
-    # turns it off. Keep SSO on.
+    # Kuayle logs in with Pocket ID, with its password, and with its passkeys.
+    # The owner exists and registration is off, so SSO is off.
     kuayle:
       name: Kuayle
       mode: http
       full-domain: kuayle.buildwithcaleb.com
       auth:
-        sso-enabled: true
+        sso-enabled: false
       targets:
         - site: "{{ pangolin_typhon_site }}"
           method: http

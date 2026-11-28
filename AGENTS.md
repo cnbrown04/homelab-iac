@@ -296,12 +296,19 @@ the cluster.
     superuser. Keep it on 17, because the image of Tuff has `pg_dump` 17.
   - The uploads and the dumps before each migration are in
     `/lethe/k8s/tuff/{storage,backups}`. User 1000 owns them.
-- Kuayle is at `kuayle.buildwithcaleb.com`, with the Pangolin login in front
-  of its own login. The owner tests it as an issue tracker.
-  - Registration is open until the owner turns it off in Settings, so its
-    Pangolin resource must keep SSO on.
-  - Each workspace sets its own OIDC in Workspace settings -> SSO. The page
-    shows the callback URL for Pocket ID.
+- Kuayle is at `kuayle.buildwithcaleb.com`, with no Pangolin login. The owner
+  tests it as an issue tracker.
+  - Kuayle logs in with Pocket ID, with the password, and with the passkeys.
+    Registration is off (`DISABLE_REGISTRATION`). `SYSADMINS` holds the user
+    ID of the owner.
+  - The variables `SSO_OIDC_*` give the workspace `caleb-brown` its OIDC, so
+    the SSO page of the workspace is read-only.
+  - The Pocket ID client `kuayle` is a confidential client with PKCE. Only
+    `homelab_admin` can use it. The owner made it by hand.
+  - A new Pocket ID user gets an account with the role `member`. An existing
+    account links Pocket ID in Settings -> Profile, after a password login.
+    SSO is not required, so the password login stays for when Pocket ID is
+    down.
   - The API and the web container (Caddy with the UI) are two containers in
     one pod. An init container runs the migrations, because the server does
     not run them.
