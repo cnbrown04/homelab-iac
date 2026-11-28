@@ -298,6 +298,9 @@ the cluster.
     `/lethe/k8s/tuff/{storage,backups}`. User 1000 owns them.
 - Kuayle is at `kuayle.buildwithcaleb.com`, with no Pangolin login. The owner
   tests it as an issue tracker.
+  - Kuayle is off (`replicas: 0`, also its Postgres), until upstream answers
+    the feature request for an instance-wide SSO. Its data stays on its
+    volumes. To start it, set `replicas: 1` and put back its monitor site.
   - Kuayle logs in with Pocket ID, with the password, and with the passkeys.
     Registration is off (`DISABLE_REGISTRATION`). `SYSADMINS` holds the user
     ID of the owner.
@@ -309,6 +312,9 @@ the cluster.
     account links Pocket ID in Settings -> Profile, after a password login.
     SSO is not required, so the password login stays for when Pocket ID is
     down.
+  - An SSO session works only in `caleb-brown`. It cannot change the
+    passkeys, the profile, or make a workspace. Use the password login for
+    these.
   - The API and the web container (Caddy with the UI) are two containers in
     one pod. An init container runs the migrations, because the server does
     not run them.

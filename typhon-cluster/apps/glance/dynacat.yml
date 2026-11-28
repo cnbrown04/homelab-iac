@@ -697,10 +697,12 @@ pages:
                 url: https://tuff.buildwithcaleb.com
                 check-url: http://tuff.tuff.svc.cluster.local/health
                 icon: https://cdn.jsdelivr.net/gh/usetuff/tuff@v1.1.0/web/public/icon.svg
-              - title: Kuayle
-                url: https://kuayle.buildwithcaleb.com
-                check-url: http://kuayle.kuayle.svc.cluster.local/health
-                icon: https://cdn.jsdelivr.net/gh/carbogninalberto/kuayle@v0.4.4/UI/static/favicon.svg
+              # Kuayle is off (replicas 0). Put the site back when it starts
+              # again.
+              # - title: Kuayle
+              #   url: https://kuayle.buildwithcaleb.com
+              #   check-url: http://kuayle.kuayle.svc.cluster.local/health
+              #   icon: https://cdn.jsdelivr.net/gh/carbogninalberto/kuayle@v0.4.4/UI/static/favicon.svg
 
           # check-url tests the service on the network of the homelab, where
           # the cluster can reach it.

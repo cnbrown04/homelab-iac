@@ -7,7 +7,8 @@ kind: Deployment
 metadata:
   name: postgres
 spec:
-  replicas: 1
+  # Off while Kuayle is off. Set 1 to start it again.
+  replicas: 0
   strategy:
     type: Recreate
   selector:
