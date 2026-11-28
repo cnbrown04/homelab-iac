@@ -290,28 +290,14 @@ pangolin_blueprint_resources:
           method: http
           hostname: "{{ pangolin_typhon_target }}"
           port: 80
-    # Tuff has its own login and "Sign in with GitHub". It cannot use Pocket
-    # ID, so the Pangolin login is in front. The first visitor of the setup
-    # link becomes the owner. Keep SSO on.
+    # Tuff logs in with Pocket ID, with its password login, and with GitHub.
+    # The owner exists and sign-up is closed, so SSO is off.
     tuff:
       name: Tuff
       mode: http
       full-domain: tuff.buildwithcaleb.com
       auth:
-        sso-enabled: true
-      targets:
-        - site: "{{ pangolin_typhon_site }}"
-          method: http
-          hostname: "{{ pangolin_typhon_target }}"
-          port: 80
-    # HolyArrs has its own login, but the first visitor makes the owner
-    # account. Keep SSO on.
-    holyarrs:
-      name: HolyArrs
-      mode: http
-      full-domain: holyarrs.buildwithcaleb.com
-      auth:
-        sso-enabled: true
+        sso-enabled: false
       targets:
         - site: "{{ pangolin_typhon_site }}"
           method: http
