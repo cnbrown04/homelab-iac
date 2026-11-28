@@ -329,6 +329,11 @@ the cluster.
     in front of its Pocket ID login. The secret `flux-web-config` holds its
     OIDC client. Members of the Pocket ID group `homelab_admin` get the role
     `flux-web-admin`.
+  - A GitHub webhook calls the Receiver `homelab-iac` on each push, at
+    `flux-webhook.buildwithcaleb.com/hook/<path>`. Then Flux fetches the
+    repository at once. The Pangolin resource has no login, because the
+    Receiver checks the HMAC signature with the token in
+    `webhook-token.sops.yaml`.
 - A NetworkPolicy with `namespaceSelector: {}` does not let the Gateway in.
   The Gateway uses the Cilium identity `ingress`. Add a CiliumNetworkPolicy
   with `fromEntities: [ingress]`.

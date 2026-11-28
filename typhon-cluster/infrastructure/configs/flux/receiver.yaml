@@ -1,0 +1,62 @@
+# The GitHub webhook of homelab-iac. On each push, GitHub calls the Receiver,
+# and source-controller fetches the GitRepository at once. Then each
+# Kustomization applies the new revision. The interval of 5m stays, for when
+# a webhook fails.
+# - The Receiver checks the HMAC signature of each request with the token in
+#   webhook-token.sops.yaml. So the Pangolin resource has no login.
+# - The URL is https://flux-webhook.buildwithcaleb.com plus the path in
+#   status.webhookPath. The path is a hash of the token, the name, and the
+#   namespace.
+apiVersion: notification.toolkit.fluxcd.io/v1
+kind: Receiver
+metadata:
+  name: homelab-iac
+spec:
+  type: github
+  events: [ping, push]
+  secretRef:
+    name: webhook-token
+  resources:
+    - apiVersion: source.toolkit.fluxcd.io/v1
+      kind: GitRepository
+      name: homelab-iac
+---
+# Only the path /hook/ goes to the Receiver.
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: flux-webhook
+spec:
+  parentRefs:
+    - name: main
+      namespace: gateway
+  hostnames:
+    - flux-webhook.buildwithcaleb.com
+  rules:
+    - matches:
+        - path:
+            type: PathPrefix
+            value: /hook/
+      backendRefs:
+        - name: webhook-receiver
+          port: 80
+---
+# The NetworkPolicy allow-webhooks of Flux allows port 9292 from each
+# namespace. The Gateway sends traffic with the Cilium identity "ingress",
+# not from a namespace, so that policy drops it. This policy lets the Gateway
+# in.
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: webhook-receiver-gateway
+spec:
+  endpointSelector:
+    matchLabels:
+      app: notification-controller
+  ingress:
+    - fromEntities:
+        - ingress
+      toPorts:
+        - ports:
+            - port: "9292"
+              protocol: TCP

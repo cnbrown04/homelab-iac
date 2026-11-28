@@ -1,0 +1,33 @@
+# The HMAC token of the GitHub webhook of homelab-iac. The secret of the
+# webhook in GitHub holds the same value.
+apiVersion: v1
+kind: Secret
+metadata:
+    name: webhook-token
+type: Opaque
+stringData:
+    token: ENC[AES256_GCM,data:Go0HPwFoX88rbXv2KZvxOyDA3/5yDc45HmrXl/B8PXN8ol9AaURM1+aEs6RALUVcNqfcvSl+5oETq8bS1pxBkw==,iv:aagdxQs2lQgTRwVTxNC6IjzaqaqDycf6kdv/VmVMFAY=,tag:IsDFNQqvMlrFWoc2S5YVGQ==,type:str]
+sops:
+    age:
+        - enc: |
+            -----BEGIN AGE ENCRYPTED FILE-----
+            YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSAvMThXekc3RlU2dEJGNnJz
+            RnpEeWlOM3BpNloxbG5rcHB6Uy9hekU2QlhvCmNoUHlwWjZTbXludlNuanFoNWhq
+            VVNYY05oYVFtVkNFRHh6dm9PNGcrMlUKLS0tIHNuTCtSZVBRMWtqR2swbjRIOFd6
+            SzJtL3Y4Mk1lcDRMRFZkOU9adUlneW8Ktm5bvcnbHJ+5+cTFLkIisXqdyriyilNa
+            bTDmmLZFGfmYPwDIWXO6vMbdk7QmuFRULTvJX+seHeeDnBzdxMRMMw==
+            -----END AGE ENCRYPTED FILE-----
+          recipient: age1dj7cjpt7nmnm89sn5e6evshkkc6zacga8eazkce5eww789clw9jq5tlp4d
+        - enc: |
+            -----BEGIN AGE ENCRYPTED FILE-----
+            YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBtU2ExZ0p0dklVMVhWZk45
+            WS9XWFFnU1BDVEN4Q0JPcTV0T3RrS3FsUXdVCml1SzN5d0VsZmQzMWJjSzF5RnVr
+            Tm1XdG94SHpDeklpQ2NnWG9tQzQ3TG8KLS0tIEk1emhHaTg5V2VvSmNHb2FNa2F0
+            bTlMY3Z1MlNOSGFEZTVFelk5bTRDZjgK28OCxUTs3MOYeD9HJ0FO5jm0n7cakr8m
+            kqoOnlw/fbHRPagp6/UMgqhatTNPs4Gl5VgWbOv6VukzYmaJUVZZWw==
+            -----END AGE ENCRYPTED FILE-----
+          recipient: age1zzl2a35end05nnw7ajecjyk3zz46azqjnhq09h63k9yjhznua3yqvqmcwk
+    encrypted_regex: ^(data|stringData)$
+    lastmodified: "2026-11-28T18:29:13Z"
+    mac: ENC[AES256_GCM,data:5vnG8fuyWV0xh2el1WV+Tit+IXWx4oWIrhP8BHBz+c01h0wwppSPfRFpr7vK6BP0KvHydgG4RW+IcMPhuogauMuLW80vXM7YvqqyoA1R7SoYFrBc2s7MbcD/XGDR3xNUS8/QE/2Aik+SR+pbx6SWFewEDuUXSf0RQZcpg9NWLmQ=,iv:qABUPmqJzHT5L9YO7i0A83dA84kFLd+Zfs9ZUI2TeR8=,tag:7YFoVPKNOOQlwEzve6XZvw==,type:str]
+    version: 3.13.3

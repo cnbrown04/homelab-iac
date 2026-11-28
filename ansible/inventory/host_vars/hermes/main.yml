@@ -251,6 +251,20 @@ pangolin_blueprint_resources:
           method: http
           hostname: "{{ pangolin_typhon_target }}"
           port: 80
+    # The GitHub webhook of Flux. GitHub cannot pass the Pangolin login, so
+    # SSO is off. The Receiver checks the HMAC signature of each request, and
+    # the HTTPRoute sends only /hook/ to it.
+    flux-webhook:
+      name: Flux webhook
+      mode: http
+      full-domain: flux-webhook.buildwithcaleb.com
+      auth:
+        sso-enabled: false
+      targets:
+        - site: "{{ pangolin_typhon_site }}"
+          method: http
+          hostname: "{{ pangolin_typhon_target }}"
+          port: 80
     # Termix logs in with Pocket ID only. Registration and the password login
     # are off in its admin UI, so SSO is off. Keep them off: the pod reaches
     # SSH, RDP, and VNC on each node of the tailnet.
