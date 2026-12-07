@@ -1001,8 +1001,8 @@ also change the dashboard in the same change.
   of the config.
 
 - The widget "Alerts" (`lab-templates.alerts`) shows only problems: SMART,
-  ZFS, the Proxmox nodes and storage, and Flux. The page Home shows it only
-  when it has a problem or an error.
+  ZFS, the Proxmox nodes and storage, and Flux. The pages Home and Homelab
+  show it only when it has a problem or an error.
   - Each check is a fixed subrequest. The SMART API of Proxmox takes
     `/dev/sdX` only. When a node or a disk or a pool changes, change the
     subrequests and the lines of the template together.

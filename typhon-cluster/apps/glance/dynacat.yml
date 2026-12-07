@@ -56,15 +56,11 @@ document:
     .newsletter-issue .rss-detailed-thumbnail > * { height: 14rem; }
     .newsletter-issue .rss-detailed-description { -webkit-line-clamp: 4; line-clamp: 4; }
     .newsletter-issue .attachments { display: none; }
-    /* The alerts. A warning is Catppuccin peach. "No problems found" shows
-       only when the list is empty. The banner on the page Home hides when
-       the list is empty, but not when the widget has an error. */
+    /* The alerts. A warning is Catppuccin peach. The widget hides when the
+       list is empty, but not when the widget has an error. */
     .alert-warn { color: hsl(23 92% 75%); }
     [data-scheme="light"] .alert-warn { color: hsl(22 99% 52%); }
-    .alerts-ok { display: none; }
-    .alerts-list:not(:has(li)) + .alerts-ok { display: block; }
-    .alerts-banner:has(.alerts-ok):not(:has(.alerts-list li)) { display: none; }
-    .alerts-banner .alerts-note { display: none; }
+    .alerts:has(.alerts-list):not(:has(.alerts-list li)) { display: none; }
     /* glance-k8s draws a server icon for each node. The mask shows the Talos
        logo in its place, in the color of the state of the node. */
     .typhon-nodes .server-icon path { display: none; }
@@ -250,9 +246,8 @@ lab-templates:
     </ul>
     {{ end }}
 
-  # The alerts of the homelab. The widget shows only the problems. The page
-  # Homelab shows it with "No problems found". The page Home shows it only
-  # when it has a problem or an error, through the class alerts-banner.
+  # The alerts of the homelab. The widget shows only when it has a problem
+  # or an error. The class alerts hides it when the list is empty.
   #
   # Each check is a subrequest, because only a subrequest can skip the TLS
   # check of the Proxmox certificate. A template must not ask for a
@@ -267,6 +262,7 @@ lab-templates:
   alerts: &alerts
     type: custom-api
     title: Alerts
+    css-class: alerts
     cache: 10m
     url: https://10.0.1.120:8006/api2/json/cluster/resources
     allow-insecure: true
@@ -470,8 +466,6 @@ lab-templates:
       {{ template "flux" (.Subrequest "kustomizations") }}
       {{ template "flux" (.Subrequest "helmreleases") }}
       </ul>
-      <p class="alerts-ok color-positive">No problems found.</p>
-      <p class="alerts-note size-h6 color-subdue margin-top-10">SMART of 13 disks, the ZFS pools, the Proxmox nodes and storage, and Flux. Each 10 minutes.</p>
 
 pages:
   # The start page: a clock, a bar of links, search, Self-Host Weekly, Hacker
@@ -520,7 +514,6 @@ pages:
           # homelab has a problem.
           - <<: *alerts
             title: Homelab alerts
-            css-class: alerts-banner
 
           # A small bar of links. The style is in document.head.
           - type: html
