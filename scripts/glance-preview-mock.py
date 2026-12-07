@@ -232,7 +232,18 @@ class Handler(BaseHTTPRequestHandler):
         body = None
         if prefix in PROXMOX and rest == "api2/json/cluster/resources":
             kind = parse_qs(url.query).get("type", [""])[0]
-            body = {"data": PROXMOX[prefix].get(kind, [])}
+            # With no type, Proxmox gives each resource. The alerts use it.
+            if kind:
+                body = {"data": PROXMOX[prefix].get(kind, [])}
+            else:
+                body = {"data": [item for items in PROXMOX[prefix].values() for item in items]}
+        elif prefix in PROXMOX and rest.endswith("/disks/zfs/lethe"):
+            body = {"data": {
+                "name": "lethe", "state": "ONLINE", "errors": "No known data errors",
+                "scan": "scrub repaired 0B in 01:25:15 with 0 errors on "
+                        + datetime.now().strftime("%a %b %e %H:%M:%S %Y"),
+                "children": [],
+            }}
         elif prefix == "k8s":
             body = kubernetes("/" + rest)
         if body is None:

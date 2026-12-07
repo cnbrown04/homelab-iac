@@ -56,6 +56,15 @@ document:
     .newsletter-issue .rss-detailed-thumbnail > * { height: 14rem; }
     .newsletter-issue .rss-detailed-description { -webkit-line-clamp: 4; line-clamp: 4; }
     .newsletter-issue .attachments { display: none; }
+    /* The alerts. A warning is Catppuccin peach. "No problems found" shows
+       only when the list is empty. The banner on the page Home hides when
+       the list is empty, but not when the widget has an error. */
+    .alert-warn { color: hsl(23 92% 75%); }
+    [data-scheme="light"] .alert-warn { color: hsl(22 99% 52%); }
+    .alerts-ok { display: none; }
+    .alerts-list:not(:has(li)) + .alerts-ok { display: block; }
+    .alerts-banner:has(.alerts-ok):not(:has(.alerts-list li)) { display: none; }
+    .alerts-banner .alerts-note { display: none; }
     /* glance-k8s draws a server icon for each node. The mask shows the Talos
        logo in its place, in the color of the state of the node. */
     .typhon-nodes .server-icon path { display: none; }
@@ -241,6 +250,229 @@ lab-templates:
     </ul>
     {{ end }}
 
+  # The alerts of the homelab. The widget shows only the problems. The page
+  # Homelab shows it with "No problems found". The page Home shows it only
+  # when it has a problem or an error, through the class alerts-banner.
+  #
+  # Each check is a subrequest, because only a subrequest can skip the TLS
+  # check of the Proxmox certificate. A template must not ask for a
+  # subrequest that does not exist, so the list of calls is fixed:
+  # - disks-<node>: the SMART health and the wearout of each disk.
+  # - smart-<node>-<disk>: the SMART attributes of one disk. Proxmox takes
+  #   /dev/sdX only, not /dev/disk/by-id. When a node gets a new disk, add a
+  #   subrequest and a line in the template.
+  # - zfs-<node>: the health of each pool. zfs-<node>-<pool>: the errors,
+  #   the last scrub, and the error counters of each disk of one pool.
+  # The defines read the node and the disk from the URL of the request.
+  alerts: &alerts
+    type: custom-api
+    title: Alerts
+    cache: 10m
+    url: https://10.0.1.120:8006/api2/json/cluster/resources
+    allow-insecure: true
+    headers: &pve-pantheon
+      Authorization: "PVEAPIToken=glance@pve!glance=${secret:proxmox-pantheon-token}"
+    subrequests:
+      atlas: {url: "https://10.0.1.124:8006/api2/json/cluster/resources", allow-insecure: true, skip-json-validation: true, headers: &pve-atlas {Authorization: "PVEAPIToken=glance@pve!glance=${secret:proxmox-atlas-token}"}}
+      disks-atlas: {url: "https://10.0.1.124:8006/api2/json/nodes/atlas/disks/list", allow-insecure: true, skip-json-validation: true, headers: *pve-atlas}
+      disks-gaia: {url: "https://10.0.1.120:8006/api2/json/nodes/gaia/disks/list", allow-insecure: true, skip-json-validation: true, headers: *pve-pantheon}
+      disks-hyperion: {url: "https://10.0.1.120:8006/api2/json/nodes/hyperion/disks/list", allow-insecure: true, skip-json-validation: true, headers: *pve-pantheon}
+      disks-tartarus: {url: "https://10.0.1.120:8006/api2/json/nodes/tartarus/disks/list", allow-insecure: true, skip-json-validation: true, headers: *pve-pantheon}
+      disks-theia: {url: "https://10.0.1.120:8006/api2/json/nodes/theia/disks/list", allow-insecure: true, skip-json-validation: true, headers: *pve-pantheon}
+      smart-atlas-sda: {url: "https://10.0.1.124:8006/api2/json/nodes/atlas/disks/smart", parameters: {disk: /dev/sda}, allow-insecure: true, skip-json-validation: true, headers: *pve-atlas}
+      smart-gaia-sda: {url: "https://10.0.1.120:8006/api2/json/nodes/gaia/disks/smart", parameters: {disk: /dev/sda}, allow-insecure: true, skip-json-validation: true, headers: *pve-pantheon}
+      smart-gaia-sdb: {url: "https://10.0.1.120:8006/api2/json/nodes/gaia/disks/smart", parameters: {disk: /dev/sdb}, allow-insecure: true, skip-json-validation: true, headers: *pve-pantheon}
+      smart-gaia-sdc: {url: "https://10.0.1.120:8006/api2/json/nodes/gaia/disks/smart", parameters: {disk: /dev/sdc}, allow-insecure: true, skip-json-validation: true, headers: *pve-pantheon}
+      smart-gaia-sdd: {url: "https://10.0.1.120:8006/api2/json/nodes/gaia/disks/smart", parameters: {disk: /dev/sdd}, allow-insecure: true, skip-json-validation: true, headers: *pve-pantheon}
+      smart-gaia-sde: {url: "https://10.0.1.120:8006/api2/json/nodes/gaia/disks/smart", parameters: {disk: /dev/sde}, allow-insecure: true, skip-json-validation: true, headers: *pve-pantheon}
+      smart-gaia-sdf: {url: "https://10.0.1.120:8006/api2/json/nodes/gaia/disks/smart", parameters: {disk: /dev/sdf}, allow-insecure: true, skip-json-validation: true, headers: *pve-pantheon}
+      smart-gaia-sdg: {url: "https://10.0.1.120:8006/api2/json/nodes/gaia/disks/smart", parameters: {disk: /dev/sdg}, allow-insecure: true, skip-json-validation: true, headers: *pve-pantheon}
+      smart-gaia-sdh: {url: "https://10.0.1.120:8006/api2/json/nodes/gaia/disks/smart", parameters: {disk: /dev/sdh}, allow-insecure: true, skip-json-validation: true, headers: *pve-pantheon}
+      smart-hyperion-nvme0n1: {url: "https://10.0.1.120:8006/api2/json/nodes/hyperion/disks/smart", parameters: {disk: /dev/nvme0n1}, allow-insecure: true, skip-json-validation: true, headers: *pve-pantheon}
+      smart-tartarus-sda: {url: "https://10.0.1.120:8006/api2/json/nodes/tartarus/disks/smart", parameters: {disk: /dev/sda}, allow-insecure: true, skip-json-validation: true, headers: *pve-pantheon}
+      smart-tartarus-sdb: {url: "https://10.0.1.120:8006/api2/json/nodes/tartarus/disks/smart", parameters: {disk: /dev/sdb}, allow-insecure: true, skip-json-validation: true, headers: *pve-pantheon}
+      smart-theia-nvme0n1: {url: "https://10.0.1.120:8006/api2/json/nodes/theia/disks/smart", parameters: {disk: /dev/nvme0n1}, allow-insecure: true, skip-json-validation: true, headers: *pve-pantheon}
+      zfs-atlas: {url: "https://10.0.1.124:8006/api2/json/nodes/atlas/disks/zfs", allow-insecure: true, skip-json-validation: true, headers: *pve-atlas}
+      zfs-gaia: {url: "https://10.0.1.120:8006/api2/json/nodes/gaia/disks/zfs", allow-insecure: true, skip-json-validation: true, headers: *pve-pantheon}
+      zfs-hyperion: {url: "https://10.0.1.120:8006/api2/json/nodes/hyperion/disks/zfs", allow-insecure: true, skip-json-validation: true, headers: *pve-pantheon}
+      zfs-tartarus: {url: "https://10.0.1.120:8006/api2/json/nodes/tartarus/disks/zfs", allow-insecure: true, skip-json-validation: true, headers: *pve-pantheon}
+      zfs-theia: {url: "https://10.0.1.120:8006/api2/json/nodes/theia/disks/zfs", allow-insecure: true, skip-json-validation: true, headers: *pve-pantheon}
+      zfs-gaia-lethe: {url: "https://10.0.1.120:8006/api2/json/nodes/gaia/disks/zfs/lethe", allow-insecure: true, skip-json-validation: true, headers: *pve-pantheon}
+      kustomizations: {url: "https://kubernetes.default.svc/apis/kustomize.toolkit.fluxcd.io/v1/kustomizations", skip-json-validation: true, headers: {Authorization: "Bearer ${secret:kube-token}"}}
+      helmreleases: {url: "https://kubernetes.default.svc/apis/helm.toolkit.fluxcd.io/v2/helmreleases", skip-json-validation: true, headers: {Authorization: "Bearer ${secret:kube-token}"}}
+    template: |
+      {{/* A red dot is a fault. An orange dot is a warning or a failed check. */}}
+      {{ define "failed-call" }}
+      <li class="flex gap-10"><span class="alert-warn">●</span><div class="min-width-0"><div class="color-highlight">A check failed</div><div class="size-h6 color-subdue text-truncate">{{ .Response.Request.URL.Host }}{{ .Response.Request.URL.Path }} answered {{ .Response.Status }}{{ if eq .Response.StatusCode 200 }} with no data{{ end }}</div></div></li>
+      {{ end }}
+
+      {{/* The nodes and the storage, from /cluster/resources. */}}
+      {{ define "nodes" }}
+      {{ if ne .Response.StatusCode 200 }}{{ template "failed-call" . }}{{ else }}
+      {{ range .JSON.Array "data" }}
+      {{ if and (eq (.String "type") "node") (ne (.String "status") "online") }}
+      <li class="flex gap-10"><span class="color-negative">●</span><div class="min-width-0"><div class="color-highlight">{{ .String "node" }} is {{ .String "status" }}</div><div class="size-h6 color-subdue">Proxmox node</div></div></li>
+      {{ end }}
+      {{ if and (eq (.String "type") "storage") (eq (.String "status") "available") (gt (.Float "maxdisk") 0.0) }}
+      {{ $used := mul (div (.Float "disk") (.Float "maxdisk")) 100.0 }}
+      {{ if ge $used 90.0 }}
+      <li class="flex gap-10"><span class="alert-warn">●</span><div class="min-width-0"><div class="color-highlight">{{ .String "storage" }} on {{ .String "node" }} is {{ printf "%.0f" $used }}% full</div><div class="size-h6 color-subdue">Proxmox storage</div></div></li>
+      {{ end }}
+      {{ end }}
+      {{ end }}
+      {{ end }}
+      {{ end }}
+
+      {{/* The SMART health and the wearout of each disk of one node. */}}
+      {{ define "disks" }}
+      {{ $node := findSubmatch `/nodes/([^/]+)/` .Response.Request.URL.Path }}
+      {{ if ne .Response.StatusCode 200 }}{{ template "failed-call" . }}{{ else }}
+      {{ range .JSON.Array "data" }}
+      {{ $health := .String "health" }}
+      {{ $wearout := .String "wearout" }}
+      {{ if and (ne $health "PASSED") (ne $health "OK") }}
+      <li class="flex gap-10"><span class="{{ if or (eq $health "") (eq $health "UNKNOWN") }}alert-warn{{ else }}color-negative{{ end }}">●</span><div class="min-width-0"><div class="color-highlight">{{ $node }} {{ .String "devpath" }}: SMART health {{ if eq $health "" }}unknown{{ else }}{{ $health }}{{ end }}</div><div class="size-h6 color-subdue">{{ .String "model" }} · {{ .String "serial" }}</div></div></li>
+      {{ else if and (ne $wearout "N/A") (ne $wearout "") (le (.Int "wearout") 20) }}
+      <li class="flex gap-10"><span class="alert-warn">●</span><div class="min-width-0"><div class="color-highlight">{{ $node }} {{ .String "devpath" }}: {{ $wearout }}% of its life left</div><div class="size-h6 color-subdue">{{ .String "model" }} · {{ .String "serial" }}</div></div></li>
+      {{ end }}
+      {{ end }}
+      {{ end }}
+      {{ end }}
+
+      {{/* The SMART attributes of one disk. ATA gives a table. SAS and
+           NVMe give text. */}}
+      {{ define "smart" }}
+      {{ $name := printf "%s %s" (findSubmatch `/nodes/([^/]+)/` .Response.Request.URL.Path) (.Response.Request.URL.Query.Get "disk") }}
+      {{ if ne .Response.StatusCode 200 }}{{ template "failed-call" . }}{{ else }}
+      {{ range .JSON.Array "data.attributes" }}
+      {{ $id := .String "id" }}
+      {{ $raw := findSubmatch `^(\d+)` (.String "raw") }}
+      {{ if and (ne (.String "fail") "-") (ne (.String "fail") "") }}
+      <li class="flex gap-10"><span class="color-negative">●</span><div class="min-width-0"><div class="color-highlight">{{ $name }}: {{ .String "name" }} {{ .String "fail" }}</div><div class="size-h6 color-subdue">SMART attribute {{ $id }}, raw {{ .String "raw" }}</div></div></li>
+      {{ else if and (ne $raw "") (ne $raw "0") (or (eq $id "5") (eq $id "187") (eq $id "197") (eq $id "198") (eq $id "199")) }}
+      <li class="flex gap-10"><span class="{{ if or (eq $id "5") (eq $id "199") }}alert-warn{{ else }}color-negative{{ end }}">●</span><div class="min-width-0"><div class="color-highlight">{{ $name }}: {{ .String "name" }} {{ $raw }}</div><div class="size-h6 color-subdue">SMART attribute {{ $id }}{{ if eq $id "199" }}, often a bad cable{{ end }}</div></div></li>
+      {{ end }}
+      {{ end }}
+      {{ $text := .JSON.String "data.text" }}
+      {{ $defects := findSubmatch `grown defect list:\s*(\d+)` $text }}
+      {{ if and (ne $defects "") (ne $defects "0") }}
+      <li class="flex gap-10"><span class="alert-warn">●</span><div class="min-width-0"><div class="color-highlight">{{ $name }}: {{ $defects }} grown defects</div><div class="size-h6 color-subdue">SAS sectors that the disk moved</div></div></li>
+      {{ end }}
+      {{ $critical := findSubmatch `Critical Warning:\s*(0x[0-9a-fA-F]+)` $text }}
+      {{ if and (ne $critical "") (ne $critical "0x00") }}
+      <li class="flex gap-10"><span class="color-negative">●</span><div class="min-width-0"><div class="color-highlight">{{ $name }}: NVMe critical warning {{ $critical }}</div><div class="size-h6 color-subdue">Low spare, high temperature, worn out, or read-only</div></div></li>
+      {{ end }}
+      {{ $media := findSubmatch `Media and Data Integrity Errors:\s*([\d,]+)` $text }}
+      {{ if and (ne $media "") (ne $media "0") }}
+      <li class="flex gap-10"><span class="color-negative">●</span><div class="min-width-0"><div class="color-highlight">{{ $name }}: {{ $media }} media errors</div><div class="size-h6 color-subdue">NVMe errors that the disk could not correct</div></div></li>
+      {{ end }}
+      {{ $worn := findSubmatch `Percentage Used:\s*(9\d|\d{3,})%` $text }}
+      {{ if ne $worn "" }}
+      <li class="flex gap-10"><span class="alert-warn">●</span><div class="min-width-0"><div class="color-highlight">{{ $name }}: {{ $worn }}% of its life used</div><div class="size-h6 color-subdue">NVMe wear</div></div></li>
+      {{ end }}
+      {{ end }}
+      {{ end }}
+
+      {{/* The health of each ZFS pool of one node. */}}
+      {{ define "zfs" }}
+      {{ if ne .Response.StatusCode 200 }}{{ template "failed-call" . }}{{ else }}
+      {{ $node := findSubmatch `/nodes/([^/]+)/` .Response.Request.URL.Path }}
+      {{ range .JSON.Array "data" }}
+      {{ if ne (.String "health") "ONLINE" }}
+      <li class="flex gap-10"><span class="color-negative">●</span><div class="min-width-0"><div class="color-highlight">ZFS pool {{ .String "name" }} is {{ .String "health" }}</div><div class="size-h6 color-subdue">on {{ $node }}</div></div></li>
+      {{ end }}
+      {{ end }}
+      {{ end }}
+      {{ end }}
+
+      {{/* A disk of a pool, with its error counters. A vdev with no
+           children is a disk. The pool health covers the other vdevs. */}}
+      {{ define "vdev" }}
+      {{ $children := .Array "children" }}
+      {{ if eq (len $children) 0 }}
+      {{ $state := .String "state" }}
+      {{ if and (ne $state "ONLINE") (ne $state "AVAIL") (ne $state "INUSE") }}
+      <li class="flex gap-10"><span class="color-negative">●</span><div class="min-width-0"><div class="color-highlight text-truncate">{{ .String "name" }} is {{ $state }}</div><div class="size-h6 color-subdue">ZFS disk</div></div></li>
+      {{ else if or (gt (.Int "read") 0) (gt (.Int "write") 0) (gt (.Int "cksum") 0) }}
+      <li class="flex gap-10"><span class="color-negative">●</span><div class="min-width-0"><div class="color-highlight text-truncate">{{ .String "name" }}: ZFS errors</div><div class="size-h6 color-subdue">{{ .Int "read" }} read, {{ .Int "write" }} write, {{ .Int "cksum" }} checksum</div></div></li>
+      {{ end }}
+      {{ end }}
+      {{ range $children }}{{ template "vdev" . }}{{ end }}
+      {{ end }}
+
+      {{/* The errors and the last scrub of one pool. Proxmox scrubs each
+           pool on the second Sunday of the month, so a scrub older than 40
+           days is late. */}}
+      {{ define "pool" }}
+      {{ if or (ne .Response.StatusCode 200) (not (.JSON.Exists "data.name")) }}{{ template "failed-call" . }}{{ else }}
+      {{ $pool := .JSON.String "data.name" }}
+      {{ $errors := .JSON.String "data.errors" }}
+      {{ if ne $errors "No known data errors" }}
+      <li class="flex gap-10"><span class="color-negative">●</span><div class="min-width-0"><div class="color-highlight">ZFS pool {{ $pool }} has data errors</div><div class="size-h6 color-subdue">{{ $errors }}</div></div></li>
+      {{ end }}
+      {{ $scan := .JSON.String "data.scan" }}
+      {{ $found := findSubmatch `with (\d+) errors` $scan }}
+      {{ $when := findSubmatch `^scrub repaired .* on (\w{3} \w{3} +\d+ \d\d:\d\d:\d\d \d{4})$` $scan }}
+      {{ if and (ne $found "") (ne $found "0") }}
+      <li class="flex gap-10"><span class="color-negative">●</span><div class="min-width-0"><div class="color-highlight">The last scan of {{ $pool }} found {{ $found }} errors</div><div class="size-h6 color-subdue">{{ $scan }}</div></div></li>
+      {{ end }}
+      {{ if eq (findMatch `^scrub in progress` $scan) "" }}
+      {{ if eq $when "" }}
+      <li class="flex gap-10"><span class="alert-warn">●</span><div class="min-width-0"><div class="color-highlight">No finished scrub of {{ $pool }}</div><div class="size-h6 color-subdue">{{ $scan }}</div></div></li>
+      {{ else if lt (parseTime "Mon Jan _2 15:04:05 2006" $when).Unix (offsetNow "-960h").Unix }}
+      <li class="flex gap-10"><span class="alert-warn">●</span><div class="min-width-0"><div class="color-highlight">The last scrub of {{ $pool }} is old</div><div class="size-h6 color-subdue">{{ $when }}</div></div></li>
+      {{ end }}
+      {{ end }}
+      {{ range .JSON.Array "data.children" }}{{ template "vdev" . }}{{ end }}
+      {{ end }}
+      {{ end }}
+
+      {{/* Each Kustomization and HelmRelease that is not ready. */}}
+      {{ define "flux" }}
+      {{ if ne .Response.StatusCode 200 }}{{ template "failed-call" . }}{{ else }}
+      {{ $kind := "Kustomization" }}
+      {{ if ne (findMatch `helmreleases$` .Response.Request.URL.Path) "" }}{{ $kind = "HelmRelease" }}{{ end }}
+      {{ range .JSON.Array "items" }}
+      {{ if and (not (.Bool "spec.suspend")) (eq (.String `status.conditions.#(type=="Ready").status`) "False") }}
+      <li class="flex gap-10"><span class="color-negative">●</span><div class="min-width-0"><div class="color-highlight">{{ $kind }} {{ .String "metadata.name" }} is not ready</div><div class="size-h6 color-subdue text-truncate">{{ .String `status.conditions.#(type=="Ready").message` }}</div></div></li>
+      {{ end }}
+      {{ end }}
+      {{ end }}
+      {{ end }}
+
+      <ul class="list list-gap-10 alerts-list">
+      {{ template "nodes" . }}
+      {{ template "nodes" (.Subrequest "atlas") }}
+      {{ template "disks" (.Subrequest "disks-atlas") }}
+      {{ template "disks" (.Subrequest "disks-gaia") }}
+      {{ template "disks" (.Subrequest "disks-hyperion") }}
+      {{ template "disks" (.Subrequest "disks-tartarus") }}
+      {{ template "disks" (.Subrequest "disks-theia") }}
+      {{ template "smart" (.Subrequest "smart-atlas-sda") }}
+      {{ template "smart" (.Subrequest "smart-gaia-sda") }}
+      {{ template "smart" (.Subrequest "smart-gaia-sdb") }}
+      {{ template "smart" (.Subrequest "smart-gaia-sdc") }}
+      {{ template "smart" (.Subrequest "smart-gaia-sdd") }}
+      {{ template "smart" (.Subrequest "smart-gaia-sde") }}
+      {{ template "smart" (.Subrequest "smart-gaia-sdf") }}
+      {{ template "smart" (.Subrequest "smart-gaia-sdg") }}
+      {{ template "smart" (.Subrequest "smart-gaia-sdh") }}
+      {{ template "smart" (.Subrequest "smart-hyperion-nvme0n1") }}
+      {{ template "smart" (.Subrequest "smart-tartarus-sda") }}
+      {{ template "smart" (.Subrequest "smart-tartarus-sdb") }}
+      {{ template "smart" (.Subrequest "smart-theia-nvme0n1") }}
+      {{ template "zfs" (.Subrequest "zfs-atlas") }}
+      {{ template "zfs" (.Subrequest "zfs-gaia") }}
+      {{ template "zfs" (.Subrequest "zfs-hyperion") }}
+      {{ template "zfs" (.Subrequest "zfs-tartarus") }}
+      {{ template "zfs" (.Subrequest "zfs-theia") }}
+      {{ template "pool" (.Subrequest "zfs-gaia-lethe") }}
+      {{ template "flux" (.Subrequest "kustomizations") }}
+      {{ template "flux" (.Subrequest "helmreleases") }}
+      </ul>
+      <p class="alerts-ok color-positive">No problems found.</p>
+      <p class="alerts-note size-h6 color-subdue margin-top-10">SMART of 13 disks, the ZFS pools, the Proxmox nodes and storage, and Flux. Each 10 minutes.</p>
+
 pages:
   # The start page: a clock, a bar of links, search, Self-Host Weekly, Hacker
   # News, and Lobsters. It has one
@@ -284,6 +516,12 @@ pages:
     columns:
       - size: full
         widgets:
+          # The alerts of the page Homelab. The widget shows only when the
+          # homelab has a problem.
+          - <<: *alerts
+            title: Homelab alerts
+            css-class: alerts-banner
+
           # A small bar of links. The style is in document.head.
           - type: html
             source: |
@@ -413,6 +651,8 @@ pages:
     columns:
       - size: full
         widgets:
+          - *alerts
+
           # Each Proxmox widget uses the read-only token of glance@pve. The
           # API uses the IP, because the cluster resolves .vnet to hermes.
           - type: group
