@@ -507,17 +507,15 @@ the cluster.
   `owner_user` makes it, with the keys at `github.com/cnbrown04.keys`.
 - `iac-admin` is for Ansible and the pipelines only. The owner does not log
   in with it. It has sudo with no password, and its password is locked.
-- `caleb` logs in with FIDO2 keys (`sk-ssh-ed25519`). The YubiKey 5C Nano
-  and the Token2 are the primary keys. The second YubiKey is the backup.
-  The public keys are on GitHub, so `owner_user` puts them on each host.
-  - `iac-admin` keeps its key in 1Password. With a FIDO2 key, each run of
-    Ansible needs a touch for each host.
-  - Each key has always-uv on, so a login needs the FIDO2 PIN and one tap.
-    Make a Token2 key with `-O verify-required`. Without it, the Token2 asks
-    for a tap before it refuses the first signature, so a login needs two
-    taps.
-  - git signs with the PIV keys of the same devices, through gpg-agent. The
-    dotfiles of the owner hold that setup, not this repository.
+- `caleb` logs in with the PIV keys (P-384, slot 9A) of the Token2, the
+  YubiKey 5C Nano, and the backup YubiKey, through gpg-agent. The public keys
+  are on GitHub, so `owner_user` puts them on each host. The FIDO2 keys were
+  retired on 8 December 2026.
+  - The PIV PIN is asked once per plug-in. After that a login needs no PIN
+    and no tap (the YubiKeys want one tap, cached for 15 s).
+  - `iac-admin` keeps its key in 1Password.
+  - git signs with the same PIV keys. The dotfiles of the owner hold that
+    setup, not this repository.
 - Each user has a different key. Do not give one key to two users.
   - `iac-admin` has the key in `ansible/iac-admin-key.pub`. Its private key
     is in 1Password. `hermes` also has the pipeline key.
