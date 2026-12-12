@@ -240,23 +240,6 @@ the cluster.
   by their service names. Its SQLite database and `settings.json` are on
   `local-path`. To restore: put the old config folder in
   `/lethe/k8s/seerr/migrate/`, then delete the pod and the claim `config`.
-- Termix is at `termix.buildwithcaleb.com`, with no Pangolin login. It logs
-  in with Pocket ID only. Registration and the password login are off in its
-  admin UI, and they must stay off. The owner sets OIDC in the admin UI of
-  Termix, and copies the callback URL from that page to Pocket ID. The SQLite database is
-  on `local-path`.
-  - A Tailscale sidecar joins the tailnet as `termix`, with `tag:termix`. It
-    runs in kernel mode, as root with `NET_ADMIN`, so the namespace is
-    `privileged`. Each container of the pod reaches the tailnet with no proxy.
-    The policy gives `tag:termix` TCP `22`, `3389`, and `5900` on each node.
-  - The SOCKS5 proxy `127.0.0.1:1055` stays for the hosts that still use it.
-    A new host does not need it.
-  - Each host in Termix logs in as `caleb` with the key of Termix, at its
-    tailnet address. The key works only from `ssh_key_sources`, so the pod
-    network cannot use it. Termix keeps the private key in its database.
-  - `typhon-cluster/apps/termix/tailscale.sops.yaml` holds the join key. The
-    sidecar uses it for the first login only, and keeps its state on the
-    claim `tailscale`.
 - Karakeep and Sure are at `<app>.buildwithcaleb.com`, with no Pangolin
   login. Karakeep is the bookmark manager. Karakeep and Sure stay.
   - Each app logs in with Pocket ID, with the client ID `<app>`. The login
@@ -519,13 +502,12 @@ the cluster.
 - Each user has a different key. Do not give one key to two users.
   - `iac-admin` has the key in `ansible/iac-admin-key.pub`. Its private key
     is in 1Password. `hermes` also has the pipeline key.
-  - `caleb` also has the key of Termix, in `ansible/termix-key.pub`.
-  - The key of `iac-admin` and the key of Termix work only from
+  - The key of `iac-admin` works only from
     `ssh_key_sources`: the LAN and the tailnet. On `hermes`, the list holds
     the tailnet and the home IP of the owner.
-  - `owner_user` drops the key of `iac-admin` and the key of Termix from the
+  - `owner_user` drops the key of `iac-admin` from the
     keys at the URL. So a copy on GitHub does not change the access.
-  - Do not put the key of `iac-admin` or the key of Termix on GitHub. A key
+  - Do not put the key of `iac-admin` on GitHub. A key
     on GitHub can also push to the repositories of the owner.
 - On `mnemosyne`, `caleb` is also the Samba user. The Samba role does not
   change the account.

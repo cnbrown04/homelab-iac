@@ -10,7 +10,7 @@ ssh_hardening_allow_users:
   - iac-admin
 
 # The home IP of the owner, in secrets.sops.yml as hermes_home_ip. The
-# computers at home and Termix in typhon use it. Fail2ban and CrowdSec do not
+# computers at home use it. Fail2ban and CrowdSec do not
 # ban it. The IP can change. Then set the new IP with sops set.
 fail2ban_ignore_ip:
   - 127.0.0.1/8
@@ -19,7 +19,7 @@ fail2ban_ignore_ip:
 crowdsec_allowlist_ips:
   - "{{ hermes_home_ip }}"
 
-# Ansible and Termix reach hermes at its public IP from home, or through the
+# Ansible reaches hermes at its public IP from home, or through the
 # tailnet. If the home IP changes, set the new IP before a run from home.
 ssh_key_sources:
   - 100.64.0.0/10
@@ -265,20 +265,6 @@ pangolin_blueprint_resources:
           method: http
           hostname: "{{ pangolin_typhon_target }}"
           port: 80
-    # Termix logs in with Pocket ID only. Registration and the password login
-    # are off in its admin UI, so SSO is off. Keep them off: the pod reaches
-    # SSH, RDP, and VNC on each node of the tailnet.
-    termix:
-      name: Termix
-      mode: http
-      full-domain: termix.buildwithcaleb.com
-      auth:
-        sso-enabled: false
-      targets:
-        - site: "{{ pangolin_typhon_site }}"
-          method: http
-          hostname: "{{ pangolin_typhon_target }}"
-          port: 80
     # Karakeep and Sure log in with Pocket ID, and signups
     # are off. Their browser extensions and mobile apps cannot pass the
     # Pangolin login, so SSO is off.
@@ -344,7 +330,7 @@ pangolin_blueprint_resources:
           hostname: "{{ pangolin_home_assistant_target }}"
           port: 80
     # Wazuh logs in with Pocket ID, but it shows the security events of each
-    # host. Keep SSO on, like Termix.
+    # host. Keep SSO on.
     wazuh:
       name: Wazuh
       mode: http

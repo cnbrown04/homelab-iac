@@ -914,10 +914,6 @@ pages:
                 url: https://flux.buildwithcaleb.com
                 check-url: http://flux-operator.flux-system.svc.cluster.local:9080/
                 icon: di:flux-cd
-              - title: Termix
-                url: https://termix.buildwithcaleb.com
-                check-url: http://termix.termix.svc.cluster.local:8080/health
-                icon: sh:termix
               - title: Karakeep
                 url: https://karakeep.buildwithcaleb.com
                 check-url: http://karakeep.karakeep.svc.cluster.local/api/health
@@ -1082,7 +1078,6 @@ pages:
               - Jackett/Jackett
               - gtsteffaniak/filebrowser
               - opencloud-eu/opencloud
-              - Termix-SSH/Termix
               - karakeep-app/karakeep
               - we-promise/sure
               - usetuff/tuff
