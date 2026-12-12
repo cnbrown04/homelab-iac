@@ -872,10 +872,6 @@ pages:
                 url: https://audiobooks.buildwithcaleb.com
                 check-url: http://audiobookshelf.audiobookshelf.svc.cluster.local/healthcheck
                 icon: di:audiobookshelf
-              - title: Grimmory
-                url: https://grimmory.buildwithcaleb.com
-                check-url: http://grimmory.grimmory.svc.cluster.local/api/v1/healthcheck
-                icon: sh:grimmory
 
           - type: monitor
             title: Downloads
@@ -1068,7 +1064,6 @@ pages:
               - jellyfin/jellyfin
               - seerr-team/seerr
               - advplyr/audiobookshelf
-              - grimmory-tools/grimmory
               - calibrain/shelfmark
               - Sonarr/Sonarr
               - Radarr/Radarr

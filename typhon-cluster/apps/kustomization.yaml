@@ -6,7 +6,6 @@ resources:
   - chaptarr
   - filebrowser
   - glance
-  - grimmory
   - jackett
   - jellyfin
   - karakeep

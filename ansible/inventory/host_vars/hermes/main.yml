@@ -99,20 +99,6 @@ pangolin_blueprint_resources:
           method: http
           hostname: "{{ pangolin_typhon_target }}"
           port: 80
-    # Grimmory has its own login, but the first visitor makes the admin
-    # account. Keep SSO on. Its Kobo, KOReader, and OPDS clients cannot pass
-    # the Pangolin login, so turn SSO off when the admin and OIDC work.
-    grimmory:
-      name: Grimmory
-      mode: http
-      full-domain: grimmory.buildwithcaleb.com
-      auth:
-        sso-enabled: true
-      targets:
-        - site: "{{ pangolin_typhon_site }}"
-          method: http
-          hostname: "{{ pangolin_typhon_target }}"
-          port: 80
     # Shelfmark has no login until the owner sets one. Keep SSO on.
     shelfmark:
       name: Shelfmark

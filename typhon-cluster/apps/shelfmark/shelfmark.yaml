@@ -4,8 +4,8 @@
 # - Direct downloads leave from the home IP, with no VPN. The owner chose
 #   this on 11 December 2026. Torrents go through qBittorrent, and so through
 #   ProtonVPN.
-# - Each book goes to /media/bookdrop, where Grimmory finds it. Each
-#   audiobook goes to /media/audiobooks, where Audiobookshelf finds it.
+# - Each book goes to /media/books. Each audiobook goes to /media/audiobooks,
+#   where Audiobookshelf finds it.
 # - The image runs as user 1000 when the pod starts it as that user. The
 #   built-in Chrome solves the browser challenges, with its sandbox off.
 apiVersion: apps/v1
@@ -41,7 +41,7 @@ spec:
             - name: TZ
               value: America/Chicago
             - name: INGEST_DIR
-              value: /media/bookdrop
+              value: /media/books
             - name: DESTINATION_AUDIOBOOK
               value: /media/audiobooks
             - name: SESSION_COOKIE_SECURE

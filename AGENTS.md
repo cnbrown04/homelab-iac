@@ -260,24 +260,17 @@ the cluster.
     the image.
   - Karakeep runs the migration, the web app, and the workers in one pod, with
     Meilisearch and Chrome in their own pods.
-- Grimmory and Shelfmark are at `<app>.buildwithcaleb.com`, with the
-  Pangolin login. The owner tests them. They replaced Tuff and Kuayle on
-  11 December 2026.
-  - Grimmory is the library of the ebooks and the comics. The library is
-    `/media/books`, and BookDrop watches `/media/bookdrop`.
-  - The entrypoint of the Grimmory image needs root, so the pod starts Java
-    itself as user 1000.
-  - Grimmory has a MariaDB pod on `local-path`. `/app/data` is in
-    `/lethe/k8s/grimmory`, which user 1000 owns.
-  - The first visitor of Grimmory makes the admin account. The owner sets
-    OIDC in its settings, with a public Pocket ID client with PKCE.
-  - The Kobo, KOReader, and OPDS clients of Grimmory cannot pass the Pangolin
-    login. Turn SSO off only after the admin and OIDC work.
-  - Shelfmark searches for books and audiobooks, and downloads them. It has
-    no login until the owner sets one, so keep SSO on.
-  - Shelfmark puts each book in `/media/bookdrop`, and each audiobook in
-    `/media/audiobooks`. It mounts `/media` because qBittorrent reports
-    `/media/downloads`.
+- Shelfmark is at `shelfmark.buildwithcaleb.com`, with the Pangolin login.
+  The owner tests it. It replaced Tuff and Kuayle on 11 December 2026.
+  - Shelfmark searches for audiobooks and books, and downloads them. The
+    owner uses it for audiobooks only.
+  - Shelfmark logs in with Pocket ID (client `shelfmark`). `homelab_admin`
+    gets the admin role. It does not make a new account.
+  - Each audiobook goes to `/media/audiobooks/<author>/<title>/`, with a hard
+    link, where Audiobookshelf finds it. A book goes to `/media/books`.
+  - Torrents go through qBittorrent, with the categories `books` and
+    `audiobooks`. Chaptarr uses `chaptarr`, so it does not import them.
+  - Shelfmark mounts `/media` because qBittorrent reports `/media/downloads`.
   - The direct downloads of Shelfmark use the home IP, with no VPN. The
     owner chose this on 11 December 2026.
   - Shelfmark keeps its SQLite database on `local-path`. Its route has a
