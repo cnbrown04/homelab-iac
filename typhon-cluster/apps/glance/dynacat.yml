@@ -872,6 +872,10 @@ pages:
                 url: https://audiobooks.buildwithcaleb.com
                 check-url: http://audiobookshelf.audiobookshelf.svc.cluster.local/healthcheck
                 icon: di:audiobookshelf
+              - title: Grimmory
+                url: https://grimmory.buildwithcaleb.com
+                check-url: http://grimmory.grimmory.svc.cluster.local/api/v1/healthcheck
+                icon: sh:grimmory
 
           - type: monitor
             title: Downloads
@@ -889,6 +893,10 @@ pages:
                 url: https://chaptarr.buildwithcaleb.com
                 check-url: http://chaptarr.chaptarr.svc.cluster.local:8789/
                 icon: di:readarr
+              - title: Shelfmark
+                url: https://shelfmark.buildwithcaleb.com
+                check-url: http://shelfmark.shelfmark.svc.cluster.local/api/health
+                icon: https://cdn.jsdelivr.net/gh/selfhst/icons/png/shelfmark.png
               - title: Prowlarr
                 url: https://prowlarr.buildwithcaleb.com
                 check-url: http://prowlarr.prowlarr.svc.cluster.local:9696/ping
@@ -922,16 +930,6 @@ pages:
                 url: https://sure.buildwithcaleb.com
                 check-url: http://sure.sure.svc.cluster.local/up
                 icon: sh:sure-finance
-              - title: Tuff
-                url: https://tuff.buildwithcaleb.com
-                check-url: http://tuff.tuff.svc.cluster.local/health
-                icon: https://cdn.jsdelivr.net/gh/usetuff/tuff@v1.1.0/web/public/icon.svg
-              # Kuayle is off (replicas 0). Put the site back when it starts
-              # again.
-              # - title: Kuayle
-              #   url: https://kuayle.buildwithcaleb.com
-              #   check-url: http://kuayle.kuayle.svc.cluster.local/health
-              #   icon: https://cdn.jsdelivr.net/gh/carbogninalberto/kuayle@v0.4.4/UI/static/favicon.svg
 
           # check-url tests the service on the network of the homelab, where
           # the cluster can reach it.
@@ -1070,6 +1068,8 @@ pages:
               - jellyfin/jellyfin
               - seerr-team/seerr
               - advplyr/audiobookshelf
+              - grimmory-tools/grimmory
+              - calibrain/shelfmark
               - Sonarr/Sonarr
               - Radarr/Radarr
               - Prowlarr/Prowlarr
@@ -1080,8 +1080,6 @@ pages:
               - opencloud-eu/opencloud
               - karakeep-app/karakeep
               - we-promise/sure
-              - usetuff/tuff
-              - carbogninalberto/kuayle
               - siderolabs/talos
               - fosrl/pangolin
               - juanfont/headscale

@@ -99,6 +99,32 @@ pangolin_blueprint_resources:
           method: http
           hostname: "{{ pangolin_typhon_target }}"
           port: 80
+    # Grimmory has its own login, but the first visitor makes the admin
+    # account. Keep SSO on. Its Kobo, KOReader, and OPDS clients cannot pass
+    # the Pangolin login, so turn SSO off when the admin and OIDC work.
+    grimmory:
+      name: Grimmory
+      mode: http
+      full-domain: grimmory.buildwithcaleb.com
+      auth:
+        sso-enabled: true
+      targets:
+        - site: "{{ pangolin_typhon_site }}"
+          method: http
+          hostname: "{{ pangolin_typhon_target }}"
+          port: 80
+    # Shelfmark has no login until the owner sets one. Keep SSO on.
+    shelfmark:
+      name: Shelfmark
+      mode: http
+      full-domain: shelfmark.buildwithcaleb.com
+      auth:
+        sso-enabled: true
+      targets:
+        - site: "{{ pangolin_typhon_site }}"
+          method: http
+          hostname: "{{ pangolin_typhon_target }}"
+          port: 80
     glance:
       name: Glance
       mode: http
@@ -283,32 +309,6 @@ pangolin_blueprint_resources:
       name: Sure
       mode: http
       full-domain: sure.buildwithcaleb.com
-      auth:
-        sso-enabled: false
-      targets:
-        - site: "{{ pangolin_typhon_site }}"
-          method: http
-          hostname: "{{ pangolin_typhon_target }}"
-          port: 80
-    # Tuff logs in with Pocket ID, with its password login, and with GitHub.
-    # The owner exists and sign-up is closed, so SSO is off.
-    tuff:
-      name: Tuff
-      mode: http
-      full-domain: tuff.buildwithcaleb.com
-      auth:
-        sso-enabled: false
-      targets:
-        - site: "{{ pangolin_typhon_site }}"
-          method: http
-          hostname: "{{ pangolin_typhon_target }}"
-          port: 80
-    # Kuayle logs in with Pocket ID, with its password, and with its passkeys.
-    # The owner exists and registration is off, so SSO is off.
-    kuayle:
-      name: Kuayle
-      mode: http
-      full-domain: kuayle.buildwithcaleb.com
       auth:
         sso-enabled: false
       targets:

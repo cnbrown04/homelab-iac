@@ -260,53 +260,28 @@ the cluster.
     the image.
   - Karakeep runs the migration, the web app, and the workers in one pod, with
     Meilisearch and Chrome in their own pods.
-- Tuff is at `tuff.buildwithcaleb.com`, with no Pangolin login. The owner
-  tests it. It replaced Tududi on 23 November 2026.
-  - Tuff logs in with Pocket ID (from 1.2.0), with the password login, and
-    with "Sign in with GitHub" through an OAuth App of the owner.
-  - The Pocket ID client `tuff` is a confidential client with PKCE. Only
-    `homelab_admin` can use it. The owner made it by hand. The button says
-    `Cerberus`.
-  - Tuff links a Pocket ID login to the account with the same email, because
-    Pocket ID verifies each email. Tuff does not read the groups. GitHub does
-    not link by email, so link GitHub in the settings of the account.
-  - The first visitor of `https://tuff.buildwithcaleb.com/setup?token=<SETUP_TOKEN>`
-    becomes the owner. Then sign-up is closed, and a person joins with an
-    invitation. Tuff has no mail, so it shows each invitation link.
-  - The app and the worker are two containers in one pod. Keep one replica,
-    because realtime expects one app.
-  - Postgres 17 is a pod, not PlanetScale, because the migrations need a
-    superuser. Keep it on 17, because the image of Tuff has `pg_dump` 17.
-  - The uploads and the dumps before each migration are in
-    `/lethe/k8s/tuff/{storage,backups}`. User 1000 owns them.
-- Kuayle is at `kuayle.buildwithcaleb.com`, with no Pangolin login. The owner
-  tests it as an issue tracker.
-  - Kuayle is off (`replicas: 0`, also its Postgres), until upstream answers
-    the feature request for an instance-wide SSO. Its data stays on its
-    volumes. To start it, set `replicas: 1` and put back its monitor site.
-  - Kuayle logs in with Pocket ID, with the password, and with the passkeys.
-    Registration is off (`DISABLE_REGISTRATION`). `SYSADMINS` holds the user
-    ID of the owner.
-  - The variables `SSO_OIDC_*` give the workspace `caleb-brown` its OIDC, so
-    the SSO page of the workspace is read-only.
-  - The Pocket ID client `kuayle` is a confidential client with PKCE. Only
-    `homelab_admin` can use it. The owner made it by hand.
-  - A new Pocket ID user gets an account with the role `member`. An existing
-    account links Pocket ID in Settings -> Profile, after a password login.
-    SSO is not required, so the password login stays for when Pocket ID is
-    down.
-  - An SSO session works only in `caleb-brown`. It cannot change the
-    passkeys, the profile, or make a workspace. Use the password login for
-    these.
-  - The API and the web container (Caddy with the UI) are two containers in
-    one pod. An init container runs the migrations, because the server does
-    not run them.
-  - The server needs `REDIS_URL`, but it does not use Redis. So no Redis runs.
-  - Postgres 17 is a pod, not PlanetScale, because Kuayle is a test. Keep it
-    on 17, because the API image has `pg_dump` 17.
-  - The uploads and the backups are in `/lethe/k8s/kuayle/{uploads,backups}`.
-    User 1000 owns them. `JWT_SECRET` also makes the key of the backups, so
-    do not change it.
+- Grimmory and Shelfmark are at `<app>.buildwithcaleb.com`, with the
+  Pangolin login. The owner tests them. They replaced Tuff and Kuayle on
+  11 December 2026.
+  - Grimmory is the library of the ebooks and the comics. The library is
+    `/media/books`, and BookDrop watches `/media/bookdrop`.
+  - The entrypoint of the Grimmory image needs root, so the pod starts Java
+    itself as user 1000.
+  - Grimmory has a MariaDB pod on `local-path`. `/app/data` is in
+    `/lethe/k8s/grimmory`, which user 1000 owns.
+  - The first visitor of Grimmory makes the admin account. The owner sets
+    OIDC in its settings, with a public Pocket ID client with PKCE.
+  - The Kobo, KOReader, and OPDS clients of Grimmory cannot pass the Pangolin
+    login. Turn SSO off only after the admin and OIDC work.
+  - Shelfmark searches for books and audiobooks, and downloads them. It has
+    no login until the owner sets one, so keep SSO on.
+  - Shelfmark puts each book in `/media/bookdrop`, and each audiobook in
+    `/media/audiobooks`. It mounts `/media` because qBittorrent reports
+    `/media/downloads`.
+  - The direct downloads of Shelfmark use the home IP, with no VPN. The
+    owner chose this on 11 December 2026.
+  - Shelfmark keeps its SQLite database on `local-path`. Its route has a
+    timeout of 330 s, because a search can take 300 s.
 - The Flux Operator manages the Flux controllers through the FluxInstance
   `flux` in `typhon-cluster/infrastructure/configs/flux/`. It has no
   `spec.sync`, because `typhon-cluster/flux/sync.yaml` keeps the source. The

@@ -1,0 +1,125 @@
+# Grimmory, the library of the ebooks and the comics. The Pangolin login is in
+# front of its own login.
+# - The entrypoint of the image makes a user and starts Java with su-exec,
+#   which needs root. So the pod starts Java itself, as user 1000.
+# - The library is /media/books. BookDrop watches /media/bookdrop, where
+#   Shelfmark puts each download. A move from BookDrop to the library is a
+#   move on the same NFS export.
+# - The first visitor makes the admin account. The owner sets OIDC in the
+#   settings of Grimmory: a public Pocket ID client with PKCE, and the callback
+#   URL https://grimmory.buildwithcaleb.com/oauth2-callback.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: grimmory
+  # The widget of glance-k8s shows each Deployment with glance/name.
+  annotations:
+    glance/name: Grimmory
+    glance/icon: https://cdn.jsdelivr.net/gh/selfhst/icons/svg/grimmory.svg
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: grimmory
+  template:
+    metadata:
+      labels:
+        app: grimmory
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
+      # Grimmory stops when MariaDB does not answer, so it waits for MariaDB.
+      initContainers:
+        - name: wait-for-mariadb
+          image: docker.io/library/busybox:1.38
+          command:
+            - sh
+            - -c
+            - until nc -z -w 2 mariadb 3306; do sleep 2; done
+          securityContext: &container-security
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: [ALL]
+      containers:
+        - name: grimmory
+          image: docker.io/grimmory/grimmory:v3.6.0
+          # The CMD of the image, without its entrypoint.
+          command:
+            - java
+            - --enable-native-access=ALL-UNNAMED
+            - --enable-preview
+            - -XX:-UseBASE64Intrinsics
+            - -jar
+            - /app/app.jar
+          env:
+            - name: TZ
+              value: America/Chicago
+            - name: DATABASE_URL
+              value: jdbc:mariadb://mariadb:3306/grimmory
+            - name: DATABASE_USERNAME
+              value: grimmory
+            - name: DATABASE_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: grimmory
+                  key: DATABASE_PASSWORD
+            - name: APP_BOOKDROP_FOLDER
+              value: /media/bookdrop
+            - name: DISK_TYPE
+              value: LOCAL
+          ports:
+            - name: http
+              containerPort: 6060
+          securityContext: *container-security
+          # The migrations run before the app answers.
+          startupProbe:
+            httpGet:
+              path: /api/v1/healthcheck
+              port: http
+            failureThreshold: 30
+            periodSeconds: 10
+          readinessProbe:
+            httpGet:
+              path: /api/v1/healthcheck
+              port: http
+          # The JVM takes 60 % of the limit for its heap.
+          resources:
+            requests:
+              cpu: 100m
+              memory: 768Mi
+            limits:
+              memory: 2Gi
+          volumeMounts:
+            - name: data
+              mountPath: /app/data
+            - name: media
+              mountPath: /media
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: data
+        - name: media
+          persistentVolumeClaim:
+            claimName: media
+        - name: tmp
+          emptyDir: {}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: grimmory
+spec:
+  selector:
+    app: grimmory
+  ports:
+    - name: http
+      port: 80
+      targetPort: http

@@ -24,7 +24,7 @@ max_svg=6000
 
 # Each logo and icon is the name of an icon of dashboard-icons, without
 # ".svg". If dashboard-icons has no icon for an app, use "selfhst/<name>" for
-# an icon of selfh.st, or the https URL of an SVG file. Each app is
+# an icon of selfh.st, or the https URL of an SVG or PNG file. Each app is
 # "<name>:<icon>". A subtitle can show a Proxmox node as
 # "@<node>".
 
@@ -57,11 +57,10 @@ TYPHON="typhon|talos|Talos Kubernetes on the VMs of @gaia and @hyperion"
 TYPHON_NODES=(gaia hyperion)
 TYPHON_GROUPS=(
   "Platform|Flux:flux-cd,Dynacat:dynacat"
-  "Media|Jellyfin:jellyfin,Audiobookshelf:audiobookshelf,Seerr:seerr"
+  "Media|Jellyfin:jellyfin,Audiobookshelf:audiobookshelf,Grimmory:selfhst/grimmory,Seerr:seerr"
   "Library|Sonarr:sonarr,Radarr:radarr,Chaptarr:chaptarr,File Browser:filebrowser-quantum"
-  "Downloads|Prowlarr:prowlarr,Jackett:jackett,qBittorrent:qbittorrent"
+  "Downloads|Prowlarr:prowlarr,Jackett:jackett,qBittorrent:qbittorrent,Shelfmark:https://raw.githubusercontent.com/selfhst/icons/main/png/shelfmark.png"
   "Apps|Karakeep:selfhst/karakeep,Sure:selfhst/sure-finance"
-  "Testing|Tuff:https://raw.githubusercontent.com/usetuff/tuff/v1.1.0/web/public/icon.svg,Kuayle:https://raw.githubusercontent.com/carbogninalberto/kuayle/v0.4.4/UI/static/favicon.svg"
 )
 
 # The hosts out of the cluster: the name, the logo, the subtitle, and the apps
@@ -90,13 +89,20 @@ fetch() {
   printf '%s' "$file"
 }
 
-# Prints an SVG file as a data URI. A large SVG becomes a small PNG.
+# Prints an SVG file as a data URI. A large SVG becomes a small PNG. A PNG
+# file goes into an SVG file first, so rsvg-convert makes it small too.
 data_uri() {
-  if (( $(wc -c < "$1") > max_svg )); then
+  local file=$1
+  if [[ $(head -c 8 "$file" | od -An -tx1 | tr -d " \n") == 89504e470d0a1a0a ]]; then
+    file="$1.svg"
+    printf '<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512"><image width="512" height="512" href="data:image/png;base64,%s"/></svg>' \
+      "$(base64 -w0 < "$1")" > "$file"
+  fi
+  if (( $(wc -c < "$file") > max_svg )); then
     printf 'data:image/png;base64,%s' \
-      "$(rsvg-convert -w 40 -h 40 --keep-aspect-ratio "$1" | base64 -w0)"
+      "$(rsvg-convert -w 40 -h 40 --keep-aspect-ratio "$file" | base64 -w0)"
   else
-    printf 'data:image/svg+xml;base64,%s' "$(base64 -w0 < "$1")"
+    printf 'data:image/svg+xml;base64,%s' "$(base64 -w0 < "$file")"
   fi
 }
 
