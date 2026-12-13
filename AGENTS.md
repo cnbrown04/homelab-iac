@@ -660,18 +660,17 @@ mise run plan:pantheon
 
 ### The pipelines
 
-- `ansible-hermes.yml`: the lint and a check with `--diff` run in two jobs
-  at the same time. On a push to `main`, an apply follows only when the lint
-  passes and the check shows a change. It waits for
-  approval in the environment `hermes`. Then a second check must show no
-  change. A run by hand with `force` applies also with no change, because a
-  check does not run `command` tasks.
-- `tofu.yml`: lint, then a plan of each target. On a push to `main`, a plan
-  with changes waits for approval in the environment `atlas`, `pantheon`, or
-  `asphodel`. The job of `asphodel` does not join the tailnet.
-  Then the job applies the saved plan, and a new plan must show no change. A
-  plan with no change needs no approval. The plan of a pull request does not
-  lock the state, because no job applies it.
+- `ansible-hermes.yml`: a pull request runs lint and syntax check only, with
+  no secrets. On a push to `main`, lint and a check with `--diff` run in two
+  jobs at the same time. An apply follows only when the lint passes and the
+  check shows a change, and it waits for approval in the environment `hermes`.
+  Then a second check must show no change. A run by hand with `force` applies
+  also with no change, because a check does not run `command` tasks.
+- `tofu.yml`: a pull request runs lint and validate only, with no secrets. On
+  a push to `main`, a plan of each target runs. A plan with changes waits for
+  approval in the environment `atlas`, `pantheon`, or `asphodel`. The job of
+  `asphodel` does not join the tailnet. Then the job applies the saved plan,
+  and a new plan must show no change. A plan with no change needs no approval.
 - After a failed apply, start a new run. The saved plan is stale.
 - A change to `mise.toml` starts `ansible-hermes.yml`, `tofu.yml`, or
   `typhon.yml` only when it changes a tool of that workflow. The action
@@ -717,10 +716,14 @@ mise run plan:pantheon
   | `ansible/inventory/host_vars/hermes/secrets.sops.yml` | The secrets of the services on `hermes`, the backup keys, the home IP of the owner |
   | `ansible/inventory/host_vars/mnemosyne/secrets.sops.yml` | The password of each Samba user, the secret of the Newt site `mnemosyne` |
   | `ansible/inventory/host_vars/daedalus/secrets.sops.yml` | The logins of Claude Code and opencode for `caleb` |
+  | `ansible/inventory/host_vars/argus/secrets.sops.yml` | The Wazuh OIDC client secret and the secret of the Newt site `argus` |
   | `secrets/typhon-age-key.sops.yaml` | The private age key of `typhon`. Flux uses it as the secret `sops-age`. |
   | `typhon-cluster/talos/talsecret.sops.yaml` | The secrets of Talos. The owner key only. |
 
 - GitHub secrets: `SOPS_AGE_KEY`, `HEADSCALE_AUTHKEY`, and `HERMES_SSH_KEY`.
+  `SOPS_AGE_KEY` holds a dedicated CI age key that decrypts only
+  `secrets/tofu.sops.yaml`, `ansible/inventory/host_vars/hermes/secrets.sops.yml`,
+  and `ansible/inventory/group_vars/all/secrets.sops.yml`.
   `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `TOFU_STATE_PASSPHRASE`, and
   `ANSIBLE_BECOME_PASSWORD` are not used.
 - `HEADSCALE_AUTHKEY` is a reusable, ephemeral pre-auth key with

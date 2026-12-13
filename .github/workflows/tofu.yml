@@ -1,9 +1,9 @@
 # Plans and applies the OpenTofu targets. See AGENTS.md, "The pipelines".
 #
-# - A pull request: format and validate, then a plan for each target. The
-#   plan does not lock the state, because nothing applies it.
+# - A pull request: format and validate only, with no secrets.
 # - A push to main: a plan for each target. A target with changes waits for the
 #   approval of the owner, then the saved plan is applied.
+# - A run by hand (workflow_dispatch) also runs a plan on a branch.
 # - A change to mise.toml starts the jobs only when it changes a tool of
 #   OpenTofu.
 # - Each Monday, a plan of each target looks for drift. It fails when the plan
@@ -85,11 +85,9 @@ jobs:
           done
 
   target:
-    # A pull request from a fork gets no secrets, so the plan runs only for a
-    # branch of this repository.
-    if: >-
-      github.event_name != 'pull_request'
-      || github.event.pull_request.head.repo.full_name == github.repository
+    # A pull request gets no secrets. Start this workflow by hand on a branch
+    # to plan it before merge.
+    if: github.event_name != 'pull_request'
     needs: lint
     strategy:
       fail-fast: false

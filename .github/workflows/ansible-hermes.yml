@@ -1,11 +1,12 @@
 # Deploys hermes with Ansible. See AGENTS.md, "The pipelines".
 #
-# - A pull request: lint, and a check run that shows the changes. The two jobs
-#   run at the same time.
+# - A pull request: lint and syntax check only, with no secrets.
 # - A push to main: lint, and a check run. If the lint passes and the check
 #   shows a change, an apply follows, then a second run that must show no
 #   change. The environment "hermes" needs the approval of the owner. See
 #   decision 8 in AGENTS.md. A push with no change needs no approval.
+# - A run by hand (workflow_dispatch) also runs the check on a branch, for
+#   example to test a Renovate pull request before merge.
 # - A change to mise.toml starts the jobs only when it changes a tool of
 #   Ansible.
 # - Each Monday, a check run looks for drift. It fails when the check shows a
@@ -78,7 +79,7 @@ jobs:
           tools: python ansible-core pypi:ansible-lint uv sops age
 
   # The lint has its own job, so the lint tools never run on a runner with a
-  # secret. It runs at the same time as the check.
+  # secret. On a push to main, it runs at the same time as the check.
   lint:
     needs: changes
     if: needs.changes.outputs.run == 'true'
@@ -90,33 +91,27 @@ jobs:
       - name: Lint
         working-directory: ansible
         run: ansible-lint
+      - name: Check the syntax
+        working-directory: ansible
+        run: ansible-playbook --syntax-check playbooks/site.yml
 
   check:
     needs: changes
-    if: needs.changes.outputs.run == 'true'
+    # A pull request gets no secrets. Start this workflow by hand on a branch
+    # to test it before merge.
+    if: needs.changes.outputs.run == 'true' && github.event_name != 'pull_request'
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     outputs:
       changes: ${{ steps.check.outputs.changes }}
-    env:
-      # A pull request from a fork gets no secrets, so the check runs only for
-      # a branch of this repository.
-      TRUSTED: >-
-        ${{ github.event_name != 'pull_request'
-        || github.event.pull_request.head.repo.full_name == github.repository }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/ansible-setup
-      - name: Check the syntax
-        working-directory: ansible
-        run: ansible-playbook --syntax-check playbooks/site.yml
       - uses: ./.github/actions/ansible-access
-        if: env.TRUSTED == 'true'
         with:
           ssh-key: ${{ secrets.HERMES_SSH_KEY }}
       - name: Show the changes for hermes
         id: check
-        if: env.TRUSTED == 'true'
         working-directory: ansible
         # No color codes, so the recap line starts with the host name.
         env:
@@ -164,8 +159,6 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     environment: hermes
-    env:
-      SOPS_AGE_KEY: ${{ secrets.SOPS_AGE_KEY }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/ansible-setup
@@ -174,12 +167,15 @@ jobs:
           ssh-key: ${{ secrets.HERMES_SSH_KEY }}
       - name: Apply to hermes
         working-directory: ansible
+        env:
+          SOPS_AGE_KEY: ${{ secrets.SOPS_AGE_KEY }}
         run: >-
           ansible-playbook playbooks/site.yml --diff --limit hermes
       - name: Check that a second run changes nothing
         working-directory: ansible
         # No color codes, so the recap line starts with the host name.
         env:
+          SOPS_AGE_KEY: ${{ secrets.SOPS_AGE_KEY }}
           ANSIBLE_FORCE_COLOR: "0"
           ANSIBLE_NOCOLOR: "1"
         run: |
