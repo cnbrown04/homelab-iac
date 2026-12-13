@@ -33,7 +33,7 @@ uv = "0.12.23"
 
 # The typhon cluster. See typhon-cluster/. Keep talosctl at the Talos version
 # of the nodes, in typhon-cluster/talos/talconfig.yaml.
-talosctl = "1.14.6"
+talosctl = "1.14.8"
 talhelper = "3.1.17"
 kubectl = "1.37.3"
 flux2 = "2.10.1"
