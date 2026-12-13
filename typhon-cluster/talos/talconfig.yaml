@@ -39,6 +39,12 @@ controlPlane:
 
 worker:
   patches:
+    # Allow pangolin-wireguard to set net.ipv4.ip_forward without privileged mode.
+    - |-
+      machine:
+        kubelet:
+          extraArgs:
+            allowed-unsafe-sysctls: net.ipv4.ip_forward
     # The rest of the system disk, about 9 GiB, goes to local-path-provisioner
     # at /var/mnt/local-path. SQLite must not go on NFS. The image leaves a
     # gap of 1.9 GiB before META, so a volume of 10 GiB does not fit.

@@ -6,8 +6,10 @@
       - zfs_nfs_datasets | map(attribute='name') | reject('match', '^' ~ zfs_nfs_pool ~ '/') | list | length == 0
       - zfs_nfs_directories | map(attribute='path') | reject('match', '^/' ~ zfs_nfs_pool ~ '/') | list | length == 0
       - zfs_nfs_exports | map(attribute='path') | reject('match', '^/') | list | length == 0
-      - zfs_nfs_exports | map(attribute='clients') | select('match', '^[0-9.]+/[0-9]+$') | list | length == zfs_nfs_exports | length
-    fail_msg: "Set the pool, datasets and folders in the pool, absolute export paths, and clients in CIDR form."
+      - >-
+        zfs_nfs_exports | map(attribute='clients') | flatten
+        | reject('match', '^[0-9.]+(/[0-9]+)?$') | list | length == 0
+    fail_msg: "Set the pool, datasets and folders in the pool, absolute export paths, and clients in IP or CIDR form."
 
 - name: Check that the pool is imported
   ansible.builtin.command:

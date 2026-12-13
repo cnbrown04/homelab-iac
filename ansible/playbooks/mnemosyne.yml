@@ -38,9 +38,21 @@
     - role: wazuh_agent
       tags: [wazuh_agent]
   tasks:
-    # admin_user set the sudo password, so sudo asks for it from now on.
+    # admin_user wrote its own sudo rule for iac-admin, so delete the cloud-init rule.
     - name: Delete the sudo rule of cloud-init
       ansible.builtin.file:
         path: /etc/sudoers.d/90-cloud-init-users
         state: absent
+      tags: [admin_user]
+
+    # Stop cloud-init from re-adding its unrestricted SSH key on future boots.
+    - name: Disable cloud-init after the first run
+      ansible.builtin.file:
+        path: /etc/cloud/cloud-init.disabled
+        state: touch
+        owner: root
+        group: root
+        mode: "0644"
+        modification_time: preserve
+        access_time: preserve
       tags: [admin_user]

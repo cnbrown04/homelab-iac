@@ -615,8 +615,8 @@ the VPS yet. Also give it `--ask-become-pass`, with the password in
 `~/.du_initial_sudo_password` of `caleb`. Then `owner_user` sets the
 password of SOPS.
 - `scripts/vps-harden.sh` runs du_setup at a fixed commit, with no
-  question. du_setup writes `10-hardening.conf`, and `ssh_hardening` deletes
-  it, because that file wins over `99-hardening.conf`.
+  question. du_setup writes `10-hardening.conf`, and `ssh_hardening` writes
+  `00-hardening.conf` and deletes `10-hardening.conf` and `99-hardening.conf`.
 - To upgrade du_setup, change `DU_SETUP_COMMIT` and `DU_SETUP_SHA256`
   together. Renovate does not bump them.
 

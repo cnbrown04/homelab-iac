@@ -1,5 +1,14 @@
 ---
+- name: Reload systemd
+  ansible.builtin.systemd_service:
+    daemon_reload: true
+
 - name: Reload CrowdSec
   ansible.builtin.systemd_service:
     name: crowdsec
     state: reloaded
+
+- name: Restart the CrowdSec firewall bouncer
+  ansible.builtin.systemd_service:
+    name: crowdsec-firewall-bouncer
+    state: restarted

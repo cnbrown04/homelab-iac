@@ -52,6 +52,24 @@
     group: root
     mode: "0640"
 
+# Traefik writes JSON access logs for CrowdSec. Rotate them each day.
+- name: Configure logrotate for Traefik access logs
+  ansible.builtin.copy:
+    dest: /etc/logrotate.d/traefik
+    owner: root
+    group: root
+    mode: "0644"
+    content: |
+      {{ pangolin_stack_root }}/pangolin/config/traefik/logs/access.log {
+        daily
+        rotate 7
+        compress
+        delaycompress
+        missingok
+        notifempty
+        copytruncate
+      }
+
 - name: Deploy the Pangolin Compose stack
   ansible.builtin.include_role:
     name: compose_stack

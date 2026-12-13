@@ -24,6 +24,17 @@ log:
   maxAge: 3
   compress: true
 
+accessLog:
+  filePath: "/var/log/traefik/access.log"
+  format: "json"
+  fields:
+    defaultMode: "keep"
+    headers:
+      defaultMode: "drop"
+      names:
+        User-Agent: "keep"
+        X-Forwarded-For: "keep"
+
 certificatesResolvers:
   letsencrypt:
     acme:

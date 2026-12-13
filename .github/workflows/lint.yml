@@ -31,18 +31,108 @@ jobs:
       - name: Check the shell scripts
         run: git ls-files -z '*.sh' | xargs -0 --no-run-if-empty shellcheck
 
-      # An encrypted file has the key "sops" and at least one ENC value. A
-      # file in plain text has neither. The root .sops.yaml is the config of
-      # SOPS, not a secret.
-      - name: Check that each SOPS file is encrypted
+      # Check every SOPS file (yaml, yml, json, and all files under secrets/)
+      # for full encryption, and fail if a plain Kubernetes Secret sits in a
+      # cluster manifest.
+      - name: Check SOPS encryption and cluster Secrets
         run: |
-          failed=0
-          while IFS= read -r -d '' file; do
-            if grep -qE '^sops:' "$file" && grep -q 'ENC\[AES256_GCM,' "$file"; then
-              echo "$file is encrypted."
-            else
-              echo "::error file=$file::$file is not encrypted."
-              failed=1
-            fi
-          done < <(git ls-files -z '*.sops.yaml' '*.sops.yml' ':(exclude).sops.yaml')
-          exit "$failed"
+          python3 - <<'PY'
+          import json, pathlib, re, subprocess, sys
+
+          failed = False
+
+          def git_files(*patterns):
+              out = subprocess.check_output(["git", "ls-files", "-z", *patterns])
+              return [p for p in out.decode().split("\0") if p]
+
+          sops_files = sorted(set(
+              git_files("*.sops.yaml", "*.sops.yml", "*.sops.json", "secrets/*", ":(exclude).sops.yaml")
+          ))
+
+          enc_re = re.compile(r"ENC\[AES256_GCM,")
+          kv_re = re.compile(r"^(\s*)([A-Za-z0-9_.\-]+)\s*:\s*(.+?)\s*$")
+
+          def check_json(path, data):
+              if "sops" not in data:
+                  return ["missing sops metadata"]
+              errs = []
+              def walk(obj, key_path=""):
+                  if isinstance(obj, dict):
+                      for k, v in obj.items():
+                          if key_path == "" and k == "sops":
+                              continue
+                          walk(v, f"{key_path}.{k}" if key_path else k)
+                  elif isinstance(obj, list):
+                      for i, v in enumerate(obj):
+                          walk(v, f"{key_path}[{i}]")
+                  elif obj is not None:
+                      if not enc_re.search(str(obj)):
+                          errs.append(f"unencrypted value at {key_path}")
+              walk(data)
+              return errs
+
+          for rel in sops_files:
+              text = pathlib.Path(rel).read_text()
+              if rel.endswith(".json"):
+                  try:
+                      errs = check_json(rel, json.loads(text))
+                  except Exception as e:
+                      errs = [f"invalid JSON: {e}"]
+              else:
+                  errs = []
+                  if not re.search(r"^sops:", text, re.M) or not enc_re.search(text):
+                      errs.append("missing sops metadata or ENC[AES256_GCM, value")
+                  else:
+                      cluster_partial = bool(re.match(r"^[a-z]+-cluster/(?!talos/)", rel))
+                      in_sops = False
+                      in_secret_data = False
+                      secret_indent = 0
+                      for lineno, line in enumerate(text.splitlines(), 1):
+                          stripped = line.strip()
+                          if not stripped or stripped.startswith("#") or stripped == "---":
+                              continue
+                          if re.match(r"^sops\s*:", line):
+                              in_sops = True
+                              continue
+                          if in_sops:
+                              if not line.startswith((" ", "\t")):
+                                  in_sops = False
+                              else:
+                                  continue
+                          m = kv_re.match(line)
+                          if not m:
+                              continue
+                          indent, key, val = len(m.group(1)), m.group(2), m.group(3)
+                          if cluster_partial:
+                              if indent == 0 and key in ("data", "stringData"):
+                                  in_secret_data = True
+                                  secret_indent = indent
+                                  continue
+                              if in_secret_data and indent <= secret_indent:
+                                  in_secret_data = False
+                              if not in_secret_data:
+                                  continue
+                          # Skip YAML block/collection indicators; require ENC on scalar values.
+                          if val in ("|", ">", "|-", ">-", "[]", "{}") or val.startswith(("#", "&", "*")):
+                              continue
+                          if not enc_re.search(val):
+                              errs.append(f"line {lineno}: unencrypted value for {key}")
+              if errs:
+                  for err in errs:
+                      print(f"::error file={rel}::{rel}: {err}")
+                  failed = True
+              else:
+                  print(f"{rel} is encrypted.")
+
+          # Reject plaintext Kubernetes Secret manifests in cluster folders.
+          for rel in git_files("*-cluster/*.yaml", "*-cluster/*.yml", "*-cluster/**/*.yaml", "*-cluster/**/*.yml"):
+              if ".sops." in pathlib.Path(rel).name:
+                  continue
+              text = pathlib.Path(rel).read_text()
+              for doc in re.split(r"^---\s*$", text, flags=re.M):
+                  if re.search(r"^kind\s*:\s*Secret\s*$", doc, re.M) and re.search(r"^(data|stringData)\s*:", doc, re.M):
+                      print(f"::error file={rel}::{rel}: plaintext Kubernetes Secret outside a .sops. file")
+                      failed = True
+
+          sys.exit(1 if failed else 0)
+          PY

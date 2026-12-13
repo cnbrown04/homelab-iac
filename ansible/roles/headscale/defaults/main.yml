@@ -21,6 +21,8 @@ headscale_oidc_secret_path: /etc/headscale/oidc_client_secret
 headscale_architecture_map:
   x86_64: amd64
   aarch64: arm64
+# Verify the downloaded package against the checksums file of the release.
+headscale_package_checksum: "sha256:{{ headscale_release_url }}/checksums.txt"
 
 # The subnet of the reverse proxy. UFW lets it reach the listener. Leave it
 # empty if the listener is on the loopback address.

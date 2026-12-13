@@ -15,7 +15,12 @@ wazuh_server_install_dir: /root/wazuh
 wazuh_server_indexer_heap: 2g
 
 # The packages that the assistant installs. APT holds them, so an unattended
-# upgrade does not change the version.
+# upgrade does not change the version. Filebeat uses its own version scheme,
+# so only the three Wazuh packages follow wazuh_server_version.
+wazuh_server_versioned_packages:
+  - wazuh-indexer
+  - wazuh-manager
+  - wazuh-dashboard
 wazuh_server_packages:
   - wazuh-indexer
   - wazuh-manager

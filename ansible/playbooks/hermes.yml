@@ -24,12 +24,14 @@
       tags: [security]
     - role: fail2ban
       tags: [security]
-    - role: crowdsec
-      tags: [security]
     - role: docker
       tags: [docker]
     - role: pangolin
       tags: [pangolin]
+    # CrowdSec watches the Traefik access log and uses the DOCKER-USER chain,
+    # so it comes after Docker and Pangolin.
+    - role: crowdsec
+      tags: [security]
     # Dockge joins the pangolin network, so it comes after Pangolin.
     - role: dockge
       tags: [dockge]

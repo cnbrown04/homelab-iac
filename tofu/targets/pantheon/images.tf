@@ -29,6 +29,7 @@ locals {
 # The file name holds the version, so a new image is a new resource. So
 # overwrite is false: the provider does not ask the URL for the size of the
 # file at each refresh. The Image Factory took more than 2 minutes to answer.
+# Image Factory publishes no checksum file for custom schematic images.
 resource "proxmox_download_file" "talos" {
   for_each = local.talos_images
 

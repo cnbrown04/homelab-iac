@@ -30,11 +30,16 @@ mkdir -p "$dir"
 if [[ ! -x "$dir/dynacat-$version" ]]; then
   echo "Downloading Dynacat $version."
   base="https://github.com/Panonim/dynacat/releases/download/${version}"
-  curl -fsSL -o "$dir/dynacat.tar.gz" "$base/dynacat-linux-amd64.tar.gz"
+  curl --proto '=https' -fsSL -o "$dir/dynacat.tar.gz" "$base/dynacat-linux-amd64.tar.gz"
   # Check the file against the checksums of the release.
-  sum=$(curl -fsSL "$base/checksums.txt" | awk '$2 == "dynacat-linux-amd64.tar.gz" { print $1 }')
+  sum=$(curl --proto '=https' -fsSL "$base/checksums.txt" | awk '$2 == "dynacat-linux-amd64.tar.gz" { print $1 }')
+  if [[ ! "$sum" =~ ^[0-9a-f]{64}$ ]]; then
+    echo "Could not read a valid SHA-256 checksum for Dynacat $version." >&2
+    rm -f "$dir/dynacat.tar.gz"
+    exit 1
+  fi
   echo "$sum  $dir/dynacat.tar.gz" | sha256sum -c --quiet
-  tar -xzf "$dir/dynacat.tar.gz" -C "$dir" dynacat
+  tar --no-same-owner --no-same-permissions -xzf "$dir/dynacat.tar.gz" -C "$dir" dynacat
   rm "$dir/dynacat.tar.gz"
   mv "$dir/dynacat" "$dir/dynacat-$version"
 fi

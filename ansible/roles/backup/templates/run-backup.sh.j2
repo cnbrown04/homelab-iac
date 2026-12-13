@@ -13,8 +13,11 @@ paths=(
 
 # A copy of a SQLite file while the application writes to it can be
 # half-written. sqlite3 .backup makes a consistent copy, so the backup has a
-# good copy of each database.
+# good copy of each database. Delete the dumps on exit, and send failures to
+# syslog so Wazuh raises an alert.
 dump_dir=/var/backups/sqlite
+trap 'rm -rf "$dump_dir"' EXIT
+trap 'logger -t restic-backup -p user.err "Backup failed on $(hostname) at line $LINENO"' ERR
 rm -rf "$dump_dir"
 install -d -m 700 "$dump_dir"
 existing=()
@@ -22,10 +25,10 @@ for path in "${paths[@]}"; do
   [[ -e "$path" ]] && existing+=("$path")
 done
 while IFS= read -r -d '' db; do
-  # Copy only real SQLite files.
+  # Copy only real SQLite files. Wait up to 30 seconds if an app holds a lock.
   if [[ "$(head -c 15 "$db")" == "SQLite format 3" ]]; then
     name="$(printf '%s' "$db" | tr '/' '_')"
-    sqlite3 "$db" ".backup '$dump_dir/$name'"
+    sqlite3 "$db" ".timeout 30000" ".backup '$dump_dir/$name'"
     echo "Copied the database $db"
   fi
 done < <(find "${existing[@]}" -type f \( -name '*.db' -o -name '*.sqlite' -o -name '*.sqlite3' \) -print0)

@@ -3,6 +3,16 @@
   ansible.builtin.systemd_service:
     name: wazuh-indexer
     state: restarted
+  listen: Restart the Wazuh indexer
+
+# OpenSearch takes 10 to 30 seconds to open port 9200 after a restart. Wait
+# here so securityadmin.sh does not fail during a rebuild.
+- name: Wait for the Wazuh indexer
+  ansible.builtin.wait_for:
+    host: 127.0.0.1
+    port: 9200
+    timeout: 120
+  listen: Restart the Wazuh indexer
 
 - name: Restart the Wazuh manager
   ansible.builtin.systemd_service:

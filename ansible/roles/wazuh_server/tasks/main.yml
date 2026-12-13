@@ -48,6 +48,22 @@
 - name: Configure the installed Wazuh
   when: wazuh_server_packages | difference(ansible_facts.packages.keys()) | length == 0
   block:
+    # APT holds the packages, so an upgrade allows held packages and pins each
+    # package to wazuh_server_version.
+    - name: Upgrade the Wazuh server packages
+      ansible.builtin.apt:
+        name: "{{ wazuh_server_versioned_packages | map('regex_replace', '$', '=' ~ wazuh_server_version ~ '-1') | list }}"
+        state: present
+        update_cache: true
+        allow_change_held_packages: true
+      when: >-
+        wazuh_server_versioned_packages
+        | map('extract', ansible_facts.packages)
+        | map('first')
+        | map(attribute='version')
+        | reject('equalto', wazuh_server_version ~ '-1')
+        | list | length > 0
+
     - name: Hold the Wazuh packages
       ansible.builtin.dpkg_selections:
         name: "{{ item }}"
@@ -97,6 +113,7 @@
       ansible.builtin.lineinfile:
         path: /etc/wazuh-indexer/opensearch-security/roles_mapping.yml
         insertafter: '^  - "admin"$'
+        firstmatch: true
         line: '  - "{{ wazuh_server_oidc_admin_group }}"'
       notify: Load the role mapping
 

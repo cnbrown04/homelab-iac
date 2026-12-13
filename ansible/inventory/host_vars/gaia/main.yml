@@ -20,14 +20,25 @@ zfs_nfs_datasets:
     owner: "3000"
     group: "3000"
     mode: "0770"
+# Limit NFS exports to the five Talos nodes of typhon, not the DHCP range.
 zfs_nfs_exports:
   # The dynamic volumes of csi-driver-nfs.
   - path: /lethe/k8s
-    clients: 10.0.20.0/24
+    clients:
+      - 10.0.20.11
+      - 10.0.20.21
+      - 10.0.20.22
+      - 10.0.20.23
+      - 10.0.20.24
     options: rw,sync,no_subtree_check,no_root_squash
   # crossmnt shows the child dataset lethe/data/media/transcode.
   - path: /lethe/data/media
-    clients: 10.0.20.0/24
+    clients:
+      - 10.0.20.11
+      - 10.0.20.21
+      - 10.0.20.22
+      - 10.0.20.23
+      - 10.0.20.24
     options: rw,sync,no_subtree_check,no_root_squash,crossmnt
 
 # mnemosyne mounts /lethe/shares with virtiofs. The user of the OpenTofu token

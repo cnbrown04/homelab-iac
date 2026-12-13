@@ -1,4 +1,5 @@
 # Ansible writes this file. See the role zfs_nfs.
 {% for item in zfs_nfs_exports %}
-{{ item.path }} {{ item.clients }}({{ item.options }})
+{% set clients = item.clients if item.clients is sequence and item.clients is not string else [item.clients] %}
+{{ item.path }} {% for client in clients %}{{ client }}({{ item.options }}){{ ' ' if not loop.last else '' }}{% endfor %}
 {% endfor %}

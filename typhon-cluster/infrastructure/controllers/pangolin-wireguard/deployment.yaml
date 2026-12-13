@@ -16,6 +16,10 @@ spec:
       labels:
         app: pangolin-wireguard
     spec:
+      automountServiceAccountToken: false
+      securityContext:
+        seccompProfile:
+          type: RuntimeDefault
       containers:
         - name: wireguard
           # The image gives wg, ip, and iptables. start.sh replaces its init.

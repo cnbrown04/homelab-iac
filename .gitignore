@@ -1,17 +1,28 @@
 context/
 ansible/.ansible/
+__pycache__/
+*.pyc
 
 *.tfstate
 *.tfstate.*
 .terraform/
 .terraform.lock.hcl.bak
 *.tfplan
+tfplan
+plan.txt
+*.tfvars
+*.tfvars.json
 crash.log
 
 *.dec
 *.dec.*
 *.decrypted.*
 .env
+.env.*
+*.pem
+*.key
+id_ed25519*
+age.key
 
 # talhelper writes the configs of the nodes and talosconfig here. They hold
 # the secrets of the cluster in plain text.

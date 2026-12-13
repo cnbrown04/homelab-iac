@@ -54,11 +54,83 @@
     enabled: true
     state: started
 
+# Docker routes published ports through DOCKER-USER, which skips INPUT.
+- name: Add DOCKER-USER to the CrowdSec firewall bouncer
+  ansible.builtin.replace:
+    path: /etc/crowdsec/bouncers/crowdsec-firewall-bouncer.yaml
+    regexp: '^#\s*-\s*DOCKER-USER$'
+    replace: '  - DOCKER-USER'
+  when: crowdsec_docker_user | bool
+  notify: Restart the CrowdSec firewall bouncer
+
+- name: Create the override folder of the CrowdSec firewall bouncer
+  ansible.builtin.file:
+    path: /etc/systemd/system/crowdsec-firewall-bouncer.service.d
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+  when: crowdsec_docker_user | bool
+
+# Docker creates the DOCKER-USER chain at start, so the bouncer starts after it.
+- name: Start the CrowdSec firewall bouncer after Docker
+  ansible.builtin.copy:
+    dest: /etc/systemd/system/crowdsec-firewall-bouncer.service.d/10-after-docker.conf
+    owner: root
+    group: root
+    mode: "0644"
+    content: |
+      [Unit]
+      After=docker.service
+      Wants=docker.service
+  when: crowdsec_docker_user | bool
+  notify:
+    - Reload systemd
+    - Restart the CrowdSec firewall bouncer
+
 - name: Start and enable the CrowdSec firewall bouncer
   ansible.builtin.systemd_service:
     name: crowdsec-firewall-bouncer
     enabled: true
     state: started
+
+- name: Read the installed CrowdSec collections
+  ansible.builtin.command:
+    cmd: cscli collections list -o raw
+  register: crowdsec_installed_collections
+  changed_when: false
+  check_mode: false
+  when:
+    - crowdsec_collections | length > 0
+    - not (ansible_check_mode and crowdsec_repository is changed)
+
+- name: Install each CrowdSec collection
+  ansible.builtin.command:
+    cmd: "cscli collections install {{ item }}"
+  loop: "{{ crowdsec_collections }}"
+  when:
+    - crowdsec_collections | length > 0
+    - not (ansible_check_mode and crowdsec_repository is changed)
+    - item not in (crowdsec_installed_collections.stdout_lines | default([]) | map('split', ',') | map('first') | list)
+  changed_when: true
+  notify: Reload CrowdSec
+
+- name: Write the Traefik log acquisition for CrowdSec
+  ansible.builtin.template:
+    src: traefik-acquis.yaml.j2
+    dest: /etc/crowdsec/acquis.d/traefik.yaml
+    owner: root
+    group: root
+    mode: "0644"
+  when: crowdsec_traefik_log_paths | length > 0
+  notify: Reload CrowdSec
+
+- name: Delete the Traefik log acquisition for CrowdSec
+  ansible.builtin.file:
+    path: /etc/crowdsec/acquis.d/traefik.yaml
+    state: absent
+  when: crowdsec_traefik_log_paths | length == 0
+  notify: Reload CrowdSec
 
 # The file has the IP of the owner, so the task log hides it.
 - name: Write the allowlist of CrowdSec

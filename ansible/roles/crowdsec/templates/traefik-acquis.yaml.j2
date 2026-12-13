@@ -1,0 +1,7 @@
+# Ansible writes this file. See the crowdsec role.
+filenames:
+{% for path in crowdsec_traefik_log_paths %}
+  - {{ path }}
+{% endfor %}
+labels:
+  type: traefik

@@ -58,6 +58,7 @@
       ansible.builtin.get_url:
         url: "{{ headscale_release_url }}/headscale_{{ headscale_version }}_linux_{{ headscale_package_architecture }}.deb"
         dest: "/tmp/headscale_{{ headscale_version }}_linux_{{ headscale_package_architecture }}.deb"
+        checksum: "{{ headscale_package_checksum }}"
         owner: root
         group: root
         mode: "0644"
