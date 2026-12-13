@@ -1,6 +1,6 @@
 # Allow traffic from the Gateway, LAN and tailnet clients on jellyfin-lan,
-# Glance, Seerr, Sonarr, and Radarr. remote-node covers cross-node traffic on
-# the LoadBalancer service. Egress goes to DNS and public HTTP/HTTPS only.
+# Glance, Seerr, Sonarr, and Radarr. Egress goes to DNS and public HTTP/HTTPS
+# only.
 apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
@@ -12,7 +12,6 @@ spec:
   ingress:
     - fromEntities:
         - ingress
-        - remote-node
       toPorts:
         - ports:
             - port: "8096"

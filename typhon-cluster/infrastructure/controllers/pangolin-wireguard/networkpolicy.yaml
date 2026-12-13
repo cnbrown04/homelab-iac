@@ -1,6 +1,7 @@
 # pangolin-wireguard connects out to Gerbil on hermes over UDP and forwards
-# HTTP traffic to the Gateway main on 10.0.20.200:80. It accepts no ingress
-# from other pods, and cannot reach the LAN or other apps directly.
+# HTTP traffic to the Gateway main on 10.0.20.200:80. Cilium Envoy checks the
+# egress policy of pangolin-wireguard against each backend pod, while the
+# ingress policy of each app still limits access to the Gateway only.
 apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
@@ -33,6 +34,13 @@ spec:
         - ports:
             - port: "80"
               protocol: TCP
+    # Cilium Envoy enforces the egress policy of the client pod against the
+    # resolved HTTPRoute backend pod. App ingress policies still block direct
+    # traffic from pangolin-wireguard.
+    - toEndpoints:
+        - matchExpressions:
+            - key: io.kubernetes.pod.namespace
+              operator: Exists
     - toCIDRSet:
         - cidr: 0.0.0.0/0
           except:
