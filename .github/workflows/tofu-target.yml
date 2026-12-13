@@ -37,8 +37,9 @@ jobs:
     timeout-minutes: 20
     concurrency:
       # The drift check has its own group, so it does not cancel a plan of a push.
+      # Never cancel a locked plan mid-run, or it can leave a stale lock in R2.
       group: tofu-plan-${{ inputs.target }}-${{ inputs.fail-on-changes && 'drift' || github.ref }}
-      cancel-in-progress: true
+      cancel-in-progress: ${{ !inputs.lock }}
     outputs:
       changes: ${{ steps.plan.outputs.changes }}
     defaults:
@@ -110,7 +111,7 @@ jobs:
         with:
           name: tfplan-${{ inputs.target }}
           path: tofu/targets/${{ inputs.target }}/tfplan
-          retention-days: 7
+          retention-days: 1
           if-no-files-found: error
 
   apply:

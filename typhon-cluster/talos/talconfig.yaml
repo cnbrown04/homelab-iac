@@ -137,6 +137,9 @@ nodes:
     nodeLabels:
       homelab/host: hyperion
       homelab/gpu: intel
+    # Reserve typhon-w-3 (6 GiB RAM, iGPU) for Jellyfin and the GPU plugin.
+    nodeTaints:
+      homelab/gpu: intel:NoSchedule
     schematic: &intel_gpu
       customization:
         extraKernelArgs:

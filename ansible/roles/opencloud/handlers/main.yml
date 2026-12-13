@@ -1,4 +1,8 @@
 ---
+- name: Reload systemd
+  ansible.builtin.systemd_service:
+    daemon_reload: true
+
 # A check run does not install Docker or the stack.
 - name: Restart OpenCloud
   community.docker.docker_compose_v2:

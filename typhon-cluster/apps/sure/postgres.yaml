@@ -48,6 +48,13 @@ spec:
           readinessProbe:
             exec:
               command: [pg_isready, -U, sure, -d, sure]
+          livenessProbe:
+            exec:
+              command: [pg_isready, -U, sure, -d, sure]
+            initialDelaySeconds: 60
+            periodSeconds: 30
+            timeoutSeconds: 5
+            failureThreshold: 5
           resources:
             requests:
               cpu: 50m

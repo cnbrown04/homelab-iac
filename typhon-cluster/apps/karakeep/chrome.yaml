@@ -40,6 +40,13 @@ spec:
           readinessProbe:
             tcpSocket:
               port: devtools
+          livenessProbe:
+            tcpSocket:
+              port: devtools
+            initialDelaySeconds: 30
+            periodSeconds: 30
+            timeoutSeconds: 5
+            failureThreshold: 5
           resources:
             requests:
               cpu: 100m

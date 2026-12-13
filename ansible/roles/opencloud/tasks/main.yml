@@ -72,6 +72,27 @@
   no_log: true
   notify: Restart the Traefik of OpenCloud
 
+# Wait for the virtiofs share before Docker starts OpenCloud at boot, so
+# OpenCloud never starts against an empty local folder.
+- name: Create the override folder of Docker for the shares mount
+  ansible.builtin.file:
+    path: /etc/systemd/system/docker.service.d
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+
+- name: Start Docker after the shares mount
+  ansible.builtin.copy:
+    dest: /etc/systemd/system/docker.service.d/10-shares-mount.conf
+    owner: root
+    group: root
+    mode: "0644"
+    content: |
+      [Unit]
+      RequiresMountsFor={{ opencloud_share_root }}
+  notify: Reload systemd
+
 # A check run on a new host does not install Docker. Then the deploy skips.
 - name: Find Docker
   ansible.builtin.stat:

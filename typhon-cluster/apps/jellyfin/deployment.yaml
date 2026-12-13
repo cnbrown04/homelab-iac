@@ -22,6 +22,11 @@ spec:
       labels:
         app: jellyfin
     spec:
+      tolerations:
+        - key: homelab/gpu
+          operator: Equal
+          value: intel
+          effect: NoSchedule
       # User 1000 owns the media. /dev/dri/renderD128 on Talos has mode 666,
       # so the pod needs no render group. No fsGroup: the kubelet would change
       # the owner of each file in the media.
@@ -68,6 +73,14 @@ spec:
             httpGet:
               path: /health
               port: http
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: http
+            initialDelaySeconds: 60
+            periodSeconds: 30
+            timeoutSeconds: 5
+            failureThreshold: 5
           resources:
             requests:
               cpu: 500m
