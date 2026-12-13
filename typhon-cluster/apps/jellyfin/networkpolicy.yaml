@@ -1,0 +1,69 @@
+# Allow traffic from the Gateway, LAN and tailnet clients on jellyfin-lan,
+# Glance, Seerr, Sonarr, and Radarr. remote-node covers cross-node traffic on
+# the LoadBalancer service. Egress goes to DNS and public HTTP/HTTPS only.
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: jellyfin
+spec:
+  endpointSelector:
+    matchLabels:
+      app: jellyfin
+  ingress:
+    - fromEntities:
+        - ingress
+        - remote-node
+      toPorts:
+        - ports:
+            - port: "8096"
+              protocol: TCP
+    - fromCIDR:
+        - 10.0.1.0/24
+        - 10.0.20.0/24
+        - 100.64.0.0/10
+      toPorts:
+        - ports:
+            - port: "8096"
+              protocol: TCP
+    - fromEndpoints:
+        - matchLabels:
+            io.kubernetes.pod.namespace: glance
+            app: glance
+        - matchLabels:
+            io.kubernetes.pod.namespace: seerr
+            app: seerr
+        - matchLabels:
+            io.kubernetes.pod.namespace: sonarr
+            app: sonarr
+        - matchLabels:
+            io.kubernetes.pod.namespace: radarr
+            app: radarr
+      toPorts:
+        - ports:
+            - port: "8096"
+              protocol: TCP
+  egress:
+    - toEndpoints:
+        - matchLabels:
+            io.kubernetes.pod.namespace: kube-system
+            k8s-app: kube-dns
+      toPorts:
+        - ports:
+            - port: "53"
+              protocol: UDP
+            - port: "53"
+              protocol: TCP
+    - toCIDRSet:
+        - cidr: 0.0.0.0/0
+          except:
+            - 10.0.0.0/8
+            - 172.16.0.0/12
+            - 192.168.0.0/16
+            - 100.64.0.0/10
+            - 169.254.0.0/16
+      toPorts:
+        - ports:
+            - port: "80"
+              protocol: TCP
+            - port: "443"
+              protocol: TCP

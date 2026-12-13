@@ -1,0 +1,49 @@
+# pangolin-wireguard connects out to Gerbil on hermes over UDP and forwards
+# HTTP traffic to the Gateway main on 10.0.20.200:80. It accepts no ingress
+# from other pods, and cannot reach the LAN or other apps directly.
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: pangolin-wireguard
+spec:
+  endpointSelector:
+    matchLabels:
+      app: pangolin-wireguard
+  ingress: []
+  egress:
+    - toEndpoints:
+        - matchLabels:
+            io.kubernetes.pod.namespace: kube-system
+            k8s-app: kube-dns
+      toPorts:
+        - ports:
+            - port: "53"
+              protocol: UDP
+            - port: "53"
+              protocol: TCP
+    - toCIDR:
+        - 10.0.20.200/32
+      toPorts:
+        - ports:
+            - port: "80"
+              protocol: TCP
+    - toEntities:
+        - ingress
+      toPorts:
+        - ports:
+            - port: "80"
+              protocol: TCP
+    - toCIDRSet:
+        - cidr: 0.0.0.0/0
+          except:
+            - 10.0.0.0/8
+            - 172.16.0.0/12
+            - 192.168.0.0/16
+            - 100.64.0.0/10
+            - 169.254.0.0/16
+      toPorts:
+        - ports:
+            - port: "51820"
+              protocol: UDP
+            - port: "21820"
+              protocol: UDP

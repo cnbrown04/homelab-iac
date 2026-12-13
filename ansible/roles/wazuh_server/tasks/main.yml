@@ -9,6 +9,7 @@
     fail_msg: >-
       The host must run Ubuntu. Set wazuh_enrollment_password and
       wazuh_server_oidc_client_secret in SOPS, and wazuh_server_oidc_client_id.
+  no_log: true
 
 - name: Create the folder of the installation assistant
   ansible.builtin.file:

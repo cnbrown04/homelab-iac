@@ -1,0 +1,62 @@
+# Allow traffic from the Gateway, Glance health checks, and the apps that
+# query Jackett. Egress goes to DNS and public HTTP/HTTPS indexers only.
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: jackett
+spec:
+  endpointSelector:
+    matchLabels:
+      app: jackett
+  ingress:
+    - fromEntities:
+        - ingress
+      toPorts:
+        - ports:
+            - port: "9117"
+              protocol: TCP
+    - fromEndpoints:
+        - matchLabels:
+            io.kubernetes.pod.namespace: glance
+            app: glance
+        - matchLabels:
+            io.kubernetes.pod.namespace: chaptarr
+            app: chaptarr
+        - matchLabels:
+            io.kubernetes.pod.namespace: sonarr
+            app: sonarr
+        - matchLabels:
+            io.kubernetes.pod.namespace: radarr
+            app: radarr
+        - matchLabels:
+            io.kubernetes.pod.namespace: shelfmark
+            app: shelfmark
+      toPorts:
+        - ports:
+            - port: "9117"
+              protocol: TCP
+  egress:
+    - toEndpoints:
+        - matchLabels:
+            io.kubernetes.pod.namespace: kube-system
+            k8s-app: kube-dns
+      toPorts:
+        - ports:
+            - port: "53"
+              protocol: UDP
+            - port: "53"
+              protocol: TCP
+    - toCIDRSet:
+        - cidr: 0.0.0.0/0
+          except:
+            - 10.0.0.0/8
+            - 172.16.0.0/12
+            - 192.168.0.0/16
+            - 100.64.0.0/10
+            - 169.254.0.0/16
+      toPorts:
+        - ports:
+            - port: "80"
+              protocol: TCP
+            - port: "443"
+              protocol: TCP

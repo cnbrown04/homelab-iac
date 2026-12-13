@@ -31,6 +31,7 @@
     that:
       - compose_stack_environment is mapping
     fail_msg: "Set compose_stack_environment to a key-value map."
+  no_log: true
 
 - name: Write the Compose stack environment file
   ansible.builtin.template:

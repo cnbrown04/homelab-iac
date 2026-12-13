@@ -5,6 +5,7 @@
       - ansible_facts['distribution'] | lower in ["debian", "ubuntu"]
       - wazuh_enrollment_password | default('') | length > 0
     fail_msg: "The host must run Debian or Ubuntu. Set wazuh_enrollment_password in SOPS."
+  no_log: true
 
 - name: Create the APT key directory
   ansible.builtin.file:

@@ -10,12 +10,19 @@ spec:
       stop: 10.0.20.249
 ---
 # The workers answer ARP for the LoadBalancer addresses. The control plane
-# does not, because it runs no workload.
+# does not, because it runs no workload. This policy excludes the namespace
+# gateway, so VLAN 20 and the tailnet cannot reach 10.0.20.200 directly.
 apiVersion: cilium.io/v2alpha1
 kind: CiliumL2AnnouncementPolicy
 metadata:
   name: vlan20
 spec:
+  serviceSelector:
+    matchExpressions:
+      - key: io.kubernetes.service.namespace
+        operator: NotIn
+        values:
+          - gateway
   loadBalancerIPs: true
   externalIPs: false
   nodeSelector:

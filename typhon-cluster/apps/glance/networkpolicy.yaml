@@ -1,0 +1,228 @@
+# Glance has no login of its own. Allow traffic from the Gateway only. Egress
+# goes to DNS, glance-k8s, the Kubernetes API, each monitored app, the exact
+# LAN endpoints in dynacat.yml, and public HTTP/HTTPS feeds.
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: glance
+spec:
+  endpointSelector:
+    matchLabels:
+      app: glance
+  ingress:
+    - fromEntities:
+        - ingress
+      toPorts:
+        - ports:
+            - port: "8080"
+              protocol: TCP
+  egress:
+    - toEndpoints:
+        - matchLabels:
+            io.kubernetes.pod.namespace: kube-system
+            k8s-app: kube-dns
+      toPorts:
+        - ports:
+            - port: "53"
+              protocol: UDP
+            - port: "53"
+              protocol: TCP
+    - toEntities:
+        - kube-apiserver
+    - toEndpoints:
+        - matchLabels:
+            app: glance-k8s
+      toPorts:
+        - ports:
+            - port: "8080"
+              protocol: TCP
+    - toEndpoints:
+        - matchLabels:
+            io.kubernetes.pod.namespace: audiobookshelf
+            app: audiobookshelf
+      toPorts:
+        - ports:
+            - port: "13378"
+              protocol: TCP
+    - toEndpoints:
+        - matchLabels:
+            io.kubernetes.pod.namespace: chaptarr
+            app: chaptarr
+      toPorts:
+        - ports:
+            - port: "8789"
+              protocol: TCP
+    - toEndpoints:
+        - matchLabels:
+            io.kubernetes.pod.namespace: filebrowser
+            app: filebrowser
+      toPorts:
+        - ports:
+            - port: "8080"
+              protocol: TCP
+    - toEndpoints:
+        - matchLabels:
+            io.kubernetes.pod.namespace: flux-system
+            app.kubernetes.io/name: flux-operator
+      toPorts:
+        - ports:
+            - port: "9080"
+              protocol: TCP
+    - toEndpoints:
+        - matchLabels:
+            io.kubernetes.pod.namespace: jackett
+            app: jackett
+      toPorts:
+        - ports:
+            - port: "9117"
+              protocol: TCP
+    - toEndpoints:
+        - matchLabels:
+            io.kubernetes.pod.namespace: jellyfin
+            app: jellyfin
+      toPorts:
+        - ports:
+            - port: "8096"
+              protocol: TCP
+    - toEndpoints:
+        - matchLabels:
+            io.kubernetes.pod.namespace: karakeep
+            app: karakeep
+      toPorts:
+        - ports:
+            - port: "3000"
+              protocol: TCP
+    - toEndpoints:
+        - matchLabels:
+            io.kubernetes.pod.namespace: prowlarr
+            app: prowlarr
+      toPorts:
+        - ports:
+            - port: "9696"
+              protocol: TCP
+    - toEndpoints:
+        - matchLabels:
+            io.kubernetes.pod.namespace: qbittorrent
+            app: qbittorrent
+      toPorts:
+        - ports:
+            - port: "8080"
+              protocol: TCP
+    - toEndpoints:
+        - matchLabels:
+            io.kubernetes.pod.namespace: radarr
+            app: radarr
+      toPorts:
+        - ports:
+            - port: "7878"
+              protocol: TCP
+    - toEndpoints:
+        - matchLabels:
+            io.kubernetes.pod.namespace: seerr
+            app: seerr
+      toPorts:
+        - ports:
+            - port: "5055"
+              protocol: TCP
+    - toEndpoints:
+        - matchLabels:
+            io.kubernetes.pod.namespace: shelfmark
+            app: shelfmark
+      toPorts:
+        - ports:
+            - port: "8084"
+              protocol: TCP
+    - toEndpoints:
+        - matchLabels:
+            io.kubernetes.pod.namespace: sonarr
+            app: sonarr
+      toPorts:
+        - ports:
+            - port: "8989"
+              protocol: TCP
+    - toEndpoints:
+        - matchLabels:
+            io.kubernetes.pod.namespace: sure
+            app: sure
+      toPorts:
+        - ports:
+            - port: "3000"
+              protocol: TCP
+    # Proxmox API checks on atlas, gaia, hyperion, tartarus, and theia.
+    - toCIDR:
+        - 10.0.1.101/32
+        - 10.0.1.113/32
+        - 10.0.1.120/32
+        - 10.0.1.124/32
+        - 10.0.1.131/32
+      toPorts:
+        - ports:
+            - port: "8006"
+              protocol: TCP
+    # Intel AMT checks on theia and hyperion.
+    - toCIDR:
+        - 10.0.1.221/32
+        - 10.0.1.222/32
+      toPorts:
+        - ports:
+            - port: "16993"
+              protocol: TCP
+    # OpenCloud on mnemosyne (split-horizon DNS) and Wazuh on argus.
+    - toCIDR:
+        - 10.0.1.16/32
+        - 10.0.1.18/32
+      toPorts:
+        - ports:
+            - port: "443"
+              protocol: TCP
+    # Home Assistant on atlas.
+    - toCIDR:
+        - 10.0.1.69/32
+      toPorts:
+        - ports:
+            - port: "80"
+              protocol: TCP
+    - toCIDRSet:
+        - cidr: 0.0.0.0/0
+          except:
+            - 10.0.0.0/8
+            - 172.16.0.0/12
+            - 192.168.0.0/16
+            - 100.64.0.0/10
+            - 169.254.0.0/16
+      toPorts:
+        - ports:
+            - port: "80"
+              protocol: TCP
+            - port: "443"
+              protocol: TCP
+---
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: glance-k8s
+spec:
+  endpointSelector:
+    matchLabels:
+      app: glance-k8s
+  ingress:
+    - fromEndpoints:
+        - matchLabels:
+            app: glance
+      toPorts:
+        - ports:
+            - port: "8080"
+              protocol: TCP
+  egress:
+    - toEndpoints:
+        - matchLabels:
+            io.kubernetes.pod.namespace: kube-system
+            k8s-app: kube-dns
+      toPorts:
+        - ports:
+            - port: "53"
+              protocol: UDP
+            - port: "53"
+              protocol: TCP
+    - toEntities:
+        - kube-apiserver

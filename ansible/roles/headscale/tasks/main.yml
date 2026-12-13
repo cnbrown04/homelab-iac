@@ -17,6 +17,7 @@
       server URL, and private listener before you deploy Headscale. With
       MagicDNS, also set the base domain. With an OIDC issuer, also set the
       client ID and the client secret.
+  no_log: true
 
 - name: Set the Headscale package architecture
   ansible.builtin.set_fact:
@@ -114,6 +115,8 @@
   when: headscale_oidc_issuer | length > 0
   notify: Restart Headscale
 
+# The configuration holds the OIDC client ID from SOPS, so the task hides its
+# diff and output.
 - name: Install the Headscale configuration
   ansible.builtin.template:
     src: config.yaml.j2
@@ -121,6 +124,7 @@
     owner: root
     group: headscale
     mode: "0640"
+  no_log: true
   notify: Restart Headscale
 
 - name: Install the Headscale policy

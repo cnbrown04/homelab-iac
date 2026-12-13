@@ -9,6 +9,7 @@
       - opencloud_local_address is match('^[0-9]+(\.[0-9]+){3}$')
       - opencloud_cloudflare_dns_token | length > 0
     fail_msg: "Set the public URL and the issuer with no path, the client ID, the role mapping, the LAN address, and the Cloudflare token."
+  no_log: true
 
 # The watcher of the collaborative mode needs one watch for each folder.
 - name: Give inotify enough watches for the shares

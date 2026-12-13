@@ -9,3 +9,4 @@ resources:
   - redis.yaml
   - sure.yaml
   - httproute.yaml
+  - networkpolicy.yaml

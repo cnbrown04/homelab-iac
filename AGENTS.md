@@ -294,6 +294,12 @@ the cluster.
 - A NetworkPolicy with `namespaceSelector: {}` does not let the Gateway in.
   The Gateway uses the Cilium identity `ingress`. Add a CiliumNetworkPolicy
   with `fromEntities: [ingress]`.
+- The Gateway `main` uses the GatewayClass `cilium-internal`, which allows
+  `10.244.0.0/16` only and allocates no NodePort. `CiliumL2AnnouncementPolicy`
+  excludes the namespace `gateway`, so VLAN 20 and the tailnet cannot reach
+  `10.0.20.200` directly. Each app has a `CiliumNetworkPolicy` that blocks
+  private networks and limits ingress to the Gateway, Glance, and required
+  peers.
 - The PlanetScale Postgres of the apps is at `us-east-5.pg.psdb.cloud:5432`,
   in the database `asphodel`, with one Postgres database for each app. Each
   `DATABASE_URL` uses `sslmode=verify-full`.
@@ -309,10 +315,12 @@ the cluster.
     so `tofu` has no `ADMIN` on it and cannot give it a database. Grants let
     the app make its own schemas and tables.
 - To add an app to `typhon`: put it in `typhon-cluster/apps/<name>/`, with an
-  HTTPRoute to the Gateway `main` in the namespace `gateway`. Add a resource to
-  `pangolin_blueprint_resources`. Its target uses the site
-  `{{ pangolin_typhon_site }}`, the hostname `{{ pangolin_typhon_target }}`,
-  and the port `80`.
+  HTTPRoute to the Gateway `main` in the namespace `gateway` and a
+  `networkpolicy.yaml` that allows the Gateway and Glance. Add the app to
+  `typhon-cluster/apps/glance/networkpolicy.yaml` so Glance can check its
+  health. Add a resource to `pangolin_blueprint_resources`. Its target uses
+  the site `{{ pangolin_typhon_site }}`, the hostname
+  `{{ pangolin_typhon_target }}`, and the port `80`.
 
 ### The file server `mnemosyne`
 

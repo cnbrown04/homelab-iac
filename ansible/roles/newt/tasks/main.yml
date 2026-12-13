@@ -6,6 +6,7 @@
       - newt_id | length > 0
       - newt_secret | default('') | length > 0
     fail_msg: "The host must be x86_64. Set newt_id, and newt_secret in SOPS."
+  no_log: true
 
 - name: Install Newt
   ansible.builtin.get_url:

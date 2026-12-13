@@ -1,0 +1,47 @@
+# Allow traffic to the web UI from the Gateway, Glance, and the download
+# clients only. Egress goes to public IPs only for ProtonVPN and DoT, and
+# blocks all private networks and pods as a second kill switch.
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: qbittorrent
+spec:
+  endpointSelector:
+    matchLabels:
+      app: qbittorrent
+  ingress:
+    - fromEntities:
+        - ingress
+      toPorts:
+        - ports:
+            - port: "8080"
+              protocol: TCP
+    - fromEndpoints:
+        - matchLabels:
+            io.kubernetes.pod.namespace: glance
+            app: glance
+        - matchLabels:
+            io.kubernetes.pod.namespace: sonarr
+            app: sonarr
+        - matchLabels:
+            io.kubernetes.pod.namespace: radarr
+            app: radarr
+        - matchLabels:
+            io.kubernetes.pod.namespace: chaptarr
+            app: chaptarr
+        - matchLabels:
+            io.kubernetes.pod.namespace: shelfmark
+            app: shelfmark
+      toPorts:
+        - ports:
+            - port: "8080"
+              protocol: TCP
+  egress:
+    - toCIDRSet:
+        - cidr: 0.0.0.0/0
+          except:
+            - 10.0.0.0/8
+            - 172.16.0.0/12
+            - 192.168.0.0/16
+            - 100.64.0.0/10
+            - 169.254.0.0/16
