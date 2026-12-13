@@ -1,5 +1,5 @@
 # Ansible writes this file. See the role zfs_nfs.
 {% for item in zfs_nfs_exports %}
 {% set clients = item.clients if item.clients is sequence and item.clients is not string else [item.clients] %}
-{{ item.path }} {% for client in clients %}{{ client }}({{ item.options }}){{ ' ' if not loop.last else '' }}{% endfor %}
+{{ item.path }} {{ clients | map('regex_replace', '$', '(' ~ item.options ~ ')') | join(' ') }}
 {% endfor %}
