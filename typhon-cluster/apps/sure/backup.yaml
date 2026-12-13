@@ -38,7 +38,7 @@ spec:
                   pg_dump --format=custom --no-owner -f /tmp/sure.dump
                   cp /tmp/sure.dump /backups/Backups/staging/sure.dump
                   rm -f /tmp/sure.dump
-                  cp -a /storage/. /backups/Backups/staging/storage/
+                  cp -r /storage/. /backups/Backups/staging/storage/
                   rm -rf /backups/Backups/previous
                   if [ -d /backups/Backups/current ]; then
                     mv /backups/Backups/current /backups/Backups/previous

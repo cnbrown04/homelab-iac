@@ -75,5 +75,9 @@ spec:
   endpointSelector:
     matchLabels:
       app: jellyfin-backup
-  ingress: []
-  egress: []
+  ingressDeny:
+    - fromEntities:
+        - all
+  egressDeny:
+    - toEntities:
+        - all

@@ -82,5 +82,9 @@ spec:
   endpointSelector:
     matchLabels:
       app: shelfmark-backup
-  ingress: []
-  egress: []
+  ingressDeny:
+    - fromEntities:
+        - all
+  egressDeny:
+    - toEntities:
+        - all

@@ -89,5 +89,9 @@ spec:
   endpointSelector:
     matchLabels:
       app: seerr-backup
-  ingress: []
-  egress: []
+  ingressDeny:
+    - fromEntities:
+        - all
+  egressDeny:
+    - toEntities:
+        - all

@@ -54,5 +54,9 @@ spec:
   endpointSelector:
     matchLabels:
       app: qbittorrent-backup
-  ingress: []
-  egress: []
+  ingressDeny:
+    - fromEntities:
+        - all
+  egressDeny:
+    - toEntities:
+        - all

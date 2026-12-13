@@ -27,9 +27,9 @@ hermes went from 73 s to 24 s. A check of all hosts went from 150 s to 68 s.
 
 
 ### Backups
-- [ ] Daily etcd snapshot of typhon to R2 (one control plane, so this is urgent)
-- [ ] Off-site backup of the important data on lethe to R2 with restic (/lethe/k8s, app backups; decide which media)
-- [ ] ZFS snapshots on gaia (for example sanoid)
+- [x] Daily etcd snapshot of typhon to R2 (one control plane, so this is urgent)
+- [x] Off-site backup of the important data on lethe to R2 with restic (/lethe/k8s, app backups; decide which media)
+- [x] ZFS snapshots on gaia (for example sanoid)
 
 
 ### Monitoring and logs

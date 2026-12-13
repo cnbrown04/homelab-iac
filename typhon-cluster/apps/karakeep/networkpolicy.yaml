@@ -131,5 +131,9 @@ spec:
   endpointSelector:
     matchLabels:
       app: karakeep-backup
-  ingress: []
-  egress: []
+  ingressDeny:
+    - fromEntities:
+        - all
+  egressDeny:
+    - toEntities:
+        - all

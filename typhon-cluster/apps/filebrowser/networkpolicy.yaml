@@ -43,5 +43,9 @@ spec:
   endpointSelector:
     matchLabels:
       app: filebrowser-backup
-  ingress: []
-  egress: []
+  ingressDeny:
+    - fromEntities:
+        - all
+  egressDeny:
+    - toEntities:
+        - all
