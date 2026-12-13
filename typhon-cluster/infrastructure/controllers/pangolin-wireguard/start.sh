@@ -24,7 +24,9 @@ for net in $(wg show wg0 allowed-ips | awk '{for (i = 2; i <= NF; i++) print $i}
 done
 
 # Forward only the HTTP port of the tunnel address to the Gateway.
-sysctl -qw net.ipv4.ip_forward=1
+# The pod securityContext sets net.ipv4.ip_forward=1, because /proc/sys is
+# read-only without privileged mode.
+test "$(cat /proc/sys/net/ipv4/ip_forward)" = "1"
 "$ipt" -P FORWARD DROP
 "$ipt" -A FORWARD -m conntrack --ctstate ESTABLISHED,RELATED -j ACCEPT
 "$ipt" -A FORWARD -i wg0 -d "$GATEWAY_IP" -p tcp --dport "$GATEWAY_PORT" -j ACCEPT

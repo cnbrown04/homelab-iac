@@ -1,5 +1,5 @@
-# The peer makes a WireGuard interface and NAT rules in its own network
-# namespace, so the pod is privileged.
+# The peer needs NET_ADMIN and the net.ipv4.ip_forward sysctl in its own
+# network namespace, which require the privileged Pod Security level.
 apiVersion: v1
 kind: Namespace
 metadata:

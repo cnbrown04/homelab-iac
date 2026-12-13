@@ -20,6 +20,11 @@ spec:
       securityContext:
         seccompProfile:
           type: RuntimeDefault
+        # Talos workers allow this sysctl via allowed-unsafe-sysctls so the
+        # container does not need privileged mode.
+        sysctls:
+          - name: net.ipv4.ip_forward
+            value: "1"
       containers:
         - name: wireguard
           # The image gives wg, ip, and iptables. start.sh replaces its init.
@@ -35,7 +40,10 @@ spec:
             - name: GATEWAY_PORT
               value: "80"
           securityContext:
-            privileged: true
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: [ALL]
+              add: [NET_ADMIN]
           # Gerbil answers the keepalive every 5 seconds. With no handshake in
           # 3 minutes, the tunnel is down, and the pod restarts.
           livenessProbe:
