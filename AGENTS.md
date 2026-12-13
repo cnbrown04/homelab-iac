@@ -690,7 +690,9 @@ mise run plan:pantheon
 - Renovate puts each patch update, and each minor update of version 1.0 or
   later, in one pull request with the branch `renovate/safe-updates`. A
   major update, a minor update before 1.0, a minor update of Python, Talos,
-  and `ansible-core` with Mitogen keep their own pull requests.
+  Kubernetes, Gateway API, Cilium, and `ansible-core` with Mitogen keep their
+  own pull requests. Renovate holds Kubernetes at `1.37.x` and Gateway API at
+  `v1.7.x` until Cilium supports the next minor release.
 - mise does not compile Python. Renovate waits 7 days for a new Python, so a
   precompiled build exists. It waits 3 days for each other bump of code that
   the pipelines run with the secrets.

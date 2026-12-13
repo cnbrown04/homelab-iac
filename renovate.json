@@ -61,13 +61,17 @@
       "groupSlug": "safe-updates"
     },
     {
-      "description": "A minor update of version 1.0 or later is also safe. Before 1.0, a minor update can break the API, so it keeps its own pull request. A minor update of Python is a new release of the language, so it also keeps its own pull request.",
+      "description": "A minor update of version 1.0 or later is also safe. Before 1.0, a minor update can break the API, so it keeps its own pull request. Python, Kubernetes, Gateway API, and Cilium also keep their own pull requests.",
       "matchUpdateTypes": [
         "minor"
       ],
       "matchCurrentVersion": "!/^v?0\\./",
       "matchDepNames": [
-        "!python"
+        "!python",
+        "!kubernetes/kubernetes",
+        "!kubectl",
+        "!kubernetes-sigs/gateway-api",
+        "!cilium"
       ],
       "groupName": "safe updates",
       "groupSlug": "safe-updates"
@@ -122,6 +126,23 @@
         "mise"
       ],
       "minimumReleaseAge": "7 days"
+    },
+    {
+      "description": "Keep kubectl at the Kubernetes version of typhon, and hold 1.38 until Cilium 1.21+ supports it.",
+      "matchDepNames": [
+        "kubernetes/kubernetes",
+        "kubectl"
+      ],
+      "groupName": "kubernetes",
+      "allowedVersions": "/^v?1\\.37\\./"
+    },
+    {
+      "description": "Hold Gateway API at v1.7.x until Cilium supports v1.8.",
+      "matchDepNames": [
+        "kubernetes-sigs/gateway-api"
+      ],
+      "groupName": "gateway-api",
+      "allowedVersions": "/^v1\\.7\\./"
     },
     {
       "description": "Keep talosctl at the Talos version of the nodes",

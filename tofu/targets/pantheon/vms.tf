@@ -37,7 +37,7 @@ locals {
       tags           = ["typhon", "talos", "worker"]
       cpu_cores      = 8
       memory_mb      = 8192
-      disks          = [{ interface = "scsi0", datastore_id = "local-lvm", size = 32, import_from = proxmox_download_file.talos["gaia"].id }]
+      disks          = [{ interface = "scsi0", datastore_id = "local-lvm", size = 64, import_from = proxmox_download_file.talos["gaia"].id }]
       initialization = merge(local.typhon_network, { ipv4_address = "10.0.20.21/24" })
     })
     typhon-w-2 = merge(local.typhon, {
@@ -46,7 +46,7 @@ locals {
       tags           = ["typhon", "talos", "worker"]
       cpu_cores      = 8
       memory_mb      = 8192
-      disks          = [{ interface = "scsi0", datastore_id = "local-lvm", size = 32, import_from = proxmox_download_file.talos["gaia"].id }]
+      disks          = [{ interface = "scsi0", datastore_id = "local-lvm", size = 64, import_from = proxmox_download_file.talos["gaia"].id }]
       initialization = merge(local.typhon_network, { ipv4_address = "10.0.20.22/24" })
     })
     # A VF of the iGPU of hyperion, for the transcodes of Jellyfin. Ansible
@@ -58,7 +58,7 @@ locals {
       tags           = ["typhon", "talos", "worker"]
       cpu_cores      = 8
       memory_mb      = 6144
-      disks          = [{ interface = "scsi0", datastore_id = "local-lvm", size = 32, import_from = proxmox_download_file.talos["hyperion"].id }]
+      disks          = [{ interface = "scsi0", datastore_id = "local-lvm", size = 64, import_from = proxmox_download_file.talos["hyperion"].id }]
       initialization = merge(local.typhon_network, { ipv4_address = "10.0.20.23/24" })
       pci_mappings   = [{ mapping = "hyperion-igpu", rombar = false }]
     })
@@ -68,7 +68,7 @@ locals {
       tags           = ["typhon", "talos", "worker"]
       cpu_cores      = 8
       memory_mb      = 6144
-      disks          = [{ interface = "scsi0", datastore_id = "local-lvm", size = 32, import_from = proxmox_download_file.talos["hyperion"].id }]
+      disks          = [{ interface = "scsi0", datastore_id = "local-lvm", size = 64, import_from = proxmox_download_file.talos["hyperion"].id }]
       initialization = merge(local.typhon_network, { ipv4_address = "10.0.20.24/24" })
     })
 
@@ -85,7 +85,7 @@ locals {
       memory_mb   = 8192
       # The image has no guest agent. Ansible installs it.
       agent_wait_for_ip = false
-      disks             = [{ interface = "scsi0", datastore_id = "local-lvm", size = 16, import_from = proxmox_download_file.debian["gaia"].id }]
+      disks             = [{ interface = "scsi0", datastore_id = "local-lvm", size = 32, import_from = proxmox_download_file.debian["gaia"].id }]
       network_devices   = [{ bridge = "vmbr0" }]
       initialization = {
         datastore_id = "local-lvm"

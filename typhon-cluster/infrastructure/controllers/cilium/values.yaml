@@ -38,8 +38,9 @@ k8sClientRateLimit:
   qps: 20
   burst: 40
 
-# Install the CRDs of Gateway API v1.6.1 before Cilium, or Cilium turns this
-# off.
+# Install the CRDs of Gateway API before Cilium, or Cilium turns this off.
+# Cilium 1.20 tests v1.6.3; the cluster runs v1.7.0, and renovate.json holds
+# v1.8 until Cilium supports it.
 gatewayAPI:
   enabled: true
   # Traefik on hermes terminates TLS and sets X-Forwarded-Proto to https.

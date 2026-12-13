@@ -7,8 +7,8 @@ clusterName: typhon
 talosVersion: v1.14.6
 # renovate: datasource=github-releases depName=kubernetes/kubernetes
 kubernetesVersion: v1.37.3
-# Cilium 1.20 supports Kubernetes 1.33 to 1.36. Check the Cilium support
-# before a bump.
+# Cilium 1.20 tests Kubernetes 1.33 to 1.36. The cluster already runs 1.37,
+# and renovate.json holds 1.38 until Cilium 1.21+ supports it.
 
 # The VIP moves between the control planes. With one control plane, it keeps
 # the endpoint stable for a second control plane later.
@@ -45,9 +45,8 @@ worker:
         kubelet:
           extraArgs:
             allowed-unsafe-sysctls: net.ipv4.ip_forward
-    # The rest of the system disk, about 9 GiB, goes to local-path-provisioner
-    # at /var/mnt/local-path. SQLite must not go on NFS. The image leaves a
-    # gap of 1.9 GiB before META, so a volume of 10 GiB does not fit.
+    # The rest of the 64 GiB system disk, about 41 GiB, goes to
+    # local-path-provisioner at /var/mnt/local-path. SQLite must not go on NFS.
     - |-
       apiVersion: v1alpha1
       kind: VolumeConfig
