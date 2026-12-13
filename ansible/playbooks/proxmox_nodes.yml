@@ -36,3 +36,12 @@
     - role: proxmox_gpu_passthrough
       tags: [proxmox_gpu_passthrough]
       when: proxmox_gpu_passthrough_devices | default([]) | length > 0
+    - role: zfs_snapshots
+      tags: [zfs_snapshots]
+      when: zfs_snapshots_datasets | default([]) | length > 0
+    - role: talos_etcd_backup
+      tags: [talos_etcd_backup]
+      when: talos_etcd_backup_node | default('') | length > 0
+    - role: backup
+      tags: [backup]
+      when: backup_paths | default([]) | length > 0

@@ -1,0 +1,12 @@
+---
+# Daily etcd snapshots of a Talos control plane. Keep talos_etcd_backup_config
+# in secrets.sops.yml with a client certificate that holds only os:etcd:backup.
+talos_etcd_backup_version: ""
+talos_etcd_backup_node: ""
+talos_etcd_backup_dir: /lethe/k8s/etcd-backups
+talos_etcd_backup_config: ""
+talos_etcd_backup_schedule: "*-*-* 02:30:00"
+talos_etcd_backup_keep_days: 7
+talos_etcd_backup_architecture_map:
+  x86_64: amd64
+  aarch64: arm64

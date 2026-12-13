@@ -67,6 +67,12 @@ variable "start_on_boot" {
   default     = true
 }
 
+variable "protection" {
+  description = "Set the Proxmox protection flag to stop accidental delete of the container or its disk."
+  type        = bool
+  default     = false
+}
+
 variable "cpu_cores" {
   description = "The number of CPU cores."
   type        = number

@@ -5,8 +5,8 @@
 #
 # The script:
 #   1. Plans the replacement of the VM, and asks for the name of the VM.
-#   2. Deletes the node in Headscale and the agent in Wazuh.
-#   3. Applies the plan. The disk of the VM is deleted.
+#   2. Applies the plan. The disk of the VM is deleted.
+#   3. Deletes the old node in Headscale and the old agent in Wazuh.
 #   4. Deletes the old host key and the cached facts, and waits for cloud-init.
 #   5. Runs the playbook of the VM. The first run uses the cloud-init key.
 #
@@ -24,6 +24,13 @@ if [[ ! "$host" =~ ^[a-z][a-z0-9-]*$ ]] || [[ ! -f "$playbook" ]] ||
   echo "Give the name of a VM in tofu/targets/pantheon/vms.tf that has a playbook." >&2
   exit 1
 fi
+
+case "$host" in
+  mnemosyne|argus)
+    echo "Refused: $host is a protected stateful VM. Rebuild it by hand after a backup." >&2
+    exit 1
+    ;;
+esac
 
 ip="$(ansible-inventory --host "$host" 2>/dev/null | jq -r '.ansible_host // empty')"
 if [[ -z "$ip" ]]; then
@@ -49,11 +56,11 @@ if [[ "$answer" != "$host" ]]; then
   exit 1
 fi
 
-echo "==> Delete the node in Headscale and the agent in Wazuh"
-ansible-playbook "$root/ansible/playbooks/vm_retire.yml" -e "vm=$host"
-
 echo "==> Replace the VM"
 tofu -chdir="$root/tofu/targets/pantheon" apply "$work/rebuild.tfplan"
+
+echo "==> Delete the old node in Headscale and the old agent in Wazuh"
+ansible-playbook "$root/ansible/playbooks/vm_retire.yml" -e "vm=$host"
 
 echo "==> Delete the old host key and the cached facts"
 for name in "$ip" "$host" "$host.vnet.buildwithcaleb.com"; do
@@ -77,10 +84,11 @@ fi
 # The VM is new, so its first key is the key to trust.
 echo "$key" >>"$HOME/.ssh/known_hosts"
 
-# cloud-init gives status 2 when it completes with a warning.
+# cloud-init gives status 0 on success and status 2 on a recoverable warning.
 echo "==> Wait for cloud-init"
 ansible "$host" -m ansible.builtin.wait_for_connection -a timeout=300
-ansible "$host" -m ansible.builtin.shell -a 'cloud-init status --wait >/dev/null; test $? -ne 1'
+# shellcheck disable=SC2016
+ansible "$host" -m ansible.builtin.shell -a 'rc=0; cloud-init status --wait >/dev/null || rc=$?; test "$rc" -eq 0 -o "$rc" -eq 2'
 
 echo "==> Configure the VM"
 ansible-playbook "$playbook" --diff

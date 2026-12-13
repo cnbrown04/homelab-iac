@@ -8,5 +8,6 @@ resources:
   - meilisearch.yaml
   - chrome.yaml
   - karakeep.yaml
+  - backup.yaml
   - httproute.yaml
   - networkpolicy.yaml

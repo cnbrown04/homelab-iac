@@ -1,0 +1,92 @@
+---
+- name: Check the Talos etcd backup settings
+  ansible.builtin.assert:
+    that:
+      - talos_etcd_backup_version is match('^[0-9]+[.][0-9]+[.][0-9]+$')
+      - talos_etcd_backup_node is match('^[0-9.]+$')
+      - talos_etcd_backup_dir is match('^/')
+      - talos_etcd_backup_config | length > 0
+      - ansible_facts['architecture'] in talos_etcd_backup_architecture_map
+    fail_msg: >-
+      Set a pinned Talos version, control plane IP, absolute backup folder,
+      and os:etcd:backup talosconfig in secrets.sops.yml.
+  no_log: true
+
+- name: Set the talosctl release URL
+  ansible.builtin.set_fact:
+    talos_etcd_backup_arch: "{{ talos_etcd_backup_architecture_map[ansible_facts['architecture']] }}"
+    talos_etcd_backup_release_url: >-
+      https://github.com/siderolabs/talos/releases/download/v{{ talos_etcd_backup_version }}
+
+- name: Check the installed talosctl version
+  ansible.builtin.command:
+    cmd: /usr/local/bin/talosctl version --client --short
+  register: talos_etcd_backup_installed
+  changed_when: false
+  failed_when: false
+  check_mode: false
+
+- name: Download the pinned talosctl binary
+  ansible.builtin.get_url:
+    url: "{{ talos_etcd_backup_release_url }}/talosctl-linux-{{ talos_etcd_backup_arch }}"
+    dest: /usr/local/bin/talosctl
+    checksum: "sha256:{{ talos_etcd_backup_release_url }}/sha256sum.txt"
+    owner: root
+    group: root
+    mode: "0755"
+  when: >-
+    talos_etcd_backup_installed.rc != 0
+    or ('v' ~ talos_etcd_backup_version) not in talos_etcd_backup_installed.stdout
+
+- name: Create the Talos configuration directory
+  ansible.builtin.file:
+    path: /etc/talos
+    state: directory
+    owner: root
+    group: root
+    mode: "0700"
+
+- name: Write the etcd backup talosconfig
+  ansible.builtin.copy:
+    content: "{{ talos_etcd_backup_config }}"
+    dest: /etc/talos/etcd-backup.yaml
+    owner: root
+    group: root
+    mode: "0600"
+  no_log: true
+
+- name: Create the etcd backup directory
+  ansible.builtin.file:
+    path: "{{ talos_etcd_backup_dir }}"
+    state: directory
+    owner: root
+    group: root
+    mode: "0700"
+
+- name: Write the etcd backup script
+  ansible.builtin.template:
+    src: run-etcd-backup.sh.j2
+    dest: /usr/local/sbin/run-etcd-backup
+    owner: root
+    group: root
+    mode: "0750"
+
+- name: Write the etcd backup service and timer
+  ansible.builtin.template:
+    src: "{{ item }}.j2"
+    dest: "/etc/systemd/system/{{ item }}"
+    owner: root
+    group: root
+    mode: "0644"
+  loop: [etcd-backup.service, etcd-backup.timer]
+  notify: Reload systemd
+
+- name: Load the etcd backup systemd units
+  ansible.builtin.meta: flush_handlers
+
+- name: Start and enable the etcd backup timer
+  ansible.builtin.systemd_service:
+    name: etcd-backup.timer
+    enabled: true
+    state: started
+  when: not ansible_check_mode

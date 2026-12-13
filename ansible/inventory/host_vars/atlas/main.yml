@@ -1,0 +1,13 @@
+---
+# Daily snapshot backup of Home Assistant OS (VMID 100) to Cloudflare R2.
+# vzdump keeps one local dump on atlas, and restic keeps the history in R2.
+backup_schedule: "*-*-* 04:15:00"
+backup_sqlite_dump: false
+backup_keep_daily: 7
+backup_keep_weekly: 4
+backup_keep_monthly: 3
+backup_pre_commands:
+  - install -d -m 700 /var/backups/vzdump
+  - vzdump 100 --dumpdir /var/backups/vzdump --mode snapshot --compress zstd --prune-backups keep-last=1
+backup_paths:
+  - /var/backups/vzdump

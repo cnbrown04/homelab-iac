@@ -9,6 +9,7 @@ resource "proxmox_virtual_environment_vm" "this" {
 
   on_boot       = var.on_boot
   started       = var.started
+  protection    = var.protection
   bios          = var.bios
   machine       = var.machine
   tablet_device = var.tablet_device

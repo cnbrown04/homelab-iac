@@ -42,6 +42,12 @@ variable "started" {
   default     = true
 }
 
+variable "protection" {
+  description = "Set the Proxmox protection flag to stop accidental delete of the VM or its disks."
+  type        = bool
+  default     = false
+}
+
 variable "bios" {
   description = "The firmware: seabios or ovmf."
   type        = string

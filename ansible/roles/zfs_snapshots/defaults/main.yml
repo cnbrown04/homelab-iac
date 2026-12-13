@@ -1,0 +1,8 @@
+---
+# Datasets for sanoid to snapshot. Each item has name, template, and optional
+# recursive (default false).
+zfs_snapshots_datasets: []
+
+# Retention templates for sanoid. Each key maps to hourly, daily, monthly,
+# yearly, autosnap, and autoprune.
+zfs_snapshots_templates: {}

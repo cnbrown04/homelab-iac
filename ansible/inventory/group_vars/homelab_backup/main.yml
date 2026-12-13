@@ -1,0 +1,6 @@
+---
+# Separate R2 bucket for homelab hosts so the public VPS hermes cannot read or
+# delete homelab backups. secrets.sops.yml holds backup_r2_endpoint,
+# backup_r2_access_key_id, backup_r2_secret_access_key, and
+# backup_restic_password.
+backup_r2_bucket: homelab-backup

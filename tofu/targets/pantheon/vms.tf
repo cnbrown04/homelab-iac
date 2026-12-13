@@ -6,6 +6,7 @@ locals {
   # VLAN 20, 10.0.20.0/24. See typhon-cluster/.
   typhon = {
     description       = "Talos, the typhon cluster. OpenTofu manages this VM from homelab-iac."
+    protection        = true
     bios              = "ovmf"
     machine           = "q35"
     cpu_type          = "host"
@@ -79,6 +80,7 @@ locals {
       node_name   = "gaia"
       vm_id       = 200
       description = "Samba and OpenCloud, the shares in /lethe/shares. OpenTofu manages this VM from homelab-iac."
+      protection  = true
       tags        = ["samba", "opencloud", "debian"]
       cpu_type    = "host"
       cpu_cores   = 2
@@ -135,6 +137,7 @@ locals {
       node_name   = "tartarus"
       vm_id       = 400
       description = "Wazuh, the SIEM, Ubuntu 24.04. OpenTofu manages this VM from homelab-iac."
+      protection  = true
       tags        = ["siem", "ubuntu"]
       cpu_type    = "host"
       cpu_cores   = 4
@@ -165,6 +168,7 @@ module "vm" {
   vm_id             = each.value.vm_id
   name              = try(each.value.name, each.key)
   description       = try(each.value.description, "")
+  protection        = try(each.value.protection, false)
   tags              = try(each.value.tags, [])
   bios              = try(each.value.bios, "seabios")
   machine           = try(each.value.machine, "q35")

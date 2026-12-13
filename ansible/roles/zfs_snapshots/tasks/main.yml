@@ -1,0 +1,39 @@
+---
+- name: Check the ZFS snapshot settings
+  ansible.builtin.assert:
+    that:
+      - zfs_snapshots_datasets | length > 0
+      - zfs_snapshots_templates | length > 0
+      - >-
+        zfs_snapshots_datasets | map(attribute='template')
+        | reject('in', zfs_snapshots_templates.keys()) | list | length == 0
+    fail_msg: "Set zfs_snapshots_datasets and matching entries in zfs_snapshots_templates."
+
+- name: Install sanoid
+  ansible.builtin.apt:
+    name: sanoid
+    state: present
+  register: zfs_snapshots_packages
+
+- name: Create the sanoid configuration directory
+  ansible.builtin.file:
+    path: /etc/sanoid
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+
+- name: Write the sanoid configuration
+  ansible.builtin.template:
+    src: sanoid.conf.j2
+    dest: /etc/sanoid/sanoid.conf
+    owner: root
+    group: root
+    mode: "0644"
+
+- name: Start and enable the sanoid timer
+  ansible.builtin.systemd_service:
+    name: sanoid.timer
+    enabled: true
+    state: started
+  when: not (ansible_check_mode and zfs_snapshots_packages is changed)

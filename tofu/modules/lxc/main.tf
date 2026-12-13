@@ -8,6 +8,7 @@ resource "proxmox_virtual_environment_container" "this" {
   unprivileged  = var.unprivileged
   started       = var.started
   start_on_boot = var.start_on_boot
+  protection    = var.protection
 
   features {
     nesting = var.nesting

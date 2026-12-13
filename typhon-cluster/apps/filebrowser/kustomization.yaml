@@ -5,6 +5,7 @@ resources:
   - namespace.yaml
   - storage.yaml
   - deployment.yaml
+  - backup.yaml
   - service.yaml
   - httproute.yaml
   - networkpolicy.yaml

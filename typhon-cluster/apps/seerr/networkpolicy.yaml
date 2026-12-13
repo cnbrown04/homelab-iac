@@ -80,3 +80,14 @@ spec:
               protocol: TCP
             - port: "443"
               protocol: TCP
+---
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: seerr-backup
+spec:
+  endpointSelector:
+    matchLabels:
+      app: seerr-backup
+  ingress: []
+  egress: []

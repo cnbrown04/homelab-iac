@@ -34,3 +34,14 @@ spec:
               protocol: UDP
             - port: "53"
               protocol: TCP
+---
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: filebrowser-backup
+spec:
+  endpointSelector:
+    matchLabels:
+      app: filebrowser-backup
+  ingress: []
+  egress: []

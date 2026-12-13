@@ -6,6 +6,7 @@ locals {
       vm_id       = 100
       name        = "haos-18.2"
       description = "Home Assistant OS. OpenTofu manages this VM from homelab-iac."
+      protection  = true
       tags        = ["homeassistant"]
       bios        = "ovmf"
       machine     = "q35"
@@ -37,6 +38,7 @@ module "vm" {
   vm_id           = each.value.vm_id
   name            = each.value.name
   description     = each.value.description
+  protection      = try(each.value.protection, false)
   tags            = each.value.tags
   bios            = each.value.bios
   machine         = each.value.machine

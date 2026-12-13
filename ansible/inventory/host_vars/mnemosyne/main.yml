@@ -49,3 +49,12 @@ newt_id: 55nffwaowymropt
 
 # The weekly check for a necessary reboot. See the role reboot_if_needed.
 reboot_if_needed_calendar: "Sun *-*-* 03:00:00 America/Chicago"
+
+# Daily off-site backup of OpenCloud and Samba state to Cloudflare R2. gaia
+# backs up /lethe/shares directly from a ZFS snapshot.
+backup_schedule: "*-*-* 03:45:00"
+backup_paths:
+  - /opt/stacks/opencloud/config
+  - /opt/stacks/opencloud/data
+  - /var/lib/samba/private
+  - /etc/samba/smb.conf

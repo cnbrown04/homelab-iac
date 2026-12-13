@@ -11,19 +11,43 @@ paths=(
 {% endfor %}
 )
 
-# A copy of a SQLite file while the application writes to it can be
-# half-written. sqlite3 .backup makes a consistent copy, so the backup has a
-# good copy of each database. Delete the dumps on exit, and send failures to
-# syslog so Wazuh raises an alert.
+cleanup() {
+  :
+{% if backup_sqlite_dump %}
+  rm -rf "$dump_dir"
+{% endif %}
+{% for cmd in backup_post_commands %}
+  {{ cmd }} || true
+{% endfor %}
+}
+
+{% if backup_sqlite_dump %}
 dump_dir=/var/backups/sqlite
-trap 'rm -rf "$dump_dir"' EXIT
+{% endif %}
+trap cleanup EXIT
 trap 'logger -t restic-backup -p user.err "Backup failed on $(hostname) at line $LINENO"' ERR
-rm -rf "$dump_dir"
-install -d -m 700 "$dump_dir"
+
+{% for cmd in backup_pre_commands %}
+{{ cmd }}
+{% endfor %}
+
 existing=()
 for path in "${paths[@]}"; do
   [[ -e "$path" ]] && existing+=("$path")
 done
+{% raw %}
+if [[ "${#existing[@]}" -eq 0 ]]; then
+{% endraw %}
+  echo "No backup path exists on $(hostname)." >&2
+  exit 1
+fi
+
+{% if backup_sqlite_dump %}
+# A copy of a SQLite file while the application writes to it can be
+# half-written. sqlite3 .backup makes a consistent copy, so the backup has a
+# good copy of each database.
+rm -rf "$dump_dir"
+install -d -m 700 "$dump_dir"
 while IFS= read -r -d '' db; do
   # Copy only real SQLite files. Wait up to 30 seconds if an app holds a lock.
   if [[ "$(head -c 15 "$db")" == "SQLite format 3" ]]; then
@@ -32,12 +56,17 @@ while IFS= read -r -d '' db; do
     echo "Copied the database $db"
   fi
 done < <(find "${existing[@]}" -type f \( -name '*.db' -o -name '*.sqlite' -o -name '*.sqlite3' \) -print0)
+{% endif %}
 
 restic backup --tag scheduled \
 {% for pattern in backup_excludes %}
   --exclude {{ pattern | quote }} \
 {% endfor %}
+{% if backup_sqlite_dump %}
   "${existing[@]}" "$dump_dir"
+{% else %}
+  "${existing[@]}"
+{% endif %}
 
 restic forget --tag scheduled --prune \
   --keep-daily {{ backup_keep_daily }} \

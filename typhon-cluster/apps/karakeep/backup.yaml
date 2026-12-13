@@ -1,0 +1,76 @@
+# Daily backup of Karakeep: dumps the WAL-mode SQLite database with sqlite3
+# .backup and copies assets into /lethe/k8s/karakeep/Backups on gaia.
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: karakeep-backup
+spec:
+  schedule: "5 2 * * *"
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 2
+  failedJobsHistoryLimit: 2
+  jobTemplate:
+    spec:
+      activeDeadlineSeconds: 600
+      template:
+        metadata:
+          labels:
+            app: karakeep-backup
+        spec:
+          restartPolicy: OnFailure
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 1000
+            runAsGroup: 1000
+            seccompProfile:
+              type: RuntimeDefault
+          containers:
+            - name: backup
+              image: docker.io/keinos/sqlite3:3.55.0
+              command:
+                - /bin/sh
+                - -eu
+                - -c
+                - |
+                  rm -rf /backups/Backups/staging
+                  mkdir -p /backups/Backups/staging
+                  rm -f /tmp/db.db
+                  sqlite3 /source/db.db ".timeout 30000" ".backup '/tmp/db.db'"
+                  cp /tmp/db.db /backups/Backups/staging/db.db
+                  rm -f /tmp/db.db
+                  if [ -d /source/assets ]; then
+                    cp -a /source/assets /backups/Backups/staging/assets
+                  fi
+                  rm -rf /backups/Backups/previous
+                  if [ -d /backups/Backups/current ]; then
+                    mv /backups/Backups/current /backups/Backups/previous
+                  fi
+                  mv /backups/Backups/staging /backups/Backups/current
+                  rm -rf /backups/Backups/previous
+                  echo "Backed up Karakeep database and assets."
+              securityContext:
+                allowPrivilegeEscalation: false
+                capabilities:
+                  drop: [ALL]
+              resources:
+                requests:
+                  cpu: 50m
+                  memory: 128Mi
+                limits:
+                  memory: 512Mi
+              volumeMounts:
+                - name: source
+                  mountPath: /source
+                - name: backups
+                  mountPath: /backups
+                - name: tmp
+                  mountPath: /tmp
+          volumes:
+            - name: source
+              persistentVolumeClaim:
+                claimName: data
+            - name: backups
+              persistentVolumeClaim:
+                claimName: backups
+            - name: tmp
+              emptyDir: {}

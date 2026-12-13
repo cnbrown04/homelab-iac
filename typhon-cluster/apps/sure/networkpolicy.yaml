@@ -75,6 +75,8 @@ spec:
     - fromEndpoints:
         - matchLabels:
             app: sure
+        - matchLabels:
+            app: sure-backup
       toPorts:
         - ports:
             - port: "5432"
@@ -98,3 +100,31 @@ spec:
             - port: "6379"
               protocol: TCP
   egress: []
+---
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: sure-backup
+spec:
+  endpointSelector:
+    matchLabels:
+      app: sure-backup
+  ingress: []
+  egress:
+    - toEndpoints:
+        - matchLabels:
+            io.kubernetes.pod.namespace: kube-system
+            k8s-app: kube-dns
+      toPorts:
+        - ports:
+            - port: "53"
+              protocol: UDP
+            - port: "53"
+              protocol: TCP
+    - toEndpoints:
+        - matchLabels:
+            app: postgres
+      toPorts:
+        - ports:
+            - port: "5432"
+              protocol: TCP

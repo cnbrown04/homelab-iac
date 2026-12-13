@@ -37,6 +37,8 @@
       tags: [newt]
     - role: wazuh_agent
       tags: [wazuh_agent]
+    - role: backup
+      tags: [backup]
   tasks:
     # admin_user wrote its own sudo rule for iac-admin, so delete the cloud-init rule.
     - name: Delete the sudo rule of cloud-init

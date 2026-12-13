@@ -1,0 +1,32 @@
+#!/usr/bin/env bash
+# Ansible writes this file. See the role talos_etcd_backup.
+#
+# Takes a daily etcd snapshot from the Talos control plane with a client
+# certificate restricted to os:etcd:backup.
+set -euo pipefail
+
+backup_dir={{ talos_etcd_backup_dir | quote }}
+stamp="$(date -u +%Y%m%dT%H%M%SZ)"
+tmp="$(mktemp "$backup_dir/.etcd-${stamp}.XXXXXX")"
+dest="$backup_dir/etcd-${stamp}.db"
+
+trap 'rm -f "$tmp"' EXIT
+trap 'logger -t etcd-backup -p user.err "etcd backup failed on $(hostname) at line $LINENO"' ERR
+
+/usr/local/bin/talosctl \
+  --talosconfig /etc/talos/etcd-backup.yaml \
+  --nodes {{ talos_etcd_backup_node | quote }} \
+  --endpoints {{ talos_etcd_backup_node | quote }} \
+  etcd snapshot "$tmp"
+
+if [[ ! -s "$tmp" ]]; then
+  echo "etcd snapshot is empty." >&2
+  exit 1
+fi
+
+chmod 600 "$tmp"
+mv "$tmp" "$dest"
+echo "Wrote etcd snapshot $dest"
+
+# Delete snapshots older than the retention window, but always keep the newest file.
+find "$backup_dir" -maxdepth 1 -type f -name 'etcd-*.db' ! -path "$dest" -mtime +{{ talos_etcd_backup_keep_days }} -delete

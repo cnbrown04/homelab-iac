@@ -31,6 +31,8 @@
     # Pangolin sends wazuh.buildwithcaleb.com through Newt to the dashboard.
     - role: newt
       tags: [newt]
+    - role: backup
+      tags: [backup]
   tasks:
     - name: Install the QEMU guest agent
       ansible.builtin.apt:

@@ -46,3 +46,36 @@ spec:
   resources:
     requests:
       storage: 4Ti
+---
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: shelfmark-backups
+spec:
+  capacity:
+    storage: 5Gi
+  accessModes: [ReadWriteMany]
+  persistentVolumeReclaimPolicy: Retain
+  storageClassName: ""
+  claimRef:
+    namespace: shelfmark
+    name: backups
+  mountOptions: [nfsvers=4.2, hard, noatime]
+  csi:
+    driver: nfs.csi.k8s.io
+    volumeHandle: shelfmark-backups
+    volumeAttributes:
+      server: 10.0.20.5
+      share: /lethe/k8s/shelfmark
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: backups
+spec:
+  accessModes: [ReadWriteMany]
+  storageClassName: ""
+  volumeName: shelfmark-backups
+  resources:
+    requests:
+      storage: 5Gi

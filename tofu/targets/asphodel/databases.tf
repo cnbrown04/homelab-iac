@@ -19,6 +19,10 @@ resource "planetscale_postgres_branch" "main" {
   name               = local.branch
   deletion_protected = true
   delete_descendants = false
+
+  lifecycle {
+    prevent_destroy = true
+  }
 }
 
 # The role of OpenTofu. The postgresql provider uses it to make the databases.
@@ -28,6 +32,10 @@ resource "planetscale_postgres_branch_role" "tofu" {
   branch          = planetscale_postgres_branch.main.name
   name            = "tofu"
   inherited_roles = ["postgres"]
+
+  lifecycle {
+    prevent_destroy = true
+  }
 }
 
 # The role of each app. The password is in the state only after the create.
@@ -39,6 +47,10 @@ resource "planetscale_postgres_branch_role" "app" {
   database     = local.database
   branch       = planetscale_postgres_branch.main.name
   name         = each.key
+
+  lifecycle {
+    prevent_destroy = true
+  }
 }
 
 # The role of OpenTofu owns each database. It cannot give the database to the

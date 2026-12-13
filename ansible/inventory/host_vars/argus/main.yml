@@ -22,3 +22,14 @@ newt_id: lfw3ixjucmolhjv
 
 # The weekly check for a necessary reboot. See the role reboot_if_needed.
 reboot_if_needed_calendar: "Sun *-*-* 03:20:00 America/Chicago"
+
+# Daily off-site backup of Wazuh certificates, passwords, agent keys, and
+# settings to Cloudflare R2.
+backup_schedule: "*-*-* 04:00:00"
+backup_sqlite_dump: false
+backup_paths:
+  - /root/wazuh/wazuh-install-files.tar
+  - /var/ossec/etc/client.keys
+  - /var/ossec/etc/ossec.conf
+  - /etc/wazuh-indexer/opensearch-security
+  - /etc/wazuh-dashboard

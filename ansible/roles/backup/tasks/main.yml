@@ -17,6 +17,7 @@
   ansible.builtin.apt:
     name: [restic, sqlite3]
     state: present
+  register: backup_packages
 
 - name: Create the restic configuration directory
   ansible.builtin.file:
@@ -66,13 +67,16 @@
   failed_when: false
   check_mode: false
   no_log: true
+  when: not (ansible_check_mode and backup_packages is changed)
 
 - name: Create the restic repository
   ansible.builtin.command:
     cmd: restic init
   environment: "{{ backup_restic_environment }}"
   changed_when: true
-  when: backup_repository.rc != 0
+  when:
+    - not (ansible_check_mode and backup_packages is changed)
+    - backup_repository.rc != 0
   no_log: true
 
 - name: Start and enable the backup timer
@@ -80,3 +84,4 @@
     name: backup.timer
     enabled: true
     state: started
+  when: not (ansible_check_mode and backup_packages is changed)

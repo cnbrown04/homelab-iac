@@ -1,0 +1,89 @@
+# Daily backup of Sure: dumps the Postgres database with pg_dump and copies
+# Active Storage files into /lethe/k8s/sure/Backups on gaia.
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: sure-backup
+spec:
+  schedule: "0 2 * * *"
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 2
+  failedJobsHistoryLimit: 2
+  jobTemplate:
+    spec:
+      activeDeadlineSeconds: 600
+      template:
+        metadata:
+          labels:
+            app: sure-backup
+        spec:
+          restartPolicy: OnFailure
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 1000
+            runAsGroup: 1000
+            fsGroup: 1000
+            seccompProfile:
+              type: RuntimeDefault
+          containers:
+            - name: backup
+              image: docker.io/library/postgres:16.16-alpine
+              command:
+                - /bin/sh
+                - -eu
+                - -c
+                - |
+                  rm -rf /backups/Backups/staging
+                  mkdir -p /backups/Backups/staging/storage
+                  pg_dump --format=custom --no-owner -f /tmp/sure.dump
+                  cp /tmp/sure.dump /backups/Backups/staging/sure.dump
+                  rm -f /tmp/sure.dump
+                  cp -a /storage/. /backups/Backups/staging/storage/
+                  rm -rf /backups/Backups/previous
+                  if [ -d /backups/Backups/current ]; then
+                    mv /backups/Backups/current /backups/Backups/previous
+                  fi
+                  mv /backups/Backups/staging /backups/Backups/current
+                  rm -rf /backups/Backups/previous
+                  echo "Backed up Sure Postgres and storage."
+              env:
+                - name: PGHOST
+                  value: postgres
+                - name: PGPORT
+                  value: "5432"
+                - name: PGUSER
+                  value: sure
+                - name: PGDATABASE
+                  value: sure
+                - name: PGPASSWORD
+                  valueFrom:
+                    secretKeyRef:
+                      name: sure
+                      key: POSTGRES_PASSWORD
+              securityContext:
+                allowPrivilegeEscalation: false
+                capabilities:
+                  drop: [ALL]
+              resources:
+                requests:
+                  cpu: 50m
+                  memory: 128Mi
+                limits:
+                  memory: 512Mi
+              volumeMounts:
+                - name: storage
+                  mountPath: /storage
+                  readOnly: true
+                - name: backups
+                  mountPath: /backups
+                - name: tmp
+                  mountPath: /tmp
+          volumes:
+            - name: storage
+              persistentVolumeClaim:
+                claimName: storage
+            - name: backups
+              persistentVolumeClaim:
+                claimName: backups
+            - name: tmp
+              emptyDir: {}

@@ -13,6 +13,15 @@ backup_repository_path: "{{ inventory_hostname }}"
 backup_paths: []
 backup_excludes: []
 
+# Copy each live SQLite database with sqlite3 .backup before restic runs.
+# Turn this off when the paths already hold consistent dumps or snapshots.
+backup_sqlite_dump: true
+
+# Commands that run before restic backup (for example ZFS snapshots or vzdump)
+# and on script exit to clean up.
+backup_pre_commands: []
+backup_post_commands: []
+
 # The time of the daily backup, in the format of systemd OnCalendar.
 backup_schedule: "*-*-* 03:30:00"
 

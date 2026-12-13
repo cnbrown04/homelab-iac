@@ -20,6 +20,25 @@ zfs_nfs_datasets:
     owner: "3000"
     group: "3000"
     mode: "0770"
+# Folders in /lethe/k8s for typhon backup CronJobs. User 1000 owns each app
+# backup folder so non-root pods write cleanly.
+zfs_nfs_directories:
+  - path: /lethe/k8s/sure
+    owner: "1000"
+    group: "1000"
+    mode: "0750"
+  - path: /lethe/k8s/karakeep
+    owner: "1000"
+    group: "1000"
+    mode: "0750"
+  - path: /lethe/k8s/shelfmark
+    owner: "1000"
+    group: "1000"
+    mode: "0750"
+  - path: /lethe/k8s/filebrowser
+    owner: "1000"
+    group: "1000"
+    mode: "0750"
 # Limit NFS exports to the five Talos nodes of typhon, not the DHCP range.
 zfs_nfs_exports:
   # The dynamic volumes of csi-driver-nfs.
@@ -55,3 +74,61 @@ proxmox_dir_mapping_users:
 # policy approves the route. tag:github-actions gets no access to it.
 tailscale_advertise_routes:
   - 10.0.20.0/24
+
+# Local ZFS snapshots with sanoid. recursive is off so lethe/data/media skips
+# the transcode child dataset.
+zfs_snapshots_datasets:
+  - name: lethe/shares
+    template: shares
+  - name: lethe/k8s
+    template: k8s
+  - name: lethe/data/media
+    template: media
+zfs_snapshots_templates:
+  shares:
+    hourly: 24
+    daily: 30
+    monthly: 3
+    yearly: 0
+  k8s:
+    hourly: 24
+    daily: 14
+    monthly: 3
+    yearly: 0
+  media:
+    hourly: 0
+    daily: 7
+    monthly: 1
+    yearly: 0
+
+# Daily etcd snapshot of typhon-cp-1 into /lethe/k8s/etcd-backups before the
+# restic job runs. secrets.sops.yml holds talos_etcd_backup_config.
+# renovate: datasource=github-releases depName=siderolabs/talos extractVersion=^v(?<version>.+)$
+talos_etcd_backup_version: "1.14.6"
+talos_etcd_backup_node: "10.0.20.11"
+talos_etcd_backup_schedule: "*-*-* 02:30:00"
+
+# Daily off-site restic backup of lethe/shares, lethe/k8s, and the Proxmox
+# cluster config to Cloudflare R2. Temporary ZFS snapshots give a consistent
+# point-in-time read while Samba, OpenCloud, and typhon stay live.
+backup_schedule: "*-*-* 04:30:00"
+backup_sqlite_dump: false
+backup_pre_commands:
+  - zfs destroy lethe/shares@restic-backup 2>/dev/null || true
+  - zfs destroy lethe/k8s@restic-backup 2>/dev/null || true
+  - zfs snapshot lethe/shares@restic-backup
+  - zfs snapshot lethe/k8s@restic-backup
+  - rm -f /var/backups/pve-config.db
+  - sqlite3 /var/lib/pve-cluster/config.db ".timeout 30000" ".backup '/var/backups/pve-config.db'"
+backup_post_commands:
+  - zfs destroy lethe/shares@restic-backup
+  - zfs destroy lethe/k8s@restic-backup
+  - rm -f /var/backups/pve-config.db
+backup_paths:
+  - /lethe/shares/.zfs/snapshot/restic-backup
+  - /lethe/k8s/.zfs/snapshot/restic-backup
+  - /var/backups/pve-config.db
+backup_excludes:
+  - "**/archived-*"
+  - "**/migrate"
+  - "**/transcode"

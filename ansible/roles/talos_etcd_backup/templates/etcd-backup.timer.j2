@@ -1,0 +1,11 @@
+# Ansible writes this file. See the role talos_etcd_backup.
+[Unit]
+Description=Take an etcd snapshot of the Talos control plane each day
+
+[Timer]
+OnCalendar={{ talos_etcd_backup_schedule }}
+RandomizedDelaySec=10m
+Persistent=true
+
+[Install]
+WantedBy=timers.target

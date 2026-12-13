@@ -1,0 +1,83 @@
+# Daily backup of File Browser local-path SQLite database and settings into
+# /lethe/k8s/filebrowser/Backups on gaia.
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: filebrowser-backup
+spec:
+  schedule: "30 2 * * *"
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 2
+  failedJobsHistoryLimit: 2
+  jobTemplate:
+    spec:
+      activeDeadlineSeconds: 600
+      template:
+        metadata:
+          labels:
+            app: filebrowser-backup
+        spec:
+          restartPolicy: OnFailure
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 1000
+            runAsGroup: 1000
+            seccompProfile:
+              type: RuntimeDefault
+          containers:
+            - name: backup
+              image: docker.io/keinos/sqlite3:3.55.0
+              command:
+                - /bin/sh
+                - -eu
+                - -c
+                - |
+                  rm -rf /backups/Backups/staging
+                  mkdir -p /backups/Backups/staging
+                  cd /source || exit
+                  find . \( -name '*.db' -o -name '*.db-wal' -o -name '*.db-shm' -o -name '*.sqlite' -o -name '*.sqlite-wal' -o -name '*.sqlite-shm' -o -name '*.sqlite3' -o -name '*.sqlite3-wal' -o -name '*.sqlite3-shm' -o -name 'cache' -o -name 'logs' -o -name 'log' \) -prune -o -type d -exec mkdir -p "/backups/Backups/staging/{}" \;
+                  find . \( -name '*.db' -o -name '*.db-wal' -o -name '*.db-shm' -o -name '*.sqlite' -o -name '*.sqlite-wal' -o -name '*.sqlite-shm' -o -name '*.sqlite3' -o -name '*.sqlite3-wal' -o -name '*.sqlite3-shm' -o -name 'cache' -o -name 'logs' -o -name 'log' \) -prune -o -type f -exec sh -c 'for f; do cp -p "$f" "/backups/Backups/staging/$f"; done' _ {} +
+                  find . -type f \( -name '*.db' -o -name '*.sqlite' -o -name '*.sqlite3' \) | while IFS= read -r db; do
+                    mkdir -p "/backups/Backups/staging/$(dirname "$db")"
+                    if [ "$(head -c 15 "$db" 2>/dev/null || true)" = "SQLite format 3" ]; then
+                      rm -f /tmp/backup.db
+                      sqlite3 "$db" ".timeout 30000" ".backup '/tmp/backup.db'"
+                      cp /tmp/backup.db "/backups/Backups/staging/$db"
+                      rm -f /tmp/backup.db
+                    else
+                      cp -p "$db" "/backups/Backups/staging/$db"
+                    fi
+                  done
+                  rm -rf /backups/Backups/previous
+                  if [ -d /backups/Backups/current ]; then
+                    mv /backups/Backups/current /backups/Backups/previous
+                  fi
+                  mv /backups/Backups/staging /backups/Backups/current
+                  rm -rf /backups/Backups/previous
+                  echo "Backed up File Browser data."
+              securityContext:
+                allowPrivilegeEscalation: false
+                capabilities:
+                  drop: [ALL]
+              resources:
+                requests:
+                  cpu: 50m
+                  memory: 128Mi
+                limits:
+                  memory: 512Mi
+              volumeMounts:
+                - name: source
+                  mountPath: /source
+                - name: backups
+                  mountPath: /backups
+                - name: tmp
+                  mountPath: /tmp
+          volumes:
+            - name: source
+              persistentVolumeClaim:
+                claimName: data
+            - name: backups
+              persistentVolumeClaim:
+                claimName: backups
+            - name: tmp
+              emptyDir: {}

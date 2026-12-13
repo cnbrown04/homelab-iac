@@ -1,0 +1,11 @@
+# Ansible writes this file. See the role talos_etcd_backup.
+[Unit]
+Description=Take an etcd snapshot of the Talos control plane
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/run-etcd-backup
+Nice=10
+IOSchedulingClass=idle

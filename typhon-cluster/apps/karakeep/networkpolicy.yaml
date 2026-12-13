@@ -122,3 +122,14 @@ spec:
               protocol: TCP
             - port: "443"
               protocol: TCP
+---
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: karakeep-backup
+spec:
+  endpointSelector:
+    matchLabels:
+      app: karakeep-backup
+  ingress: []
+  egress: []

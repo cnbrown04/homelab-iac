@@ -252,9 +252,19 @@ the cluster.
     (`AUTH_JIT_MODE=link_only`). Sure makes its encryption keys from
     `SECRET_KEY_BASE`. Do not set `ACTIVE_RECORD_ENCRYPTION_*`, because Sure
     then cannot read its data.
-  - Karakeep and Sure keep their data in the cluster, on `local-path`. Sure
-    has a Postgres pod, not PlanetScale. No app has NFS or a backup of its
-    own.
+  - Karakeep and Sure keep their live data in the cluster, on `local-path`.
+    Sure has a Postgres pod, not PlanetScale. A daily CronJob backs up each
+    app to `/lethe/k8s/<app>/Backups` on `gaia`. Daily CronJobs also back up
+    `jellyfin`, `seerr`, `qbittorrent`, `shelfmark`, and `filebrowser` to
+    `/lethe/k8s/<app>/Backups`.
+  - The StorageClass `local-path` uses `reclaimPolicy: Retain`.
+  - On `gaia`, `sanoid` takes local ZFS snapshots of `lethe/shares`,
+    `lethe/k8s`, and `lethe/data/media`. The role `talos_etcd_backup` takes a
+    daily etcd snapshot of `typhon-cp-1` into `/lethe/k8s/etcd-backups`, with
+    a Talos client certificate restricted to `os:etcd:backup`.
+  - The group `homelab_backup` (`atlas`, `gaia`, `mnemosyne`, `argus`) sends
+    daily restic backups to the dedicated R2 bucket `homelab-backup`. `hermes`
+    uses its own bucket `homelab-hermes-backup`.
   - Each pod runs as a user that is not root, so each namespace is
     `restricted`. Karakeep starts its own processes, not the entrypoint of
     the image.
@@ -598,11 +608,11 @@ To add a guest, add one entry to `vms.tf` or `containers.tf`. Do not write a
 new resource block.
 
 To make a VM of `pantheon` again, run `mise run rebuild -- <host>`. The VM
-needs an entry in `vms.tf` and a playbook `<host>.yml`. The script plans the
-replacement and asks for the name of the VM. Then it deletes the node in
-Headscale and the agent in Wazuh (`playbooks/vm_retire.yml`), applies the
-plan, trusts the new host key, and runs the playbook. It deletes the disk of
-the VM.
+needs an entry in `vms.tf` and a playbook `<host>.yml`. The script refuses the
+protected stateful VMs `mnemosyne` and `argus`. It plans the replacement and
+asks for the name of the VM. Then it applies the plan, deletes the old node in
+Headscale and the old agent in Wazuh (`playbooks/vm_retire.yml`), trusts the
+new host key, and runs the playbook. It deletes the disk of the VM.
 
 To add a service on `hermes`: put its Compose file in `ansible/stacks/<name>/`,
 add `<name>` to `hermes_compose_stacks`, join the network `pangolin`, publish
@@ -715,6 +725,8 @@ mise run plan:pantheon
   | `secrets/tofu.sops.yaml` | R2 keys, state passphrase, Proxmox API tokens, the PlanetScale service token |
   | `ansible/inventory/group_vars/all/secrets.sops.yml` | The hash of the sudo password of `caleb`, the enrollment password of Wazuh |
   | `ansible/inventory/group_vars/proxmox_nodes/secrets.sops.yml` | The Cloudflare DNS token, the Proxmox OIDC client |
+  | `ansible/inventory/group_vars/homelab_backup/secrets.sops.yml` | The R2 endpoint, R2 keys, and restic password for `homelab-backup` |
+  | `ansible/inventory/host_vars/gaia/secrets.sops.yml` | The `os:etcd:backup` talosconfig of `typhon-cp-1` |
   | `ansible/inventory/host_vars/hermes/secrets.sops.yml` | The secrets of the services on `hermes`, the backup keys, the home IP of the owner |
   | `ansible/inventory/host_vars/mnemosyne/secrets.sops.yml` | The password of each Samba user, the secret of the Newt site `mnemosyne` |
   | `ansible/inventory/host_vars/daedalus/secrets.sops.yml` | The logins of Claude Code and opencode for `caleb` |

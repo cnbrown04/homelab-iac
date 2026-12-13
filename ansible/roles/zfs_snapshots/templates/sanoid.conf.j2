@@ -1,0 +1,19 @@
+# Ansible writes this file. See the role zfs_snapshots.
+{% for item in zfs_snapshots_datasets %}
+[{{ item.name }}]
+use_template = {{ item.template }}
+recursive = {{ 'yes' if item.recursive | default(false) else 'no' }}
+process_children_only = no
+
+{% endfor %}
+{% for name, tmpl in zfs_snapshots_templates.items() %}
+[template_{{ name }}]
+frequently = {{ tmpl.frequently | default(0) }}
+hourly = {{ tmpl.hourly | default(0) }}
+daily = {{ tmpl.daily | default(0) }}
+monthly = {{ tmpl.monthly | default(0) }}
+yearly = {{ tmpl.yearly | default(0) }}
+autosnap = {{ 'yes' if tmpl.autosnap | default(true) else 'no' }}
+autoprune = {{ 'yes' if tmpl.autoprune | default(true) else 'no' }}
+
+{% endfor %}

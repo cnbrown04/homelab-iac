@@ -73,3 +73,14 @@ spec:
               protocol: TCP
             - port: "443"
               protocol: TCP
+---
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: shelfmark-backup
+spec:
+  endpointSelector:
+    matchLabels:
+      app: shelfmark-backup
+  ingress: []
+  egress: []
