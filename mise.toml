@@ -26,7 +26,7 @@ sops = "3.13.3"
 age = "1.4.0"
 
 # Installs the PyPI-backed tools above. Not used directly.
-uv = "0.12.23"
+uv = "0.13.14"
 
 # Lints scripts/*.sh on every PR.
 "aqua:koalaman/shellcheck" = "0.12.0"
