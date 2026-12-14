@@ -124,8 +124,10 @@ backup_post_commands:
   - zfs destroy lethe/shares@restic-backup
   - zfs destroy lethe/k8s@restic-backup
   - rm -f /var/backups/pve-config.db
+# Back up only /lethe/shares/users to R2. Local ZFS snapshots keep the
+# Personal space in /lethe/shares/projects.
 backup_paths:
-  - /lethe/shares/.zfs/snapshot/restic-backup
+  - /lethe/shares/.zfs/snapshot/restic-backup/users
   - /lethe/k8s/.zfs/snapshot/restic-backup
   - /var/backups/pve-config.db
 backup_excludes:
