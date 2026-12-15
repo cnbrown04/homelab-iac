@@ -29,6 +29,16 @@
       "ip": ["*"],
     },
 
+    // SideStore on the owner's iPhone dials 10.7.0.1. hephaestus routes that
+    // address, swaps source and destination (sidestore-vpn), and sends the
+    // packet back to the phone from 10.7.0.1. The phone's filter drops it
+    // unless this grant lets 10.7.0.1 reach the owner's devices.
+    {
+      "src": ["10.7.0.1/32"],
+      "dst": ["autogroup:member"],
+      "ip": ["tcp:*"],
+    },
+
     // A pipeline job gets to the Proxmox API port only. See AGENTS.md.
     {
       "src": ["tag:github-actions"],
