@@ -9,22 +9,17 @@ server:
   # The mounts of each source are in storage.yaml. shares and k8s are
   # read-only.
   sources:
-    - path: /media
-      name: media
-      config:
-        defaultEnabled: true
-        rules:
-          # Jellyfin writes its transcodes here. Show them, but do not index
-          # them.
-          - folderPath: /transcode
-            viewable: true
-    # The source media shows /data/media, so this source hides it.
+    # A move inside /data/media is a rename, so a hard link of Sonarr,
+    # Radarr, or Chaptarr stays a hard link. A copy makes a new file.
     - path: /data
       name: data
       config:
         defaultEnabled: true
         rules:
-          - folderPath: /media
+          # Jellyfin writes its transcodes here. Show them, but do not index
+          # them.
+          - folderPath: /media/transcode
+            viewable: true
     - path: /shares
       name: shares
       config:

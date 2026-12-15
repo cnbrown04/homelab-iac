@@ -236,11 +236,10 @@ the cluster.
   with the Pangolin login. It has no login of its own (`noauth`), so its
   Pangolin resource must keep SSO on. It runs as user 1000, with the extra
   group 3000. Its SQLite database is on `local-path`.
-  - It mounts `/lethe/data/media` at `/media`, `/lethe/data` at `/data`,
-    and `/styx` at `/styx`. It mounts `/lethe/shares` at `/shares` and
-    `/lethe/k8s` at `/k8s`, read-only. The owner chose this on
-    14 December 2026.
-  - The source `data` hides `/data/media`, and the source `k8s` hides
+  - It mounts `/lethe/data` at `/data` and `/styx` at `/styx`. It mounts
+    `/lethe/shares` at `/shares` and `/lethe/k8s` at `/k8s`, read-only. The
+    owner chose this on 14 December 2026.
+  - The media is in `/data/media`. The source `k8s` hides
     `/k8s/etcd-backups`.
   - A move keeps a hard link, but a copy makes a new file. After a change,
     run Refresh & Scan in Sonarr, Radarr, or Chaptarr.

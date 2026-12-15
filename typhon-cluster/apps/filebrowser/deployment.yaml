@@ -1,4 +1,4 @@
-# File Browser (FileBrowser Quantum), a web UI for the files in /media.
+# File Browser (FileBrowser Quantum), a web UI for the files of lethe and styx.
 # Pangolin puts its SSO login in front of it.
 apiVersion: apps/v1
 kind: Deployment
@@ -71,8 +71,6 @@ spec:
               mountPath: /home/filebrowser/data
             - name: cache
               mountPath: /home/filebrowser/cache
-            - name: media
-              mountPath: /media
             - name: lethe-data
               mountPath: /data
             - name: lethe-shares
@@ -94,9 +92,6 @@ spec:
             claimName: data
         - name: cache
           emptyDir: {}
-        - name: media
-          persistentVolumeClaim:
-            claimName: media
         - name: lethe-data
           persistentVolumeClaim:
             claimName: lethe-data
