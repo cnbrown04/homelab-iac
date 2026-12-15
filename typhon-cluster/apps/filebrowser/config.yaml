@@ -6,6 +6,8 @@ server:
   disableUpdateCheck: true
   # The thumbnails and the temporary files. They need not stay.
   cacheDir: /home/filebrowser/cache
+  # The mounts of each source are in storage.yaml. shares and k8s are
+  # read-only.
   sources:
     - path: /media
       name: media
@@ -16,6 +18,29 @@ server:
           # them.
           - folderPath: /transcode
             viewable: true
+    # The source media shows /data/media, so this source hides it.
+    - path: /data
+      name: data
+      config:
+        defaultEnabled: true
+        rules:
+          - folderPath: /media
+    - path: /shares
+      name: shares
+      config:
+        defaultEnabled: true
+    - path: /k8s
+      name: k8s
+      config:
+        defaultEnabled: true
+        rules:
+          # The etcd snapshots hold each Secret of typhon. Only root can read
+          # them.
+          - folderPath: /etcd-backups
+    - path: /styx
+      name: styx
+      config:
+        defaultEnabled: true
 auth:
   methods:
     # No login page. The Pangolin login (Pocket ID) is the only login, so the

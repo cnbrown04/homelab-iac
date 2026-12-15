@@ -8,3 +8,27 @@ zfs_vdev_aliases_disks:
     wwn: "0x5000c50085555907"
   - name: ZA10ZXQ10000R6250P87
     wwn: "0x5000c500851daa87"
+
+# tartarus has an address on the VLAN of the typhon cluster, and it serves the
+# pool styx to it with NFS.
+proxmox_network_vlan_interfaces:
+  - vlan: 20
+    address: 10.0.20.6/24
+
+# File Browser mounts the root of styx as user 1000. Only the five Talos nodes
+# of typhon can mount the export.
+zfs_nfs_pool: styx
+zfs_nfs_datasets:
+  - name: styx
+    owner: "1000"
+    group: "1000"
+    mode: "0755"
+zfs_nfs_exports:
+  - path: /styx
+    clients:
+      - 10.0.20.11
+      - 10.0.20.21
+      - 10.0.20.22
+      - 10.0.20.23
+      - 10.0.20.24
+    options: rw,sync,no_subtree_check,no_root_squash,crossmnt

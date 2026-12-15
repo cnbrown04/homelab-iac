@@ -77,10 +77,30 @@ zfs_nfs_exports:
       - 10.0.20.23
       - 10.0.20.24
     options: rw,sync,no_subtree_check,no_root_squash,crossmnt
+  # File Browser. crossmnt shows the child datasets config and media.
+  - path: /lethe/data
+    clients:
+      - 10.0.20.11
+      - 10.0.20.21
+      - 10.0.20.22
+      - 10.0.20.23
+      - 10.0.20.24
+    options: rw,sync,no_subtree_check,no_root_squash,crossmnt
+  # File Browser, read-only. OpenCloud on mnemosyne does not see a change
+  # through NFS, so the export must stay read-only. The owner chose this on
+  # 14 December 2026.
+  - path: /lethe/shares
+    clients:
+      - 10.0.20.11
+      - 10.0.20.21
+      - 10.0.20.22
+      - 10.0.20.23
+      - 10.0.20.24
+    options: ro,sync,no_subtree_check,root_squash
 
 # mnemosyne mounts /lethe/shares with virtiofs. The user of the OpenTofu token
 # for pantheon attaches the mapping to the VM. Do not export the folder with
-# NFS: OpenCloud on mnemosyne sees only the changes that go through
+# NFS for writes: OpenCloud on mnemosyne sees only the changes that go through
 # mnemosyne.
 proxmox_dir_mapping_folders:
   - mapping: lethe-shares

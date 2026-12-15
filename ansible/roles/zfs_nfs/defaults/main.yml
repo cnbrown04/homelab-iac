@@ -4,7 +4,8 @@ zfs_nfs_pool: ""
 
 # The datasets that Ansible creates. Ansible does not delete a dataset.
 # Each item is { name, properties, owner, group, mode }. Only name is
-# required. The owner, group, and mode apply to the mountpoint /<name>.
+# required. The owner, group, and mode apply to the mountpoint /<name>. The
+# name can be the pool itself, to set the owner of the root of the pool.
 zfs_nfs_datasets: []
 
 # The folders that Ansible creates in a dataset, for example a subPath of a

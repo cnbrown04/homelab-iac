@@ -163,8 +163,11 @@ the cluster.
 
 - The cluster has one control plane. `gaia` holds the NFS storage, so `gaia`
   is a single point of failure already.
-- `gaia` has `10.0.20.5` on VLAN 20. It exports `/lethe/k8s` and
-  `/lethe/data/media` to VLAN 20 only. It routes VLAN 20 for the tailnet.
+- `gaia` has `10.0.20.5` on VLAN 20. It exports `/lethe/k8s`, `/lethe/data`,
+  and `/lethe/data/media`, and `/lethe/shares` read-only, to the Talos nodes
+  only. It routes VLAN 20 for the tailnet.
+- `tartarus` has `10.0.20.6` on VLAN 20. It exports `/styx` to the Talos
+  nodes only. Only File Browser mounts it.
 - The Cilium LoadBalancer pool is `10.0.20.200` to `10.0.20.249`. The UniFi
   DHCP range is `10.0.20.100` to `10.0.20.199`.
 - A Talos worker has 8 GiB of RAM or less. The data of an app goes to NFS,
@@ -231,8 +234,14 @@ the cluster.
   `/lethe/k8s/jackett/Jackett`.
 - File Browser (FileBrowser Quantum) is at `filebrowser.buildwithcaleb.com`,
   with the Pangolin login. It has no login of its own (`noauth`), so its
-  Pangolin resource must keep SSO on. It mounts `/lethe/data/media` at
-  `/media`, as user 1000. Its SQLite database is on `local-path`.
+  Pangolin resource must keep SSO on. It runs as user 1000, with the extra
+  group 3000. Its SQLite database is on `local-path`.
+  - It mounts `/lethe/data/media` at `/media`, `/lethe/data` at `/data`,
+    and `/styx` at `/styx`. It mounts `/lethe/shares` at `/shares` and
+    `/lethe/k8s` at `/k8s`, read-only. The owner chose this on
+    14 December 2026.
+  - The source `data` hides `/data/media`, and the source `k8s` hides
+    `/k8s/etcd-backups`.
   - A move keeps a hard link, but a copy makes a new file. After a change,
     run Refresh & Scan in Sonarr, Radarr, or Chaptarr.
 - Seerr is at `seerr.buildwithcaleb.com`, with no Pangolin login. Its users
@@ -357,9 +366,10 @@ the cluster.
     home, public DNS gives `hermes`. Do not put the record in Headscale.
   - It uses the PosixFS driver in collaborative mode. inotify tells it about
     each change of Samba, because Samba writes through the same kernel.
-  - inotify does not see a change on `gaia` or through NFS. So do not export
-    `/lethe/shares` with NFS, and change the files only through Samba or
-    OpenCloud. OpenCloud reads the other changes at its next start.
+  - inotify does not see a change on `gaia` or through NFS. So export
+    `/lethe/shares` with NFS only read-only, and change the files only
+    through Samba or OpenCloud. OpenCloud reads the other changes at its
+    next start.
   - OpenCloud makes the folder of a user at the first login. It refuses a
     folder that exists already, and the user then gets no files. So the role
     `samba` does not make the folder. A new user logs in to OpenCloud before

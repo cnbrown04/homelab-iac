@@ -3,7 +3,7 @@
   ansible.builtin.assert:
     that:
       - zfs_nfs_pool | length > 0
-      - zfs_nfs_datasets | map(attribute='name') | reject('match', '^' ~ zfs_nfs_pool ~ '/') | list | length == 0
+      - zfs_nfs_datasets | map(attribute='name') | reject('match', '^' ~ zfs_nfs_pool ~ '(/|$)') | list | length == 0
       - zfs_nfs_directories | map(attribute='path') | reject('match', '^/' ~ zfs_nfs_pool ~ '/') | list | length == 0
       - zfs_nfs_exports | map(attribute='path') | reject('match', '^/') | list | length == 0
       - >-
