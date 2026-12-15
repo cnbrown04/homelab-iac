@@ -5,3 +5,19 @@
     cmd: exportfs -ra
   changed_when: true
   when: not ansible_check_mode
+
+# systemd also restarts nfs-server. The NFS clients wait for the grace period
+# of NFSv4, about 90 s, and then continue.
+- name: Restart mountd
+  ansible.builtin.systemd_service:
+    name: nfs-mountd
+    state: restarted
+  when: not ansible_check_mode
+
+# exportfs -f empties the cache of the groups of each user.
+- name: Empty the cache of the groups
+  ansible.builtin.command:
+    cmd: exportfs -f
+  changed_when: true
+  listen: Restart mountd
+  when: not ansible_check_mode

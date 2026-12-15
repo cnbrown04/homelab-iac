@@ -78,6 +78,22 @@
     mode: "0644"
   notify: Load the exports
 
+# Debian sets manage-gids=y, so mountd reads the groups of a user on the
+# server and ignores the groups of the client. A pod gets its groups from
+# supplementalGroups, which the server does not know. The server trusts the
+# UID of the client already, so it can trust the groups too.
+- name: Use the groups of the client
+  ansible.builtin.copy:
+    dest: /etc/nfs.conf.d/ansible.conf
+    content: |
+      # Ansible writes this file. See the role zfs_nfs.
+      [mountd]
+      manage-gids=n
+    owner: root
+    group: root
+    mode: "0644"
+  notify: Restart mountd
+
 - name: Start and enable the NFS server
   ansible.builtin.systemd_service:
     name: nfs-server
