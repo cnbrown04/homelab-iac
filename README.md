@@ -53,14 +53,14 @@ yeah so this is the section you're going to be like "why?!?"
 <details open>
   <summary><strong>Servers</strong></summary>
 
-| Name         | Device                   | CPU                       | RAM       | Storage           | GPU        | Purpose                                    |
-| ------------ | ------------------------ | ------------------------- | --------- | ----------------- | ---------- | ------------------------------------------ |
-| **atlas**    | ASRock DeskMini 110      | Intel i5-7600             | 16GB DDR4 | 1TB HDD           | Integrated | Proxmox node (standalone), Home Assistant  |
-| **gaia**     | Dell PowerEdge R740      | 2x Intel Xeon Silver 4110 | 64GB DDR4 | 7x 1.2TB HDD      | n/a        | Proxmox node (`pantheon`), NFS storage     |
-| **hermes**   | Dedirock VPS             | 2 vCPU (Intel i9-14900K)  | 4GB       | 64GB NVMe         | n/a        | Public VPS, Pangolin, Headscale, Pocket ID |
-| **hyperion** | Dell OptiPlex Micro 7010 | Intel i5-13500T           | 16GB DDR4 | 512GB NVMe        | Integrated | Proxmox node (`pantheon`)                  |
-| **tartarus** | Dell PowerEdge R740xd    | Intel Xeon Silver 4210    | 32GB DDR4 | 2x 1.92TB SAS SSD | n/a        | Proxmox node (`pantheon`)                  |
-| **theia**    | Dell OptiPlex Micro 7020 | Intel i7-14700T           | 16GB DDR5 | 512GB NVMe        | Integrated | Proxmox node (`pantheon`)                  |
+| Name         | Device                   | CPU                       | RAM                      | Storage                           | GPU        | Purpose                                    |
+| ------------ | ------------------------ | ------------------------- | ------------------------ | --------------------------------- | ---------- | ------------------------------------------ |
+| **atlas**    | ASRock DeskMini 110      | Intel i5-7600             | 16GB (2x 8GB) DDR4-2133  | 1TB HDD                           | Integrated | Proxmox node (standalone), Home Assistant  |
+| **gaia**     | Dell PowerEdge R740      | 2x Intel Xeon Silver 4110 | 64GB (4x 16GB) DDR4-2400 | 2TB SATA SSD, 7x 1.8TB SAS HDD    | n/a        | Proxmox node (`pantheon`), NFS storage     |
+| **hermes**   | Dedirock VPS             | 2 vCPU (Intel i9-14900K)  | 4GB                      | 64GB NVMe                         | n/a        | Public VPS, Pangolin, Headscale, Pocket ID |
+| **hyperion** | Dell OptiPlex Micro 7010 | Intel i5-13500T           | 16GB (2x 8GB) DDR5-4800  | 512GB NVMe                        | Integrated | Proxmox node (`pantheon`)                  |
+| **tartarus** | Dell PowerEdge R740xd    | Intel Xeon Silver 4210    | 32GB (2x 16GB) DDR4-2400 | 2x 1.92TB SAS SSD, 3x 8TB SAS HDD | n/a        | Proxmox node (`pantheon`)                  |
+| **theia**    | Dell OptiPlex Micro 7020 | Intel i7-14700T           | 16GB (1x 16GB) DDR5-4800 | 512GB NVMe                        | Integrated | Proxmox node (`pantheon`)                  |
 
 </details>
 
