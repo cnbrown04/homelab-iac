@@ -86,6 +86,13 @@ PROXMOX = {
 }
 
 
+# The raw sizes of the ZFS pools, the same as zpool list, for each node.
+ZFS_POOLS = {
+    "gaia": [{"name": "lethe", "health": "ONLINE", "size": 12575664242688, "alloc": 8002531393536, "free": 4573132849152}],
+    "tartarus": [{"name": "styx", "health": "ONLINE", "size": 24000277250048, "alloc": 1130496, "free": 24000276119552}],
+}
+
+
 def flux_ready(name, revision):
     return {
         "metadata": {"name": name},
@@ -237,6 +244,9 @@ class Handler(BaseHTTPRequestHandler):
                 body = {"data": PROXMOX[prefix].get(kind, [])}
             else:
                 body = {"data": [item for items in PROXMOX[prefix].values() for item in items]}
+        elif prefix in PROXMOX and rest.endswith("/disks/zfs"):
+            node = rest.split("/")[3]
+            body = {"data": ZFS_POOLS.get(node, [])}
         elif prefix in PROXMOX and rest.endswith("/disks/zfs/lethe"):
             body = {"data": {
                 "name": "lethe", "state": "ONLINE", "errors": "No known data errors",

@@ -226,13 +226,15 @@ lab-templates:
     {{ end }}
 
   # The storage of a Proxmox cluster, from /cluster/resources?type=storage.
+  # The storage local of each node holds only ISO files, templates, and backups,
+  # so the list hides it.
   proxmox-storage: &proxmox-storage |
     {{ if ne .Response.StatusCode 200 }}
     <p class="color-negative">Proxmox answered {{ .Response.Status }}. Check the API token.</p>
     {{ else }}
     <ul class="list list-gap-10 collapsible-container" data-collapse-after="5">
     {{ range sortByString "storage" "asc" (.JSON.Array "data") }}
-    {{ if eq (.String "status") "available" }}
+    {{ if and (eq (.String "status") "available") (ne (.String "storage") "local") }}
     {{ $used := mul (div (.Float "disk") (.Float "maxdisk")) 100.0 }}
       <li>
         <div class="flex justify-between size-h6">
@@ -831,6 +833,53 @@ pages:
             headers:
               Authorization: "PVEAPIToken=glance@pve!glance=${secret:proxmox-pantheon-token}"
             template: *proxmox-storage
+
+          # The ZFS pools of pantheon, from /nodes/<node>/disks/zfs. ZFS gives
+          # the raw size, with the parity. The template gives the share
+          # of the data disks of each pool, so the widget shows the usable
+          # size. A pool with no share shows the raw size. When a pool or a
+          # node changes, change the subrequests and the shares.
+          - type: custom-api
+            title: pantheon pools
+            cache: 5m
+            url: https://10.0.1.120:8006/api2/json/nodes/gaia/disks/zfs
+            allow-insecure: true
+            skip-json-validation: true
+            headers: *pve-pantheon
+            subrequests:
+              hyperion: {url: "https://10.0.1.120:8006/api2/json/nodes/hyperion/disks/zfs", allow-insecure: true, skip-json-validation: true, headers: *pve-pantheon}
+              tartarus: {url: "https://10.0.1.120:8006/api2/json/nodes/tartarus/disks/zfs", allow-insecure: true, skip-json-validation: true, headers: *pve-pantheon}
+              theia: {url: "https://10.0.1.120:8006/api2/json/nodes/theia/disks/zfs", allow-insecure: true, skip-json-validation: true, headers: *pve-pantheon}
+            template: |
+              {{ define "pools" }}
+              {{ $node := findSubmatch `/nodes/([^/]+)/` .Response.Request.URL.Path }}
+              {{ if ne .Response.StatusCode 200 }}
+              <li class="size-h6 color-negative">{{ $node }}: Proxmox answered {{ .Response.Status }}</li>
+              {{ else }}
+              {{ range .JSON.Array "data" }}
+              {{ $name := .String "name" }}
+              {{ $share := 0.0 }}
+              {{ if eq $name "lethe" }}{{ $share = div 5.0 7.0 }}{{ end }}
+              {{ if eq $name "styx" }}{{ $share = div 2.0 3.0 }}{{ end }}
+              {{ $raw := eq $share 0.0 }}
+              {{ if $raw }}{{ $share = 1.0 }}{{ end }}
+              {{ $used := mul (div (.Float "alloc") (.Float "size")) 100.0 }}
+              <li>
+                <div class="flex justify-between size-h6">
+                  <span><span class="{{ if eq (.String "health") "ONLINE" }}color-positive{{ else }}color-negative{{ end }}">●</span> <span class="color-highlight">{{ $name }}</span> · {{ $node }}{{ if ne (.String "health") "ONLINE" }} · {{ .String "health" }}{{ end }}</span>
+                  <span>{{ printf "%.1f" (div (mul (.Float "alloc") $share) 1099511627776.0) }} / {{ printf "%.1f" (div (mul (.Float "size") $share) 1099511627776.0) }} TiB{{ if $raw }} raw{{ end }}</span>
+                </div>
+                <div class="progress-bar"><div class="progress-value{{ if ge $used 80.0 }} progress-value-notice{{ end }}" style="--percent: {{ printf "%.0f" $used }}"></div></div>
+              </li>
+              {{ end }}
+              {{ end }}
+              {{ end }}
+              <ul class="list list-gap-10">
+              {{ template "pools" . }}
+              {{ template "pools" (.Subrequest "hyperion") }}
+              {{ template "pools" (.Subrequest "tartarus") }}
+              {{ template "pools" (.Subrequest "theia") }}
+              </ul>
 
           - type: releases
             # Without a token, GitHub allows 60 requests in an hour for the IP
