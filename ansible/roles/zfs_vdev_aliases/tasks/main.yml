@@ -1,0 +1,28 @@
+---
+- name: Check the ZFS disk names
+  ansible.builtin.assert:
+    that:
+      - item.name is match('^[A-Za-z0-9_-]+$')
+      - item.wwn is match('^0x[0-9a-f]{16}$')
+    fail_msg: "A ZFS disk name needs a name and a WWN in the form 0x followed by 16 hex digits."
+    quiet: true
+  loop: "{{ zfs_vdev_aliases_disks }}"
+  loop_control:
+    label: "{{ item.name | default('?') }}"
+
+- name: Check that the names are unique
+  ansible.builtin.assert:
+    that:
+      - zfs_vdev_aliases_disks | map(attribute='name') | unique | length == zfs_vdev_aliases_disks | length
+      - zfs_vdev_aliases_disks | map(attribute='wwn') | unique | length == zfs_vdev_aliases_disks | length
+    fail_msg: "Give each disk one name, and each name one disk."
+
+# udev reads this file through vdev_id, and makes /dev/disk/by-vdev/<name>.
+- name: Write the ZFS disk names
+  ansible.builtin.template:
+    src: vdev_id.conf.j2
+    dest: /etc/zfs/vdev_id.conf
+    owner: root
+    group: root
+    mode: "0644"
+  notify: Make the ZFS disk links

@@ -1,0 +1,6 @@
+---
+# The names of the ZFS disks. Each item is { name, wwn }, for example
+# { name: ZA110PCK0000J609NXHG, wwn: "0x5000c500851ffdff" }. Use the serial
+# number of the disk as the name. udev makes /dev/disk/by-vdev/<name>, and
+# zpool status shows the name.
+zfs_vdev_aliases_disks: []

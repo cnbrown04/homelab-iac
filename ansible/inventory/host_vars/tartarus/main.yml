@@ -1,0 +1,10 @@
+---
+# The disks of the pool styx (raidz1), by serial number. The owner made the
+# pool on 14 December 2026.
+zfs_vdev_aliases_disks:
+  - name: ZA110PCK0000J609NXHG
+    wwn: "0x5000c500851ffdff"
+  - name: ZA11MMKY0000R636X3A1
+    wwn: "0x5000c50085555907"
+  - name: ZA10ZXQ10000R6250P87
+    wwn: "0x5000c500851daa87"

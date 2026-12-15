@@ -1,0 +1,5 @@
+---
+- name: Make the ZFS disk links
+  ansible.builtin.shell:
+    cmd: udevadm trigger --subsystem-match=block && udevadm settle
+  changed_when: true

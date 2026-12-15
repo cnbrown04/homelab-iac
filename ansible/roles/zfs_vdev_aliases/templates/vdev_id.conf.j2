@@ -1,0 +1,4 @@
+# Ansible writes this file. See the role zfs_vdev_aliases.
+{% for item in zfs_vdev_aliases_disks %}
+alias {{ item.name }} /dev/disk/by-id/wwn-{{ item.wwn }}
+{% endfor %}

@@ -26,6 +26,9 @@
       tags: [wazuh_agent]
     - role: proxmox_web
       tags: [proxmox_web]
+    - role: zfs_vdev_aliases
+      tags: [zfs_vdev_aliases]
+      when: zfs_vdev_aliases_disks | default([]) | length > 0
     - role: zfs_nfs
       tags: [zfs_nfs]
       when: zfs_nfs_pool | default('') | length > 0

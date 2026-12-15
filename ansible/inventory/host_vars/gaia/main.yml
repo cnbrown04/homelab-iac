@@ -4,6 +4,24 @@ proxmox_network_vlan_interfaces:
   - vlan: 20
     address: 10.0.20.5/24
 
+# The 7 disks of the pool lethe (raidz2), by serial number. The owner
+# imported the pool again with -d /dev/disk/by-vdev on 14 December 2026.
+zfs_vdev_aliases_disks:
+  - name: 9770A0P5FL7E
+    wwn: "0x50000398280af5fd"
+  - name: 9770A13KFL7E
+    wwn: "0x50000398280b4a9d"
+  - name: S3Z0B1MY0000K6375X63
+    wwn: "0x5000c50096c554e3"
+  - name: S3Z0D1K40000K6375X9Q
+    wwn: "0x5000c50096c553cb"
+  - name: S3Z0C5880000K6375XK1
+    wwn: "0x5000c50096c54a07"
+  - name: S3Z027BE0000K518HC8W
+    wwn: "0x5000c5008865582b"
+  - name: S3Z07AJD0000K625DTLE
+    wwn: "0x5000c50095e28c47"
+
 # The pool lethe is the old TrueNAS pool styx. The owner imported it on
 # 29 September 2026. Only the typhon VLAN can mount the exports.
 zfs_nfs_pool: lethe
