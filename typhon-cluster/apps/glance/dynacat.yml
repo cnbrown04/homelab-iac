@@ -287,6 +287,9 @@ lab-templates:
       smart-hyperion-nvme0n1: {url: "https://10.0.1.120:8006/api2/json/nodes/hyperion/disks/smart", parameters: {disk: /dev/nvme0n1}, allow-insecure: true, skip-json-validation: true, headers: *pve-pantheon}
       smart-tartarus-sda: {url: "https://10.0.1.120:8006/api2/json/nodes/tartarus/disks/smart", parameters: {disk: /dev/sda}, allow-insecure: true, skip-json-validation: true, headers: *pve-pantheon}
       smart-tartarus-sdb: {url: "https://10.0.1.120:8006/api2/json/nodes/tartarus/disks/smart", parameters: {disk: /dev/sdb}, allow-insecure: true, skip-json-validation: true, headers: *pve-pantheon}
+      smart-tartarus-sdc: {url: "https://10.0.1.120:8006/api2/json/nodes/tartarus/disks/smart", parameters: {disk: /dev/sdc}, allow-insecure: true, skip-json-validation: true, headers: *pve-pantheon}
+      smart-tartarus-sdd: {url: "https://10.0.1.120:8006/api2/json/nodes/tartarus/disks/smart", parameters: {disk: /dev/sdd}, allow-insecure: true, skip-json-validation: true, headers: *pve-pantheon}
+      smart-tartarus-sde: {url: "https://10.0.1.120:8006/api2/json/nodes/tartarus/disks/smart", parameters: {disk: /dev/sde}, allow-insecure: true, skip-json-validation: true, headers: *pve-pantheon}
       smart-theia-nvme0n1: {url: "https://10.0.1.120:8006/api2/json/nodes/theia/disks/smart", parameters: {disk: /dev/nvme0n1}, allow-insecure: true, skip-json-validation: true, headers: *pve-pantheon}
       zfs-atlas: {url: "https://10.0.1.124:8006/api2/json/nodes/atlas/disks/zfs", allow-insecure: true, skip-json-validation: true, headers: *pve-atlas}
       zfs-gaia: {url: "https://10.0.1.120:8006/api2/json/nodes/gaia/disks/zfs", allow-insecure: true, skip-json-validation: true, headers: *pve-pantheon}
@@ -294,6 +297,7 @@ lab-templates:
       zfs-tartarus: {url: "https://10.0.1.120:8006/api2/json/nodes/tartarus/disks/zfs", allow-insecure: true, skip-json-validation: true, headers: *pve-pantheon}
       zfs-theia: {url: "https://10.0.1.120:8006/api2/json/nodes/theia/disks/zfs", allow-insecure: true, skip-json-validation: true, headers: *pve-pantheon}
       zfs-gaia-lethe: {url: "https://10.0.1.120:8006/api2/json/nodes/gaia/disks/zfs/lethe", allow-insecure: true, skip-json-validation: true, headers: *pve-pantheon}
+      zfs-tartarus-styx: {url: "https://10.0.1.120:8006/api2/json/nodes/tartarus/disks/zfs/styx", allow-insecure: true, skip-json-validation: true, headers: *pve-pantheon}
       kustomizations: {url: "https://kubernetes.default.svc/apis/kustomize.toolkit.fluxcd.io/v1/kustomizations", skip-json-validation: true, headers: {Authorization: "Bearer ${secret:kube-token}"}}
       helmreleases: {url: "https://kubernetes.default.svc/apis/helm.toolkit.fluxcd.io/v2/helmreleases", skip-json-validation: true, headers: {Authorization: "Bearer ${secret:kube-token}"}}
     template: |
@@ -456,6 +460,9 @@ lab-templates:
       {{ template "smart" (.Subrequest "smart-hyperion-nvme0n1") }}
       {{ template "smart" (.Subrequest "smart-tartarus-sda") }}
       {{ template "smart" (.Subrequest "smart-tartarus-sdb") }}
+      {{ template "smart" (.Subrequest "smart-tartarus-sdc") }}
+      {{ template "smart" (.Subrequest "smart-tartarus-sdd") }}
+      {{ template "smart" (.Subrequest "smart-tartarus-sde") }}
       {{ template "smart" (.Subrequest "smart-theia-nvme0n1") }}
       {{ template "zfs" (.Subrequest "zfs-atlas") }}
       {{ template "zfs" (.Subrequest "zfs-gaia") }}
@@ -463,6 +470,7 @@ lab-templates:
       {{ template "zfs" (.Subrequest "zfs-tartarus") }}
       {{ template "zfs" (.Subrequest "zfs-theia") }}
       {{ template "pool" (.Subrequest "zfs-gaia-lethe") }}
+      {{ template "pool" (.Subrequest "zfs-tartarus-styx") }}
       {{ template "flux" (.Subrequest "kustomizations") }}
       {{ template "flux" (.Subrequest "helmreleases") }}
       </ul>
