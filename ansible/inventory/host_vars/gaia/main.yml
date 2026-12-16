@@ -142,7 +142,7 @@ zfs_snapshots_templates:
 # Daily etcd snapshot of typhon-cp-1 into /lethe/k8s/etcd-backups before the
 # restic job runs. secrets.sops.yml holds talos_etcd_backup_config.
 # renovate: datasource=github-releases depName=siderolabs/talos extractVersion=^v(?<version>.+)$
-talos_etcd_backup_version: "1.14.6"
+talos_etcd_backup_version: "1.14.8"
 talos_etcd_backup_node: "10.0.20.11"
 talos_etcd_backup_schedule: "*-*-* 02:30:00"
 
