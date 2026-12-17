@@ -130,6 +130,12 @@ spec:
               memory: 64Mi
             limits:
               memory: 256Mi
+          # gluetun runs as root with no CAP_DAC_OVERRIDE, and makes /tmp/gluetun
+          # with mode 0644. Then it cannot write the port file, and it stops the
+          # forwarded port. An emptyDir gives a folder that it can write.
+          volumeMounts:
+            - name: gluetun-tmp
+              mountPath: /tmp/gluetun
       containers:
         - name: qbittorrent
           image: ghcr.io/home-operations/qbittorrent:5.3.1
@@ -161,6 +167,9 @@ spec:
             - name: media
               mountPath: /media
       volumes:
+        - name: gluetun-tmp
+          emptyDir:
+            sizeLimit: 1Mi
         - name: config
           persistentVolumeClaim:
             claimName: config
