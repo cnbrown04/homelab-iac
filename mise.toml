@@ -11,7 +11,7 @@ opentofu = "1.13.11"
 
 # Configures hosts that are already running. Collections live in
 # ansible/requirements.yml, not here.
-python = "3.15.2"
+python = "3.15.3"
 # Mitogen goes into the environment of ansible-core, because Ansible imports
 # its strategy plugin. See ansible/ansible.cfg. Renovate bumps the two
 # together. Each version of Mitogen supports a set of ansible-core versions.
@@ -26,7 +26,7 @@ sops = "3.13.3"
 age = "1.4.0"
 
 # Installs the PyPI-backed tools above. Not used directly.
-uv = "0.13.14"
+uv = "0.13.16"
 
 # Lints scripts/*.sh on every PR.
 "aqua:koalaman/shellcheck" = "0.12.0"
