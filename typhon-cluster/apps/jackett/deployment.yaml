@@ -30,7 +30,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: jackett
-          image: ghcr.io/home-operations/jackett:0.25.143
+          image: ghcr.io/home-operations/jackett:0.25.232
           ports:
             - name: http
               containerPort: 9117
