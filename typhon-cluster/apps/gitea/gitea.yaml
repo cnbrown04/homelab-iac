@@ -136,6 +136,19 @@ spec:
               mountPath: /etc/gitea
             - name: tmp
               mountPath: /tmp
+        # The themes stay on the volume "data", so a start needs no internet.
+        - name: themes
+          image: *image
+          command: [/bin/sh, /scripts/themes.sh]
+          securityContext: *container-security
+          volumeMounts:
+            - name: data
+              mountPath: /var/lib/gitea
+            - name: themes-script
+              mountPath: /scripts
+              readOnly: true
+            - name: tmp
+              mountPath: /tmp
       containers:
         - name: gitea
           image: *image
@@ -182,6 +195,9 @@ spec:
           emptyDir: {}
         - name: tmp
           emptyDir: {}
+        - name: themes-script
+          configMap:
+            name: gitea-themes
 ---
 apiVersion: v1
 kind: Service

@@ -294,6 +294,9 @@ the cluster.
   - The repositories, the LFS files, and the packages are in
     `/lethe/k8s/gitea`. The SQLite database and the SSH host keys are on
     `local-path`. A daily CronJob copies them to `/lethe/k8s/gitea/Backups`.
+  - The init container `themes` runs `themes.sh`. It downloads the GitHub,
+    Revika, and Yunseul themes at fixed versions to the volume `data`. Renovate
+    does not bump them. Upgrade them after a major Gitea version.
   - Gitea Actions is off, because the homelab has no runner.
 - Shelfmark is at `shelfmark.buildwithcaleb.com`, with the Pangolin login.
   The owner tests it. It replaced Tuff and Kuayle on 11 December 2026.

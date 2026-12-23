@@ -9,3 +9,7 @@ resources:
   - backup.yaml
   - httproute.yaml
   - networkpolicy.yaml
+configMapGenerator:
+  - name: gitea-themes
+    files:
+      - themes.sh
