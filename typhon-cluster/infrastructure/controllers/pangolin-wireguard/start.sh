@@ -1,7 +1,7 @@
 #!/bin/bash
 # The peer of the basic WireGuard site "typhon" of Pangolin. Gerbil on hermes
 # and this pod both use kernel WireGuard. Pangolin sends each request to the
-# tunnel address of this pod, and NAT sends it on to the Gateway.
+# tunnel address of this pod, and NAT sends it on to the Gateway or to Gitea.
 set -euo pipefail
 
 conf=/etc/wireguard/pangolin.conf
@@ -23,18 +23,24 @@ for net in $(wg show wg0 allowed-ips | awk '{for (i = 2; i <= NF; i++) print $i}
   ip route replace "$net" dev wg0
 done
 
-# Forward only the HTTP port of the tunnel address to the Gateway.
+# Forward only two ports of the tunnel address: HTTP to the Gateway, and SSH
+# to Gitea.
 # The pod securityContext sets net.ipv4.ip_forward=1, because /proc/sys is
 # read-only without privileged mode.
 test "$(cat /proc/sys/net/ipv4/ip_forward)" = "1"
 "$ipt" -P FORWARD DROP
 "$ipt" -A FORWARD -m conntrack --ctstate ESTABLISHED,RELATED -j ACCEPT
-"$ipt" -A FORWARD -i wg0 -d "$GATEWAY_IP" -p tcp --dport "$GATEWAY_PORT" -j ACCEPT
-"$ipt" -t nat -A PREROUTING -i wg0 -d "$tunnel_ip" -p tcp --dport "$GATEWAY_PORT" \
-  -j DNAT --to-destination "$GATEWAY_IP:$GATEWAY_PORT"
-"$ipt" -t nat -A POSTROUTING -o eth0 -d "$GATEWAY_IP" -j MASQUERADE
+forward() {
+  local ip=$1 port=$2
+  "$ipt" -A FORWARD -i wg0 -d "$ip" -p tcp --dport "$port" -j ACCEPT
+  "$ipt" -t nat -A PREROUTING -i wg0 -d "$tunnel_ip" -p tcp --dport "$port" \
+    -j DNAT --to-destination "$ip:$port"
+  "$ipt" -t nat -A POSTROUTING -o eth0 -d "$ip" -j MASQUERADE
+}
+forward "$GATEWAY_IP" "$GATEWAY_PORT"
+forward "$SSH_IP" "$SSH_PORT"
 
-echo "wg0 is up at $tunnel_ip. Port $GATEWAY_PORT goes to $GATEWAY_IP."
+echo "wg0 is up at $tunnel_ip. Port $GATEWAY_PORT goes to $GATEWAY_IP. Port $SSH_PORT goes to $SSH_IP."
 trap 'ip link delete wg0; exit 0' TERM INT
 sleep infinity &
 wait

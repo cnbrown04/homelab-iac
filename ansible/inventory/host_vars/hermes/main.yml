@@ -47,8 +47,8 @@ tailscale_tags:
 wazuh_agent_manager_address: 100.64.0.112
 
 # The firewall. Docker publishes the ports of Gerbil (UDP 51820, UDP 21820,
-# and UDP 443) with its own iptables rules, so they are not here. The headscale
-# role adds the rule for the Pangolin network.
+# UDP 443, and TCP 2222) with its own iptables rules, so they are not here. The
+# headscale role adds the rule for the Pangolin network.
 ufw_rules:
   - {rule: allow, port: "22", proto: tcp}
   - {rule: allow, port: "80", proto: tcp}
@@ -309,6 +309,30 @@ pangolin_blueprint_resources:
           method: http
           hostname: "{{ pangolin_typhon_target }}"
           port: 80
+    # Gitea logs in with Pocket ID. git clients cannot pass the Pangolin login,
+    # so SSO is off.
+    gitea:
+      name: Gitea
+      mode: http
+      full-domain: git.buildwithcaleb.com
+      auth:
+        sso-enabled: false
+      targets:
+        - site: "{{ pangolin_typhon_site }}"
+          method: http
+          hostname: "{{ pangolin_typhon_target }}"
+          port: 80
+    # The SSH of Gitea. Traefik needs the entry point tcp-2222, and Gerbil
+    # publishes the port. A raw resource has no Pangolin login. Gitea accepts
+    # only the SSH keys of its users.
+    gitea-ssh:
+      name: Gitea SSH
+      mode: tcp
+      proxy-port: 2222
+      targets:
+        - site: "{{ pangolin_typhon_site }}"
+          hostname: "{{ pangolin_typhon_target }}"
+          port: 2222
     # Home Assistant has its own login. Its mobile app cannot pass the Pangolin
     # login, so SSO is off.
     home-assistant:

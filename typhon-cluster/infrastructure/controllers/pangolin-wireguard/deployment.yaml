@@ -39,6 +39,11 @@ spec:
               value: 10.0.20.200
             - name: GATEWAY_PORT
               value: "80"
+            # The Service gitea-ssh. See apps/gitea/gitea.yaml.
+            - name: SSH_IP
+              value: 10.96.0.22
+            - name: SSH_PORT
+              value: "2222"
           securityContext:
             allowPrivilegeEscalation: false
             capabilities:

@@ -1,0 +1,49 @@
+# The volumes of Gitea.
+# - data: the SQLite database, the SSH host keys, the avatars, and the search
+#   index, on the disk of a worker. SQLite must not go on NFS.
+# - storage: /lethe/k8s/gitea on gaia, through NFS. It holds the repositories,
+#   the LFS files, the attachments, the packages, and the daily backup of the
+#   volume "data". sanoid and restic on gaia back up this folder.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: data
+spec:
+  accessModes: [ReadWriteOnce]
+  storageClassName: local-path
+  resources:
+    requests:
+      storage: 5Gi
+---
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: gitea-storage
+spec:
+  capacity:
+    storage: 200Gi
+  accessModes: [ReadWriteMany]
+  persistentVolumeReclaimPolicy: Retain
+  storageClassName: ""
+  claimRef:
+    namespace: gitea
+    name: storage
+  mountOptions: [nfsvers=4.2, hard, noatime]
+  csi:
+    driver: nfs.csi.k8s.io
+    volumeHandle: gitea-storage
+    volumeAttributes:
+      server: 10.0.20.5
+      share: /lethe/k8s/gitea
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: storage
+spec:
+  accessModes: [ReadWriteMany]
+  storageClassName: ""
+  volumeName: gitea-storage
+  resources:
+    requests:
+      storage: 200Gi

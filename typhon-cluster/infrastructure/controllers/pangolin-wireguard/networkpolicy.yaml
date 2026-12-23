@@ -1,5 +1,6 @@
 # pangolin-wireguard connects out to Gerbil on hermes over UDP and forwards
-# HTTP traffic to the Gateway main on 10.0.20.200:80. Cilium Envoy checks the
+# HTTP traffic to the Gateway main on 10.0.20.200:80, and SSH traffic to Gitea.
+# The last rule for pods allows SSH. Cilium Envoy checks the
 # egress policy of pangolin-wireguard against each backend pod, while the
 # ingress policy of each app still limits access to the Gateway only.
 apiVersion: cilium.io/v2

@@ -278,6 +278,23 @@ the cluster.
     the image.
   - Karakeep runs the migration, the web app, and the workers in one pod, with
     Meilisearch and Chrome in their own pods.
+- Gitea is at `git.buildwithcaleb.com`, with no Pangolin login. It holds
+  private repositories and pull mirrors of GitHub. GitHub stays the source of
+  `homelab-iac`. The owner chose this on 22 December 2026.
+  - It logs in with Pocket ID (client `gitea`, with a secret). The init
+    container `login-source` writes the login source `Cerberus` to the
+    database at each start. Only `homelab_admin` can log in, and gets the
+    admin role. The first login makes the account.
+  - The `GITEA__` variables in `gitea.yaml` hold the settings. A change in
+    the admin page does not change them.
+  - SSH is public on `git.buildwithcaleb.com:2222`. The path is Gerbil, the
+    Traefik entry point `tcp-2222`, the Pangolin resource `gitea-ssh`, the pod
+    `pangolin-wireguard`, and the Service `gitea-ssh` (`10.96.0.22`). Gitea
+    accepts keys only. It does not see the IP of the client.
+  - The repositories, the LFS files, and the packages are in
+    `/lethe/k8s/gitea`. The SQLite database and the SSH host keys are on
+    `local-path`. A daily CronJob copies them to `/lethe/k8s/gitea/Backups`.
+  - Gitea Actions is off, because the homelab has no runner.
 - Shelfmark is at `shelfmark.buildwithcaleb.com`, with the Pangolin login.
   The owner tests it. It replaced Tuff and Kuayle on 11 December 2026.
   - Shelfmark searches for audiobooks and books, and downloads them. The
@@ -513,7 +530,7 @@ the cluster.
 
 | Name | Service | Route |
 | --- | --- | --- |
-| `vpn.buildwithcaleb.com` | Headscale 0.29.5, a system service on `10.200.0.1:8085` | Traefik file route |
+| `vpn.buildwithcaleb.com` | Headscale 0.29, a system service on `10.200.0.1:8085` | Traefik file route |
 | `pangolin.buildwithcaleb.com` | Pangolin Enterprise Edition, with Traefik and Gerbil | Traefik file route |
 | `auth.buildwithcaleb.com` | Pocket ID, the SSO provider | Pangolin resource, no Pangolin login |
 | `headplane.buildwithcaleb.com` | Headplane | Pangolin resource, no Pangolin login |

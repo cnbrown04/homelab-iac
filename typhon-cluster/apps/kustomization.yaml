@@ -5,6 +5,7 @@ resources:
   - audiobookshelf
   - chaptarr
   - filebrowser
+  - gitea
   - glance
   - jackett
   - jellyfin

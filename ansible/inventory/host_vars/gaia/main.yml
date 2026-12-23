@@ -38,8 +38,9 @@ zfs_nfs_datasets:
     owner: "3000"
     group: "3000"
     mode: "0770"
-# Folders in /lethe/k8s for typhon backup CronJobs. User 1000 owns each app
-# backup folder so non-root pods write cleanly.
+# Folders in /lethe/k8s for the backup CronJobs of typhon, and for the
+# repositories of Gitea. User 1000 owns each folder, so non-root pods write
+# cleanly.
 zfs_nfs_directories:
   - path: /lethe/k8s/sure
     owner: "1000"
@@ -54,6 +55,10 @@ zfs_nfs_directories:
     group: "1000"
     mode: "0750"
   - path: /lethe/k8s/filebrowser
+    owner: "1000"
+    group: "1000"
+    mode: "0750"
+  - path: /lethe/k8s/gitea
     owner: "1000"
     group: "1000"
     mode: "0750"

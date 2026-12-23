@@ -62,6 +62,10 @@ entryPoints:
       encodedCharacters:
         allowEncodedSlash: true
         allowEncodedQuestionMark: true
+  # The SSH of Gitea. Pangolin sends the raw TCP resource with proxy-port 2222
+  # to the entry point tcp-2222.
+  tcp-2222:
+    address: ":2222/tcp"
 
 serversTransport:
   insecureSkipVerify: true

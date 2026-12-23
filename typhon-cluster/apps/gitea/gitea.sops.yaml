@@ -1,0 +1,38 @@
+# The secrets of Gitea. SECRET_KEY encrypts the tokens of the mirrors in the
+# database. Do not change it, or Gitea cannot read them. OIDC_CLIENT_SECRET is
+# the secret of the Pocket ID client "gitea".
+apiVersion: v1
+kind: Secret
+metadata:
+    name: gitea
+type: Opaque
+stringData:
+    GITEA__security__SECRET_KEY: ENC[AES256_GCM,data:D12ShNlXa3aN53bLaUt47jjEzlCZDJukg60cQ6MylNluIi//tUT4PWOp/ZyPU4CRNNBgDAgsl6OGxRMqlPxh4Q==,iv:1qBjYbatoftrK9pbrIh02umhMsDTQvWTkZO8RyuHAmM=,tag:XYUBo6IHEZMOmMy03QoRPQ==,type:str]
+    GITEA__security__INTERNAL_TOKEN: ENC[AES256_GCM,data:y37vRU4cFlW8IUQyoyLs61sAum8ijWLlBt8ubIeJg+oNC8/KeprD9sq2T4nu6Ns12kBC2pFL07z6vqxD03S8h6QMQ0bgCPNVf29jApNIJNEviVKmsIcx64M3/qSEDtB8JI/t2wq6NjUR,iv:4iEShhqQjLbn1iWFDoqlX9kOu4lS0JeF+bWlPRIMTGU=,tag:jtqFW2+NZGwMgG/QaI4vVQ==,type:str]
+    GITEA__oauth2__JWT_SECRET: ENC[AES256_GCM,data:RuVSeizzOlNOEwWZ2baiFFrNmyNoGqZ9PkOgX7IHGPu8FIP/3z6U1KtGNg==,iv:5OqaLpuTKr2ytu6NkF2Ux5iXcdumhjP/Rl6YawXen8g=,tag:UIkZIfW6LUNNBDOZ++S6Hg==,type:str]
+    GITEA__server__LFS_JWT_SECRET: ENC[AES256_GCM,data:1TxWQD/SW+TqqWhKreu12ExJ2JC6/ywN8izyjZOWq5p+MjRuPX9kqIrlJg==,iv:tdwLYNV7Og+n8VV522eiYggurC9wfb7/N23z5waJJag=,tag:j/NkpEkf/dIFJ3ndaaaVCA==,type:str]
+    OIDC_CLIENT_SECRET: ENC[AES256_GCM,data:pLMJAmDrf5+UaogmiUQZdaCHCD60Y8PWNHPwyv9jEWg=,iv:RpzOPYwmajCydml0Vqwd2sVPYWwZgsRYUx9byid5y6U=,tag:IgOSOsMPeCKRdXsHs2UqrQ==,type:str]
+sops:
+    age:
+        - enc: |
+            -----BEGIN AGE ENCRYPTED FILE-----
+            YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBRL1p6eHlkcHVscUkxbzhp
+            Vi9tYUNXcmV3dGNXWDJvZjV4bmNucWNHb0VRCjFmYmRtMUpVdm5iaGp0My96QjM2
+            K3ZMT3IvN0Q3M1hsS1dFblBFY2h2T00KLS0tIGFFb3pIbVNtbWR6SXEvbWEvL0Zp
+            czZxemxvUGlNaFJpZi9pcC93U3Y3U1UKQSbhIDavhvWCcRwRv06JDu7jkkQhHSFU
+            2XJiEfwNBntqXj/b914V0pRBjIztU1GN9ZkdYJPH84g3/2VVoRONng==
+            -----END AGE ENCRYPTED FILE-----
+          recipient: age1dj7cjpt7nmnm89sn5e6evshkkc6zacga8eazkce5eww789clw9jq5tlp4d
+        - enc: |
+            -----BEGIN AGE ENCRYPTED FILE-----
+            YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBZTDhuZHo0VWxOYzRVZ1do
+            OTZCU21CbTNZazBxclB1azlBVDV3SEFZWGtBCnBiU1NJdGVnZHE3SlpBdkVkTmhk
+            N21HZWtlUUJkR2VWQTBQdWdQSVZoVmcKLS0tIGpKTlY1MkhORzNGUEpxNGRZQnp3
+            RnJwSEc3NERzbUcwZ2twTWp3alBETEUKNcrqhH8fkOADOwuCttyJubybhCDdqV6W
+            dGN3U6W0t9Lg57CTet609aarrAi46qfgyokZFVek2dX/AqBtJ1VdrA==
+            -----END AGE ENCRYPTED FILE-----
+          recipient: age1zzl2a35end05nnw7ajecjyk3zz46azqjnhq09h63k9yjhznua3yqvqmcwk
+    encrypted_regex: ^(data|stringData)$
+    lastmodified: "2026-12-23T02:14:17Z"
+    mac: ENC[AES256_GCM,data:JhhmqnRPucB6yaiWua9OkcjH0OOdQZj/7J4DnD6eFJAEUaorzQpxE7hEU6/caRDzj3sFK0EX/cz2vANT5+UIxPJaPq5oV/k66VpKz6ajzKaM0Qxkcaep+Wi4MzO3Ufh2FDFY40aM4++UjcLNoSMCdJTQZj+5DbhVhgBYhVN4sKI=,iv:J+asC08JG5NrCh/NfFtLWIXLPF+gqU4EVS13CPZpeJ8=,tag:B0ewN4B8zs5m4YVnsqIb2Q==,type:str]
+    version: 3.13.3

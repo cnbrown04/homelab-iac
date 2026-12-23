@@ -975,6 +975,10 @@ pages:
                 url: https://flux.buildwithcaleb.com
                 check-url: http://flux-operator.flux-system.svc.cluster.local:9080/
                 icon: di:flux-cd
+              - title: Gitea
+                url: https://git.buildwithcaleb.com
+                check-url: http://gitea.gitea.svc.cluster.local/api/healthz
+                icon: di:gitea
               - title: Karakeep
                 url: https://karakeep.buildwithcaleb.com
                 check-url: http://karakeep.karakeep.svc.cluster.local/api/health
@@ -1130,6 +1134,7 @@ pages:
               - Jackett/Jackett
               - gtsteffaniak/filebrowser
               - opencloud-eu/opencloud
+              - go-gitea/gitea
               - karakeep-app/karakeep
               - we-promise/sure
               - siderolabs/talos

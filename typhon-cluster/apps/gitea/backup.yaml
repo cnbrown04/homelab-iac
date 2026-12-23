@@ -1,0 +1,78 @@
+# Daily backup of the volume "data" of Gitea into /lethe/k8s/gitea/Backups on
+# gaia: the SQLite database, the SSH host keys, the JWT key, and the avatars.
+# The repositories are on gaia already.
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: gitea-backup
+spec:
+  schedule: "35 2 * * *"
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 2
+  failedJobsHistoryLimit: 2
+  jobTemplate:
+    spec:
+      activeDeadlineSeconds: 600
+      template:
+        metadata:
+          labels:
+            app: gitea-backup
+        spec:
+          restartPolicy: OnFailure
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 1000
+            runAsGroup: 1000
+            seccompProfile:
+              type: RuntimeDefault
+          containers:
+            - name: backup
+              image: docker.io/keinos/sqlite3:3.55.0
+              command:
+                - /bin/sh
+                - -eu
+                - -c
+                - |
+                  backups=/storage/Backups
+                  rm -rf "$backups/staging"
+                  mkdir -p "$backups/staging/data"
+                  sqlite3 /source/data/gitea.db ".timeout 30000" ".backup '/tmp/gitea.db'"
+                  cp /tmp/gitea.db "$backups/staging/data/gitea.db"
+                  for path in ssh jwt data/avatars data/repo-avatars; do
+                    if [ -e "/source/$path" ]; then
+                      cp -a "/source/$path" "$backups/staging/$path"
+                    fi
+                  done
+                  rm -rf "$backups/previous"
+                  if [ -d "$backups/current" ]; then
+                    mv "$backups/current" "$backups/previous"
+                  fi
+                  mv "$backups/staging" "$backups/current"
+                  rm -rf "$backups/previous"
+                  echo "Backed up the database and the keys of Gitea."
+              securityContext:
+                allowPrivilegeEscalation: false
+                capabilities:
+                  drop: [ALL]
+              resources:
+                requests:
+                  cpu: 50m
+                  memory: 128Mi
+                limits:
+                  memory: 512Mi
+              volumeMounts:
+                - name: source
+                  mountPath: /source
+                - name: storage
+                  mountPath: /storage
+                - name: tmp
+                  mountPath: /tmp
+          volumes:
+            - name: source
+              persistentVolumeClaim:
+                claimName: data
+            - name: storage
+              persistentVolumeClaim:
+                claimName: storage
+            - name: tmp
+              emptyDir: {}
