@@ -110,6 +110,10 @@ The colors come from the variables of the theme, so each theme works.
 	.home-list .svg { flex-shrink: 0; margin-top: 2px; color: var(--color-text-light-2); }
 	.home-list .home-open { color: var(--color-green); }
 	.home-list .home-draft { color: var(--color-text-light-2); }
+	/* The margin keeps the names in line with the icons of 16 px. */
+	.home .home-avatar { flex-shrink: 0; width: 20px; height: 20px; margin: 0 -2px; border-radius: 4px; object-fit: cover; }
+	.home .repo-list-link .home-avatar { margin-right: 0; }
+	.home-avatar + .svg { display: none !important; }
 	.home-item-text { flex: 1; min-width: 0; }
 	.home-item-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 	.home-item-title:not(:last-child) { font-weight: 600; }
@@ -327,6 +331,52 @@ function issueRow(issue) {
 	return row(issue.html_url, ...parts);
 }
 
+// The search for repositories gives no avatars. The page "Explore" has them, so
+// this reads its list, one page at a time, until it finds the repository.
+// A repository with no avatar gets the avatar of its owner.
+const avatars = new Map();
+let explorePage = 0;
+let exploreEnd = false;
+let exploreLoad;
+const ownerAvatar = (path) => `{{AppSubUrl}}/user/avatar/${path.split('/').at(-2)}/40`;
+
+async function loadAvatars() {
+	try {
+		const resp = await fetch(`{{AppSubUrl}}/explore/repos?sort=recentupdate&page=${++explorePage}`);
+		if (!resp.ok) throw new Error(`The avatars failed: ${resp.status}`);
+		const doc = new DOMParser().parseFromString(await resp.text(), 'text/html');
+		const before = avatars.size;
+		for (const item of doc.querySelectorAll('.items-with-main > .item')) {
+			const src = item.querySelector('.item-leading img')?.getAttribute('src');
+			const link = [...item.querySelectorAll('.item-title a.name')].pop()?.getAttribute('href');
+			if (link) avatars.set(link, src ?? ownerAvatar(link));
+		}
+		exploreEnd = avatars.size === before;
+	} catch (err) {
+		console.error(err);
+		exploreEnd = true;
+	}
+	exploreLoad = undefined;
+}
+
+// Put the avatar before the icon. The CSS then hides the icon. The icon must
+// stay, because the component of Gitea controls it.
+async function addAvatar(link) {
+	if (link.dataset.homeAvatar) return;
+	link.dataset.homeAvatar = 'true';
+	const path = link.getAttribute('href');
+	while (!avatars.has(path) && !exploreEnd) await (exploreLoad ??= loadAvatars());
+	const img = element('img', 'home-avatar');
+	img.alt = '';
+	img.src = avatars.get(path) ?? ownerAvatar(path);
+	link.prepend(img);
+}
+
+const repoList = document.querySelector('.home-repos');
+const addAvatars = () => repoList.querySelectorAll('.dashboard-repos .repo-list-link').forEach(addAvatar);
+new MutationObserver(addAvatars).observe(repoList, {childList: true, subtree: true});
+addAvatars();
+
 async function searchIssues(type) {
 	const found = await Promise.all(filters.map((filter) => getJson('/issues/search', {type, state: 'open', limit: '50', ...filter})));
 	const issues = [...new Map(found.flatMap(({data}) => data).map((issue) => [issue.id, issue])).values()]
@@ -349,6 +399,7 @@ for (const card of document.querySelectorAll('.home [data-search]')) {
 	(search === 'mirrors' ? searchMirrors() : searchIssues(search)).then(({total, rows}) => {
 		card.querySelector('.home-count').textContent = total || '';
 		show(rows.length ? element('ul', 'home-list', ...rows) : element('div', 'home-empty', empty));
+		if (search === 'mirrors') rows.forEach((el) => addAvatar(el.firstChild));
 	}).catch((err) => {
 		console.error(err);
 		show(element('div', 'home-empty', 'The list did not load'));
