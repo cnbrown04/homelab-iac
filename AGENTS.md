@@ -516,7 +516,8 @@ the cluster.
     is in 1Password. `hermes` also has the pipeline key.
   - The key of `iac-admin` works only from
     `ssh_key_sources`: the LAN and the tailnet. On `hermes`, the list holds
-    the tailnet and the home IP of the owner.
+    the tailnet only, because the home IP of the owner changes often. From
+    home, run a playbook of `hermes` with `-e ansible_host=100.64.0.117`.
   - `owner_user` drops the key of `iac-admin` from the
     keys at the URL. So a copy on GitHub does not change the access.
   - Do not put the key of `iac-admin` on GitHub. A key
@@ -756,7 +757,7 @@ mise run plan:pantheon
   | `ansible/inventory/group_vars/proxmox_nodes/secrets.sops.yml` | The Cloudflare DNS token, the Proxmox OIDC client |
   | `ansible/inventory/group_vars/homelab_backup/secrets.sops.yml` | The R2 endpoint, R2 keys, and restic password for `homelab-backup` |
   | `ansible/inventory/host_vars/gaia/secrets.sops.yml` | The `os:etcd:backup` talosconfig of `typhon-cp-1` |
-  | `ansible/inventory/host_vars/hermes/secrets.sops.yml` | The secrets of the services on `hermes`, the backup keys, the home IP of the owner |
+  | `ansible/inventory/host_vars/hermes/secrets.sops.yml` | The secrets of the services on `hermes`, the backup keys |
   | `ansible/inventory/host_vars/mnemosyne/secrets.sops.yml` | The password of each Samba user, the secret of the Newt site `mnemosyne` |
   | `ansible/inventory/host_vars/daedalus/secrets.sops.yml` | The logins of Claude Code and opencode for `caleb` |
   | `ansible/inventory/host_vars/argus/secrets.sops.yml` | The Wazuh OIDC client secret and the secret of the Newt site `argus` |

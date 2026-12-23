@@ -132,7 +132,7 @@
   when: crowdsec_traefik_log_paths | length == 0
   notify: Reload CrowdSec
 
-# The file has the IP of the owner, so the task log hides it.
+# The file can have a private IP, so the task log hides it.
 - name: Write the allowlist of CrowdSec
   ansible.builtin.template:
     src: homelab-allowlist.yaml.j2

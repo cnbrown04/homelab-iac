@@ -5,7 +5,7 @@
     state: present
 
 # The bans use UFW, so the ufw role runs first.
-# The ignore list can hold the home IP of the owner, from SOPS. The pipeline
+# The ignore list can hold a private IP from SOPS. The pipeline
 # log is public, so the task log hides the diff.
 - name: Write the jail configuration
   ansible.builtin.template:

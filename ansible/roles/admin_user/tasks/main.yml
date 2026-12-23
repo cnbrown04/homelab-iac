@@ -45,8 +45,8 @@
     group: "{{ admin_user_name }}"
     mode: "0700"
 
-# These keys replace all other keys. On hermes, the list holds the home IP
-# from SOPS, so the task hides its diff and output.
+# These keys replace all other keys. A key can have an IP limit, and the
+# pipeline log is public, so the task hides its diff and output.
 - name: Set the SSH keys of the admin user
   ansible.builtin.copy:
     content: "{{ (admin_user_ssh_keys + admin_user_extra_ssh_keys) | join('\n') ~ '\n' }}"
