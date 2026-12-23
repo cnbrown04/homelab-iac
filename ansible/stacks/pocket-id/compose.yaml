@@ -1,14 +1,18 @@
 name: pocket-id
 services:
   pocket-id:
-    image: ghcr.io/pocket-id/pocket-id:v2.19.3
+    image: ghcr.io/pocket-id/pocket-id:v3.3.0
     container_name: pocket-id
     restart: unless-stopped
+    # The image has no PUID or PGID. This user owns ./data and ./cache.
+    user: "${POCKET_ID_UID}:${POCKET_ID_GID}"
     # Ansible writes .env. It holds APP_URL, TRUST_PROXY, and ENCRYPTION_KEY.
     env_file: .env
     # No published port. Traefik gets to Pocket ID on the pangolin network.
     volumes:
       - ./data:/app/data
+      # Pocket ID downloads or makes these files again, so no backup has them.
+      - ./cache:/app/cache
     healthcheck:
       test: ["CMD", "/app/pocket-id", "healthcheck"]
       interval: 1m30s

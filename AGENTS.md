@@ -544,6 +544,9 @@ the cluster.
 - `pangolin_blueprint_resources` in `host_vars/hermes/main.yml` defines the
   Pangolin resources. The `pangolin_blueprint` role sends it to the
   integration API of Pangolin.
+- Pocket ID runs as user 1000. Its folder `data` has two databases,
+  `pocket-id.db` and `francis.db` (settings and sessions). Restore the two
+  together, with the same `ENCRYPTION_KEY`. The folder `cache` needs no backup.
 - restic backs up the data of `hermes` each day at 03:30, to the R2 bucket
   `homelab-hermes-backup`. `/etc/restic/backup.env` holds the settings. Start
   a backup with `sudo systemctl start backup.service`.
