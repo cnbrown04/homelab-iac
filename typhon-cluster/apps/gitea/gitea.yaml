@@ -117,6 +117,9 @@ spec:
             # another theme. themes.sh installs it.
             - name: GITEA__ui__DEFAULT_THEME
               value: github-auto
+            # The audit log of the admin page. Gitea deletes an event after 30 days.
+            - name: GITEA__audit__RECORD_OUTPUT
+              value: database
             # The homelab has no runner.
             - name: GITEA__actions__ENABLED
               value: "false"
