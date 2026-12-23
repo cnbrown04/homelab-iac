@@ -1,0 +1,358 @@
+{{/*
+The home page of a signed-in user, with a layout like the home page of GitHub.
+themes.sh installs it as templates/user/dashboard/dashboard.tmpl. It replaces
+the page of Gitea 28, and also serves the dashboard of an organization.
+The colors come from the variables of the theme, so each theme works.
+*/}}
+{{template "base/head" .}}
+{{$isOrg := .ContextUser.IsOrganization}}
+{{$base := AppSubUrl}}
+{{if $isOrg}}{{$base = .ContextUser.OrganisationLink}}{{end}}
+<style>
+	.home {
+		--home-gap: 24px;
+		--home-pad: 16px;
+		--home-header: 48px;
+		max-width: 1500px;
+		margin: 0 auto;
+		padding: 8px 24px 0;
+		font-size: 14px;
+	}
+	.home a:hover { text-decoration: none; }
+
+	/* The header is above the columns, so each column starts at the same height. */
+	.home-top {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 12px;
+		margin-bottom: var(--home-gap);
+	}
+	.home-top img { border-radius: 50% !important; display: block; }
+	.home-name { font-size: 20px; font-weight: 600; line-height: 24px; margin: 0; }
+	.home-user { color: var(--color-text-light-2); line-height: 20px; }
+	.home-buttons { display: flex; gap: 8px; margin-left: auto; }
+	.home-buttons .ui.button { margin: 0; }
+
+	.home-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--home-gap); align-items: start; }
+	.home-main, .home-side { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--home-gap); }
+	.home-work { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--home-gap); }
+
+	/* Each panel has the same frame, also the list of repositories. */
+	.home-card, .page-content.dashboard .home-repos .ui.tab.list {
+		background: var(--color-box-body);
+		border: 1px solid var(--color-secondary);
+		border-radius: 12px;
+		margin: 0;
+		min-width: 0;
+		padding: 0;
+	}
+	.home-card-header, .page-content.dashboard.feeds .home-repos .ui.top.attached.header {
+		display: flex;
+		align-items: center;
+		gap: 8px;
+		box-sizing: border-box;
+		height: var(--home-header);
+		margin: 0;
+		padding: 0 var(--home-pad);
+		font-size: 14px;
+		font-weight: 600;
+		line-height: 20px;
+		border: 0;
+		border-bottom: 1px solid var(--color-secondary);
+		border-radius: 12px 12px 0 0;
+		background: var(--color-box-header) !important;
+	}
+	.home-card-header > .svg { color: var(--color-text-light-2); }
+	.home-card-header a { margin-left: auto; font-size: 12px; font-weight: 400; }
+	.home-count, .page-content.dashboard.feeds .home-repos .ui.header .ui.label {
+		background: var(--color-label-bg);
+		border: 0;
+		border-radius: 10px;
+		color: var(--color-text);
+		font-size: 12px;
+		font-weight: 500;
+		line-height: 20px;
+		min-height: 0;
+		min-width: 20px;
+		padding: 0 6px !important;
+		text-align: center;
+	}
+	.home-count:empty { display: none; }
+	.home-empty { color: var(--color-text-light-2); padding: 32px var(--home-pad); text-align: center; }
+
+	/* The list of repositories is a component of Gitea. This removes its frame. */
+	.home-repos .flex-container-sidebar { width: auto; }
+	.home-repos .ui.two.item.menu { display: none; }
+	.page-content.dashboard.feeds .home-repos .ui.attached.segment {
+		background: none;
+		border: 0 !important;
+		border-radius: 0 !important;
+		box-shadow: none;
+		margin: 0;
+		max-width: none;
+		width: 100%;
+	}
+	.page-content.dashboard.feeds .home-repos .repos-search { padding: 12px 12px 0; border-bottom: 1px solid var(--color-secondary) !important; }
+	.page-content.dashboard.feeds .home-repos .ui.attached.table.segment { padding: 0; }
+
+	.home-list { list-style: none; margin: 0; padding: 8px; }
+	.home-list > li > a {
+		display: flex;
+		align-items: flex-start;
+		gap: 8px;
+		padding: 6px 8px;
+		border-radius: 6px;
+		color: inherit;
+		line-height: 20px;
+	}
+	.home-list > li > a:hover { background: var(--color-hover); }
+	.home-list .svg { flex-shrink: 0; margin-top: 2px; color: var(--color-text-light-2); }
+	.home-list .home-open { color: var(--color-green); }
+	.home-list .home-draft { color: var(--color-text-light-2); }
+	.home-item-text { flex: 1; min-width: 0; }
+	.home-item-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+	.home-item-title:not(:last-child) { font-weight: 600; }
+	.home-item-meta { color: var(--color-text-light-2); font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+	.home-item-labels { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
+	.home-label {
+		display: inline-flex;
+		align-items: center;
+		gap: 5px;
+		border: 1px solid var(--color-secondary);
+		border-radius: 10px;
+		font-size: 12px;
+		line-height: 18px;
+		padding: 0 7px;
+	}
+	.home-label::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--home-label-color); }
+	.home-comments { display: flex; gap: 4px; color: var(--color-text-light-2); font-size: 12px; }
+
+	.page-content.dashboard.feeds .home-repos .ui.top.attached.header { max-width: none; width: 100%; }
+	/* The header of the component has no icon. This is octicon-repo. */
+	.home-repos .dashboard-repos > .ui.header::before {
+		content: "";
+		width: 16px;
+		height: 16px;
+		background: var(--color-text-light-2);
+		mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M2 2.5A2.5 2.5 0 0 1 4.5 0h8.75a.75.75 0 0 1 .75.75v12.5a.75.75 0 0 1-.75.75h-2.5a.75.75 0 0 1 0-1.5h1.75v-2h-8a1 1 0 0 0-.714 1.7.75.75 0 1 1-1.072 1.05A2.5 2.5 0 0 1 2 11.5Zm10.5-1h-8a1 1 0 0 0-1 1v6.708A2.5 2.5 0 0 1 4.5 9h8ZM5 12.25a.25.25 0 0 1 .25-.25h3.5a.25.25 0 0 1 .25.25v3.25a.25.25 0 0 1-.4.2l-1.45-1.087a.25.25 0 0 0-.3 0L5.4 15.7a.25.25 0 0 1-.4-.2Z'/%3E%3C/svg%3E");
+	}
+	.home-repos .ui.header a, .home-repos .repo-list-link { color: inherit !important; }
+
+	/* The panel has the frame, so the theme must not draw a second one. */
+	.page-content.dashboard.feeds .home-heatmap .activity-heatmap-container,
+	.page-content.dashboard.feeds .home-feed #activity-feed {
+		background: none;
+		border: 0;
+		border-radius: 0;
+		box-shadow: none;
+		margin: 0;
+		padding: 0;
+	}
+	.home-heatmap { padding: var(--home-pad); }
+	.home-heatmap .divider { display: none; }
+	.home-heatmap #user-heatmap > div { background: none !important; box-shadow: none !important; padding: 0 !important; }
+	.page-content.dashboard.feeds .home-feed #activity-feed > .item { padding: 12px var(--home-pad); }
+	.home-feed .item-trailing .svg { width: 16px; height: 16px; margin: 0 !important; }
+	.home-feed .item-body { font-size: 14px !important; }
+	.home-feed .sha.label { flex-shrink: 0; }
+	.home-feed .item-trailing .octicon-git-pull-request,
+	.home-feed .item-trailing .octicon-issue-opened,
+	.home-feed .item-trailing .octicon-issue-reopened { color: var(--color-green) !important; }
+	.home-feed .item-trailing .octicon-git-merge,
+	.home-feed .item-trailing .octicon-issue-closed { color: var(--color-purple) !important; }
+	.home-feed .item-trailing .octicon-git-pull-request-closed { color: var(--color-red) !important; }
+
+	@media (min-width: 768px) {
+		.home-grid { grid-template-columns: 280px minmax(0, 1fr); }
+		.home-side { grid-column: 2; }
+		.home-work { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+	}
+	@media (min-width: 1280px) {
+		.home-grid { grid-template-columns: 300px minmax(0, 1fr) 280px; }
+		.home-side { grid-column: 3; }
+	}
+	/* On a phone, the work comes before the list of repositories. */
+	@media (max-width: 767.98px) {
+		.home { --home-gap: 16px; padding: 0 16px; }
+		.home-main { order: -1; }
+		.home-buttons { margin-left: 0; width: 100%; }
+		.home-buttons .ui.button { flex: 1; }
+		/* The text below the heatmap has two lines here. */
+		.home-heatmap #user-heatmap { height: auto; }
+	}
+</style>
+<div role="main" aria-label="{{.Title}}" class="page-content dashboard feeds">
+	{{/* The menu changes between the user and the organizations. */}}
+	{{if or $isOrg .Orgs}}{{template "user/dashboard/navbar" .}}{{end}}
+	<div class="home">
+		{{template "base/alert" .}}
+		<header class="home-top">
+			<a href="{{.ContextUser.HomeLink}}">{{ctx.AvatarUtils.Avatar .ContextUser 48}}</a>
+			<div>
+				<h1 class="home-name">{{.ContextUser.DisplayName}}</h1>
+				{{if ne .ContextUser.DisplayName .ContextUser.Name}}<div class="home-user">@{{.ContextUser.Name}}</div>{{end}}
+			</div>
+			<div class="home-buttons">
+				<a class="ui small button" href="{{AppSubUrl}}/repo/migrate{{if $isOrg}}?org={{.ContextUser.ID}}{{end}}">{{svg "octicon-repo-push"}} {{ctx.Locale.Tr "new_migrate"}}</a>
+				<a class="ui small primary button" href="{{AppSubUrl}}/repo/create{{if $isOrg}}?org={{.ContextUser.ID}}{{end}}">{{svg "octicon-repo"}} {{ctx.Locale.Tr "new_repo"}}</a>
+			</div>
+		</header>
+
+		<div class="home-grid">
+			<div class="home-repos">
+				{{template "user/dashboard/repolist" .}}
+			</div>
+
+			<div class="home-main">
+				<div class="home-work">
+					{{if not ctx.Consts.RepoUnitTypePullRequests.UnitGlobalDisabled}}
+					<section class="home-card" data-search="pulls" data-empty="No open pull requests">
+						<div class="home-card-header">
+							{{svg "octicon-git-pull-request"}} {{ctx.Locale.Tr "pull_requests"}} <span class="home-count"></span>
+							<a href="{{$base}}/pulls">View all</a>
+						</div>
+						<div class="home-result"><div class="home-empty">Loading</div></div>
+					</section>
+					{{end}}
+					{{if not ctx.Consts.RepoUnitTypeIssues.UnitGlobalDisabled}}
+					<section class="home-card" data-search="issues" data-empty="No open issues">
+						<div class="home-card-header">
+							{{svg "octicon-issue-opened"}} {{ctx.Locale.Tr "issues"}} <span class="home-count"></span>
+							<a href="{{$base}}/issues">View all</a>
+						</div>
+						<div class="home-result"><div class="home-empty">Loading</div></div>
+					</section>
+					{{end}}
+				</div>
+
+				{{if .EnableHeatmap}}
+				<section class="home-card">
+					<div class="home-card-header">{{svg "octicon-graph"}} Contributions</div>
+					<div class="home-heatmap">{{template "user/heatmap" .}}</div>
+				</section>
+				{{end}}
+
+				<section class="home-card">
+					<div class="home-card-header">{{svg "octicon-pulse"}} Recent activity</div>
+					<div class="home-feed">
+						{{if .Page.Paginator.TotalPages}}
+							{{template "user/dashboard/feeds" .}}
+						{{else}}
+							{{template "user/dashboard/guide" .}}
+						{{end}}
+					</div>
+				</section>
+			</div>
+
+			<div class="home-side">
+				{{if .MirrorsEnabled}}
+				<section class="home-card" data-search="mirrors" data-empty="No mirrors">
+					<div class="home-card-header">
+						{{svg "octicon-mirror"}} {{ctx.Locale.Tr "mirrors"}} <span class="home-count"></span>
+						<a href="{{AppSubUrl}}/explore/repos?mirror=1">View all</a>
+					</div>
+					<div class="home-result"><div class="home-empty">Loading</div></div>
+				</section>
+				{{end}}
+				<section class="home-card">
+					<div class="home-card-header">{{svg "octicon-link"}} Quick links</div>
+					<ul class="home-list">
+						<li><a href="{{AppSubUrl}}/explore/repos">{{svg "octicon-telescope"}} {{ctx.Locale.Tr "explore_title"}}</a></li>
+						<li><a href="{{.SignedUser.HomeLink}}?tab=stars">{{svg "octicon-star"}} {{ctx.Locale.Tr "your_starred"}}</a></li>
+						<li><a href="{{.SignedUser.HomeLink}}/-/packages">{{svg "octicon-package"}} Packages</a></li>
+						<li><a href="{{AppSubUrl}}/user/settings/keys">{{svg "octicon-key"}} SSH keys</a></li>
+					</ul>
+				</section>
+			</div>
+		</div>
+	</div>
+</div>
+<template id="home-icons">
+	{{svg "octicon-git-pull-request" 16 "home-open"}}
+	{{svg "octicon-git-pull-request-draft" 16 "home-draft"}}
+	{{svg "octicon-issue-opened" 16 "home-open"}}
+	{{svg "octicon-comment"}}
+	{{svg "octicon-repo"}}
+</template>
+<script nonce="{{ctx.CspScriptNonce}}" type="module">
+// The template gets no issues and no mirrors, so the page asks Gitea for them.
+const limit = 5;
+const isOrg = {{$isOrg}};
+const owner = {{.ContextUser.Name}};
+const ownerId = {{.ContextUser.ID}};
+// The search for issues has no "or", so each filter is one request.
+const filters = isOrg ? [{owner}] : [{owner}, {created: 'true'}, {assigned: 'true'}, {review_requested: 'true'}];
+
+const icon = (name) => document.querySelector('#home-icons').content.querySelector(`.${name}`).cloneNode(true);
+
+function element(tag, className, ...children) {
+	const el = document.createElement(tag);
+	el.className = className;
+	el.append(...children);
+	return el;
+}
+
+async function getJson(path, params) {
+	const resp = await fetch(`{{AppSubUrl}}${path}?${new URLSearchParams(params)}`);
+	if (!resp.ok) throw new Error(`${path} failed: ${resp.status}`);
+	return {data: await resp.json(), total: Number(resp.headers.get('X-Total-Count'))};
+}
+
+function row(href, ...children) {
+	const link = element('a', '', ...children);
+	link.href = href;
+	return element('li', '', link);
+}
+
+function label({name, color}) {
+	const el = element('span', 'home-label', name);
+	el.style.setProperty('--home-label-color', `#${color}`);
+	return el;
+}
+
+function issueRow(issue) {
+	const time = document.createElement('relative-time');
+	time.setAttribute('datetime', issue.updated_at);
+	time.setAttribute('prefix', '');
+	let name = 'octicon-issue-opened';
+	if (issue.pull_request) name = issue.pull_request.draft ? 'octicon-git-pull-request-draft' : 'octicon-git-pull-request';
+	const text = element('div', 'home-item-text',
+		element('div', 'home-item-title', issue.title),
+		element('div', 'home-item-meta', `${issue.repository.full_name}#${issue.number} · `, time),
+	);
+	if (issue.labels?.length) text.append(element('div', 'home-item-labels', ...issue.labels.map(label)));
+	const parts = [icon(name), text];
+	if (issue.comments) parts.push(element('div', 'home-comments', icon('octicon-comment'), String(issue.comments)));
+	return row(issue.html_url, ...parts);
+}
+
+async function searchIssues(type) {
+	const found = await Promise.all(filters.map((filter) => getJson('/issues/search', {type, state: 'open', limit: '50', ...filter})));
+	const issues = [...new Map(found.flatMap(({data}) => data).map((issue) => [issue.id, issue])).values()]
+		.sort((a, b) => new Date(b.updated_at) - new Date(a.updated_at));
+	return {total: issues.length, rows: issues.slice(0, limit).map(issueRow)};
+}
+
+async function searchMirrors() {
+	const {data: {data}, total} = await getJson('/repo/search', {uid: ownerId, mode: 'mirror', sort: 'updated', order: 'desc', limit});
+	return {
+		total: total || data.length,
+		rows: data.map(({repository}) => row(repository.link, icon('octicon-repo'),
+			element('div', 'home-item-text', element('div', 'home-item-title', repository.full_name)))),
+	};
+}
+
+for (const card of document.querySelectorAll('.home [data-search]')) {
+	const {search, empty} = card.dataset;
+	const show = (el) => card.querySelector('.home-result').replaceChildren(el);
+	(search === 'mirrors' ? searchMirrors() : searchIssues(search)).then(({total, rows}) => {
+		card.querySelector('.home-count').textContent = total || '';
+		show(rows.length ? element('ul', 'home-list', ...rows) : element('div', 'home-empty', empty));
+	}).catch((err) => {
+		console.error(err);
+		show(element('div', 'home-empty', 'The list did not load'));
+	});
+}
+</script>
+{{template "base/footer" .}}

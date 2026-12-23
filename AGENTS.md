@@ -298,6 +298,11 @@ the cluster.
     and Revika themes at fixed versions to the volume `data`. Renovate does not
     bump them. Upgrade them after a major Gitea version. The default theme is
     `github-auto`.
+  - `themes.sh` also installs `dashboard.tmpl`, the home page of a signed-in
+    user. It replaces a template of Gitea 28 only. With a different major
+    version, Gitea shows its own home page. Then compare the template with the
+    new one of Gitea, and change the version in `themes.sh`. A signed-out
+    visitor gets the login page (`LANDING_PAGE=login`).
   - Gitea Actions is off, because the homelab has no runner.
 - Shelfmark is at `shelfmark.buildwithcaleb.com`, with the Pangolin login.
   The owner tests it. It replaced Tuff and Kuayle on 11 December 2026.

@@ -13,3 +13,4 @@ configMapGenerator:
   - name: gitea-themes
     files:
       - themes.sh
+      - dashboard.tmpl

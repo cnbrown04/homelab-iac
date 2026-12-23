@@ -79,6 +79,10 @@ spec:
               value: "2222"
             - name: GITEA__server__SSH_LISTEN_PORT
               value: "2222"
+            # A visitor who is not signed in gets the login page, not the page
+            # about Gitea.
+            - name: GITEA__server__LANDING_PAGE
+              value: login
             - name: GITEA__server__LFS_START_SERVER
               value: "true"
             - name: GITEA__database__DB_TYPE

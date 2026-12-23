@@ -1,5 +1,6 @@
 #!/bin/sh
-# Install the themes of Gitea in its custom folder, on the volume "data".
+# Install the themes and the home page of Gitea in its custom folder, on the
+# volume "data".
 # Gitea shows each file assets/css/theme-*.css, so it needs no list of themes.
 # Each user selects a theme in Settings > Appearance.
 #
@@ -13,6 +14,18 @@ set -eu
 custom=${GITEA_CUSTOM:-/var/lib/gitea/custom}
 stamp="$custom/themes.sha256"
 self=$(sha256sum "$0" | cut -d ' ' -f 1)
+
+# The home page of a signed-in user. Its template is for Gitea 28 only, and a wrong
+# template can stop Gitea. So a different major version gets the page of Gitea.
+# git holds each template, so the folder has no other files.
+rm -rf "$custom/templates"
+case $(gitea --version) in
+  "gitea version 28."*)
+    mkdir -p "$custom/templates/user/dashboard"
+    cp /scripts/dashboard.tmpl "$custom/templates/user/dashboard/dashboard.tmpl"
+    ;;
+  *) echo "dashboard.tmpl is for Gitea 28. Gitea uses its own home page." >&2 ;;
+esac
 
 if [ "$(cat "$stamp" 2>/dev/null)" = "$self" ]; then
   echo "The themes are up to date."
@@ -54,8 +67,6 @@ fi
 
 mkdir -p "$custom/public/assets/css" "$custom/public/assets/fonts"
 rm -f "$custom"/public/assets/css/theme-*.css
-# An old version of this script installed this template for the Yunseul themes.
-rm -f "$custom/templates/custom/header.tmpl"
 cp -R "$new/." "$custom/"
 echo "$self" > "$stamp"
 echo "Installed $(find "$custom/public/assets/css" -name 'theme-*.css' | wc -l) theme files."
