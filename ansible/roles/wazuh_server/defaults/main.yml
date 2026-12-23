@@ -1,10 +1,10 @@
 ---
 # The version of each part of Wazuh. The agents use the same version, and an
 # agent must not be newer than the manager. See the role wazuh_agent.
-wazuh_server_version: 4.14.8
+wazuh_server_version: 4.14.12
 # The installation assistant of this version, and its SHA-256.
 wazuh_server_install_script_url: https://packages.wazuh.com/4.14/wazuh-install.sh
-wazuh_server_install_script_checksum: sha256:9adb693c474317644358fef74e629b0fab782bcb9c1a411e967a8348e3830bc1
+wazuh_server_install_script_checksum: sha256:4534ec91c5ec008ea3a3084f263509c747b1212a7e4d516a6b8d55d2cddf59fc
 # The folder of the assistant. It writes wazuh-install-files.tar here, with
 # the passwords of the indexer users and of the API.
 wazuh_server_install_dir: /root/wazuh
