@@ -22,6 +22,10 @@
       tags: [proxmox_network]
     - role: tailscale
       tags: [tailscale]
+    # The Wazuh agent reads the event log of NUT, so this role comes first.
+    - role: nut
+      tags: [nut]
+      when: nut_server_host | default('') | length > 0
     - role: wazuh_agent
       tags: [wazuh_agent]
     - role: proxmox_web

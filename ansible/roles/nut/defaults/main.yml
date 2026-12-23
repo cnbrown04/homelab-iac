@@ -1,0 +1,24 @@
+---
+# The node that reads the UPS. It runs the driver, upsd, and the measurement
+# log. Each other node is a secondary, and gets the state from this node.
+nut_server_host: ""
+# The LAN address of nut_server_host. The secondaries connect to it on TCP
+# 3493.
+nut_server_address: ""
+
+nut_ups_name: eaton
+nut_ups_description: UPS
+# The address of the network card of the UPS. The card uses DHCP, so the
+# router must give it a fixed address.
+nut_ups_address: ""
+
+# The driver reports a low battery when the runtime in seconds or the charge
+# in percent goes below these values. Then each node shuts down. The values of
+# the UPS itself are too low: Proxmox needs time to stop its guests.
+nut_battery_runtime_low: 900
+nut_battery_charge_low: 50
+
+# The seconds between the low battery event and the shutdown of the host.
+nut_shutdown_delay: 0
+
+# SOPS holds nut_primary_password and nut_secondary_password.

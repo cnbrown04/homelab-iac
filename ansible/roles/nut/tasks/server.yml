@@ -1,0 +1,86 @@
+---
+# nut-driver-enumerator.path sees each change of ups.conf. It writes the unit
+# nut-driver@<ups> and restarts the driver, so no handler does that.
+- name: Write the UPS configuration
+  ansible.builtin.template:
+    src: ups.conf.j2
+    dest: /etc/nut/ups.conf
+    owner: root
+    group: nut
+    mode: "0640"
+
+- name: Write the listen addresses of upsd
+  ansible.builtin.template:
+    src: upsd.conf.j2
+    dest: /etc/nut/upsd.conf
+    owner: root
+    group: nut
+    mode: "0640"
+  notify: Restart the NUT server
+
+- name: Write the users of upsd
+  ansible.builtin.template:
+    src: upsd.users.j2
+    dest: /etc/nut/upsd.users
+    owner: root
+    group: nut
+    mode: "0640"
+  no_log: true
+  notify: Restart the NUT server
+
+- name: Create the override folder of upsd
+  ansible.builtin.file:
+    path: /etc/systemd/system/nut-server.service.d
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+
+# upsd listens on the LAN address, so it needs the network first.
+- name: Start upsd after the network
+  ansible.builtin.copy:
+    src: network-online.conf
+    dest: /etc/systemd/system/nut-server.service.d/network-online.conf
+    owner: root
+    group: root
+    mode: "0644"
+  notify:
+    - Reload systemd for NUT
+    - Restart the NUT server
+
+# systemd opens the log as root. If it creates the file, root owns it, and
+# logrotate fails, because it rotates this folder as the user nut.
+- name: Create the measurement log
+  ansible.builtin.file:
+    path: /var/log/nut/measurements.log
+    state: touch
+    owner: nut
+    group: nut
+    mode: "0644"
+    modification_time: preserve
+    access_time: preserve
+
+- name: Write the unit of the measurement log
+  ansible.builtin.template:
+    src: nut-measurements.service.j2
+    dest: /etc/systemd/system/nut-measurements.service
+    owner: root
+    group: root
+    mode: "0644"
+  register: nut_measurements_unit
+  notify:
+    - Reload systemd for NUT
+    - Restart the NUT measurement log
+
+- name: Start and enable the NUT server units
+  ansible.builtin.systemd_service:
+    name: "{{ item }}"
+    enabled: true
+    state: started
+    daemon_reload: true
+  loop:
+    - nut-driver-enumerator.path
+    - nut-driver.target
+    - nut-server.service
+    - nut-measurements.service
+  when: not (ansible_check_mode and nut_measurements_unit is changed)

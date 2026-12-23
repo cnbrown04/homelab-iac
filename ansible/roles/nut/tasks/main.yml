@@ -1,0 +1,100 @@
+---
+- name: Check the NUT settings
+  ansible.builtin.assert:
+    that:
+      - nut_server_host in groups['all']
+      - nut_server_address | length > 0
+      - nut_ups_address | length > 0
+      - nut_primary_password | default('') | length > 0
+      - nut_secondary_password | default('') | length > 0
+    fail_msg: >-
+      Set nut_server_host, nut_server_address, and nut_ups_address. Set
+      nut_primary_password and nut_secondary_password in SOPS.
+  no_log: true
+
+- name: Install the NUT client
+  ansible.builtin.apt:
+    name: nut-client
+    state: present
+  register: nut_client_package
+
+- name: Install the NUT server
+  ansible.builtin.apt:
+    name: [nut-server, nut-snmp]
+    state: present
+  register: nut_server_packages
+  when: inventory_hostname == nut_server_host
+
+# A check run does not install the packages, so the user nut and the units do
+# not exist yet.
+- name: Configure NUT
+  when: not (ansible_check_mode and (nut_client_package is changed or nut_server_packages is changed))
+  block:
+    - name: Create the folder of the NUT scripts
+      ansible.builtin.file:
+        path: /usr/local/libexec/nut
+        state: directory
+        owner: root
+        group: root
+        mode: "0755"
+
+    - name: Create the folder of the NUT logs
+      ansible.builtin.file:
+        path: /var/log/nut
+        state: directory
+        owner: nut
+        group: nut
+        mode: "0755"
+
+    - name: Write the event script
+      ansible.builtin.copy:
+        src: ups-event
+        dest: /usr/local/libexec/nut/ups-event
+        owner: root
+        group: root
+        mode: "0755"
+
+    - name: Write the shutdown script
+      ansible.builtin.template:
+        src: ups-shutdown.j2
+        dest: /usr/local/libexec/nut/ups-shutdown
+        owner: root
+        group: root
+        mode: "0755"
+
+    - name: Rotate the NUT logs
+      ansible.builtin.copy:
+        src: nut-logs
+        dest: /etc/logrotate.d/nut-logs
+        owner: root
+        group: root
+        mode: "0644"
+
+    - name: Configure the NUT server
+      when: inventory_hostname == nut_server_host
+      ansible.builtin.include_tasks: server.yml
+
+    - name: Write the NUT mode
+      ansible.builtin.template:
+        src: nut.conf.j2
+        dest: /etc/nut/nut.conf
+        owner: root
+        group: nut
+        mode: "0640"
+      notify: Restart the NUT monitor
+
+    - name: Write the monitor configuration
+      ansible.builtin.template:
+        src: upsmon.conf.j2
+        dest: /etc/nut/upsmon.conf
+        owner: root
+        group: nut
+        mode: "0640"
+      no_log: true
+      notify: Restart the NUT monitor
+
+    - name: Start and enable the NUT monitor
+      ansible.builtin.systemd_service:
+        name: nut-monitor
+        enabled: true
+        state: started

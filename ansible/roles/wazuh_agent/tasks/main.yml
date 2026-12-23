@@ -66,6 +66,23 @@
         replace: "<address>{{ wazuh_agent_manager_address }}</address>"
       notify: Restart the Wazuh agent
 
+    - name: Set the additional log files
+      ansible.builtin.blockinfile:
+        path: /var/ossec/etc/ossec.conf
+        marker: "<!-- {mark} ANSIBLE MANAGED BLOCK: wazuh_agent_localfiles -->"
+        state: "{{ 'present' if wazuh_agent_localfiles | length > 0 else 'absent' }}"
+        block: |
+          <ossec_config>
+          {% for path in wazuh_agent_localfiles %}
+            <localfile>
+              <log_format>syslog</log_format>
+              <location>{{ path }}</location>
+              <only-future-events>no</only-future-events>
+            </localfile>
+          {% endfor %}
+          </ossec_config>
+      notify: Restart the Wazuh agent
+
     - name: Write the enrollment password
       ansible.builtin.copy:
         content: "{{ wazuh_enrollment_password }}\n"

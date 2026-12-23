@@ -1,0 +1,34 @@
+#!/bin/bash
+# Ansible manages this file. See the role nut.
+#
+# upsmon starts this script for each UPS event, as the user nut. The script
+# writes one line to /var/log/nut/events.log and to the journal. The line
+# has the event, the UPS, and the measurements at that time. The Wazuh agent
+# reads the file, and the decoder ups-event on argus reads the fields.
+set -u
+
+ups="${UPSNAME:-unknown}"
+event="${NOTIFYTYPE:-UNKNOWN}"
+message="${*:-}"
+message="${message//\"/\'}"
+
+# Read one variable of the UPS. Write "-" if upsd does not answer. A space
+# becomes a comma, so "OB LB" becomes "OB,LB".
+read_var() {
+  local value
+  value="$(timeout 3 upsc "$ups" "$1" 2>/dev/null)" || value=""
+  [ -n "$value" ] || value="-"
+  printf '%s' "${value// /,}"
+}
+
+fields="event=${event} ups=${ups} status=$(read_var ups.status)"
+fields+=" input_voltage=$(read_var input.voltage) load=$(read_var ups.load)"
+fields+=" charge=$(read_var battery.charge) runtime=$(read_var battery.runtime)"
+fields+=" message=\"${message}\""
+
+# The line uses the format of rsyslog with RFC 3339 time: time, host, program.
+# The predecoder of Wazuh reads these three parts.
+printf '%s %s ups-event: %s\n' \
+  "$(date +%Y-%m-%dT%H:%M:%S.%6N%:z)" "$(hostname -s)" "$fields" \
+  >>"/var/log/nut/events.log"
+logger --tag ups-event --priority daemon.warning -- "$fields"

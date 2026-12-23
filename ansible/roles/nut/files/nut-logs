@@ -1,0 +1,13 @@
+# Ansible manages this file. See the role nut.
+# upslog and ups-event keep the file open or append to it, so logrotate copies
+# the file and then truncates it.
+/var/log/nut/*.log {
+    daily
+    rotate 90
+    compress
+    delaycompress
+    missingok
+    notifempty
+    copytruncate
+    su nut nut
+}

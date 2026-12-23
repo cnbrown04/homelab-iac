@@ -177,3 +177,7 @@ backup_excludes:
   - "**/archived-*"
   - "**/migrate"
   - "**/transcode"
+
+# gaia reads the UPS, so it stops last. The other nodes start their shutdown
+# at once.
+nut_shutdown_delay: 90

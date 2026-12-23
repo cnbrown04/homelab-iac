@@ -7,3 +7,5 @@ wazuh_agent_manager_address: 10.0.1.18
 wazuh_agent_version: 4.14.12
 # The SHA-256 of https://packages.wazuh.com/key/GPG-KEY-WAZUH.
 wazuh_agent_apt_key_checksum: sha256:a378ca8dfa6b72122df288f64a0cde54f1cbfa3db9b43e6865cb73def35b5b17
+# More log files in the syslog format that the agent reads.
+wazuh_agent_localfiles: []

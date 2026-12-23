@@ -1,0 +1,17 @@
+# Ansible manages this file. See the role nut.
+
+# The driver tries to start 3 times before it fails.
+maxretry = 3
+
+[{{ nut_ups_name }}]
+  driver = snmp-ups
+  port = {{ nut_ups_address }}
+  snmp_version = v1
+  community = public
+  mibs = ietf
+  desc = "{{ nut_ups_description }}"
+  # The driver sets the low battery flag itself, from these values. See
+  # nut_battery_runtime_low in the defaults of the role.
+  ignorelb
+  override.battery.runtime.low = {{ nut_battery_runtime_low }}
+  override.battery.charge.low = {{ nut_battery_charge_low }}

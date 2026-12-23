@@ -1,0 +1,53 @@
+# Ansible manages this file. See the role nut.
+
+# upsmon runs its child process as nut. The parent stays root, for the
+# shutdown.
+RUN_AS_USER nut
+
+{% if inventory_hostname == nut_server_host %}
+MONITOR {{ nut_ups_name }}@localhost 1 upsmon-primary {{ nut_primary_password }} primary
+{% else %}
+MONITOR {{ nut_ups_name }}@{{ nut_server_address }} 1 upsmon-secondary {{ nut_secondary_password }} secondary
+{% endif %}
+MINSUPPLIES 1
+
+# ups-shutdown waits nut_shutdown_delay seconds, then stops the host. Proxmox
+# stops the guests first.
+SHUTDOWNCMD "/usr/local/libexec/nut/ups-shutdown"
+
+# The primary waits this many seconds for the secondaries to start their
+# shutdown.
+HOSTSYNC 15
+POLLFREQ 5
+POLLFREQALERT 5
+DEADTIME 15
+FINALDELAY 5
+
+# No POWERDOWNFLAG: NUT does not stop the UPS output. The ietf MIB has no
+# shutdown.return, and load.off can keep the rack off when the power is back.
+# The card stops the output at its own low battery, and starts it again when
+# the power comes back.
+
+# Write each event to the journal of upsmon, and start ups-event. ups-event
+# writes /var/log/nut/events.log for Wazuh.
+NOTIFYCMD /usr/local/libexec/nut/ups-event
+NOTIFYFLAG ONLINE SYSLOG+EXEC
+NOTIFYFLAG ONBATT SYSLOG+EXEC
+NOTIFYFLAG LOWBATT SYSLOG+EXEC
+NOTIFYFLAG FSD SYSLOG+EXEC
+NOTIFYFLAG COMMOK SYSLOG+EXEC
+NOTIFYFLAG COMMBAD SYSLOG+EXEC
+NOTIFYFLAG SHUTDOWN SYSLOG+EXEC
+NOTIFYFLAG REPLBATT SYSLOG+EXEC
+NOTIFYFLAG NOCOMM SYSLOG+EXEC
+NOTIFYFLAG NOPARENT SYSLOG+EXEC
+NOTIFYFLAG CAL SYSLOG+EXEC
+NOTIFYFLAG OFF SYSLOG+EXEC
+NOTIFYFLAG NOTOFF SYSLOG+EXEC
+NOTIFYFLAG BYPASS SYSLOG+EXEC
+NOTIFYFLAG NOTBYPASS SYSLOG+EXEC
+
+# Repeat the warning for a bad battery each 12 hours, and for a UPS with no
+# communication each 5 minutes.
+RBWARNTIME 43200
+NOCOMMWARNTIME 300

@@ -1,0 +1,19 @@
+---
+- name: Reload systemd for NUT
+  ansible.builtin.systemd_service:
+    daemon_reload: true
+
+- name: Restart the NUT server
+  ansible.builtin.systemd_service:
+    name: nut-server
+    state: restarted
+
+- name: Restart the NUT monitor
+  ansible.builtin.systemd_service:
+    name: nut-monitor
+    state: restarted
+
+- name: Restart the NUT measurement log
+  ansible.builtin.systemd_service:
+    name: nut-measurements
+    state: restarted

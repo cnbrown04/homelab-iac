@@ -1,0 +1,10 @@
+# Ansible manages this file. See the role nut.
+# upsmon on the server logs in as the primary. upsmon on each other node of
+# pantheon logs in as a secondary. The passwords are in SOPS.
+[upsmon-primary]
+  password = {{ nut_primary_password }}
+  upsmon primary
+
+[upsmon-secondary]
+  password = {{ nut_secondary_password }}
+  upsmon secondary

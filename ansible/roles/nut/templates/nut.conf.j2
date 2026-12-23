@@ -1,0 +1,2 @@
+# Ansible manages this file. See the role nut.
+MODE={{ 'netserver' if inventory_hostname == nut_server_host else 'netclient' }}

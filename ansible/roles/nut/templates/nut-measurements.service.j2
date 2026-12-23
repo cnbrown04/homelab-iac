@@ -1,0 +1,28 @@
+# Ansible manages this file. See the role nut.
+#
+# upslog writes one line of measurements each 10 seconds, with the
+# date, the time, and the time zone. The log of the card resets its clock to
+# 1970 at each start, so this file is the history of the power.
+[Unit]
+Description=NUT measurement log of the UPS {{ nut_ups_name }}
+Wants=nut-server.service
+After=nut-server.service
+
+[Service]
+Type=simple
+User=nut
+Group=nut
+ExecStart=/usr/bin/upslog -F -s {{ nut_ups_name }}@localhost -l - -i 10 \
+  -f "%%TIME @Y-@m-@dT@H:@M:@S@z%% ups=%%UPSHOST%% status=%%VAR ups.status%% input_voltage=%%VAR input.voltage%% input_frequency=%%VAR input.frequency%% output_voltage=%%VAR output.voltage%% load=%%VAR ups.load%% realpower=%%VAR output.realpower%% charge=%%VAR battery.charge%% runtime=%%VAR battery.runtime%%"
+StandardOutput=append:/var/log/nut/measurements.log
+StandardError=journal
+Restart=always
+RestartSec=10s
+NoNewPrivileges=true
+ProtectSystem=strict
+ReadWritePaths=/var/log/nut /run/nut
+ProtectHome=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

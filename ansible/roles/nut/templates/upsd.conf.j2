@@ -1,0 +1,5 @@
+# Ansible manages this file. See the role nut.
+# The secondaries connect on the LAN address. upslog and upsmon of this host
+# use 127.0.0.1.
+LISTEN 127.0.0.1 3493
+LISTEN {{ nut_server_address }} 3493

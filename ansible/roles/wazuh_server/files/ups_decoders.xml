@@ -1,0 +1,14 @@
+<!--
+  Ansible manages this file. See the role wazuh_server.
+  The UPS events from the script ups-event of the role nut. Example:
+  2026-11-06T19:14:12.004211-06:00 gaia ups-event: event=ONBATT ups=eaton@localhost status=OB input_voltage=0.0 load=23 charge=99 runtime=1500 message="UPS eaton@localhost on battery"
+-->
+<decoder name="ups-event">
+  <program_name>^ups-event$</program_name>
+</decoder>
+
+<decoder name="ups-event-fields">
+  <parent>ups-event</parent>
+  <regex type="pcre2">^event=(\S+) ups=(\S+) status=(\S+) input_voltage=(\S+) load=(\S+) charge=(\S+) runtime=(\S+) message="(.*)"$</regex>
+  <order>ups_event, ups_name, ups_status, ups_input_voltage, ups_load, ups_charge, ups_runtime, ups_message</order>
+</decoder>

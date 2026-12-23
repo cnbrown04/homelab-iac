@@ -98,6 +98,21 @@
         replace: "<use_password>yes</use_password>"
       notify: Restart the Wazuh manager
 
+    # The UPS events of the role nut.
+    - name: Write the decoder and the rules of the UPS events
+      ansible.builtin.copy:
+        src: "{{ item.src }}"
+        dest: "/var/ossec/etc/{{ item.dest }}"
+        owner: wazuh
+        group: wazuh
+        mode: "0660"
+      loop:
+        - { src: ups_decoders.xml, dest: decoders/ups_decoders.xml }
+        - { src: ups_rules.xml, dest: rules/ups_rules.xml }
+      loop_control:
+        label: "{{ item.dest }}"
+      notify: Restart the Wazuh manager
+
     # The indexer accepts a Pocket ID token. The handler loads each changed
     # file into the indexer.
     - name: Write the authentication settings of the indexer

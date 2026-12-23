@@ -1,0 +1,52 @@
+<!--
+  Ansible manages this file. See the role wazuh_server.
+  The UPS events from the script ups-event of the role nut. Each node of
+  pantheon writes each event, so one event gives one alert on each node.
+-->
+<group name="ups,nut,">
+
+  <rule id="100500" level="3">
+    <decoded_as>ups-event</decoded_as>
+    <description>UPS $(ups_name): $(ups_event). $(ups_message)</description>
+  </rule>
+
+  <rule id="100501" level="10">
+    <if_sid>100500</if_sid>
+    <field name="ups_event">^ONBATT$</field>
+    <description>UPS $(ups_name) is on battery: input $(ups_input_voltage) V, load $(ups_load)%, charge $(ups_charge)%, runtime $(ups_runtime) s.</description>
+    <group>power_loss,</group>
+  </rule>
+
+  <rule id="100502" level="5">
+    <if_sid>100500</if_sid>
+    <field name="ups_event">^ONLINE$</field>
+    <description>UPS $(ups_name) is on line power again: input $(ups_input_voltage) V, charge $(ups_charge)%.</description>
+    <group>power_restored,</group>
+  </rule>
+
+  <rule id="100503" level="12">
+    <if_sid>100500</if_sid>
+    <field name="ups_event">^LOWBATT$|^FSD$|^SHUTDOWN$</field>
+    <description>UPS $(ups_name): $(ups_event). The node shuts down. Charge $(ups_charge)%, runtime $(ups_runtime) s.</description>
+    <group>power_loss,</group>
+  </rule>
+
+  <rule id="100504" level="7">
+    <if_sid>100500</if_sid>
+    <field name="ups_event">^COMMBAD$|^NOCOMM$|^NOPARENT$</field>
+    <description>UPS $(ups_name): $(ups_event). The node cannot monitor the UPS.</description>
+  </rule>
+
+  <rule id="100505" level="7">
+    <if_sid>100500</if_sid>
+    <field name="ups_event">^REPLBATT$</field>
+    <description>UPS $(ups_name): the battery is bad. Replace the battery.</description>
+  </rule>
+
+  <rule id="100506" level="10">
+    <if_sid>100500</if_sid>
+    <field name="ups_event">^OFF$|^BYPASS$</field>
+    <description>UPS $(ups_name): $(ups_event). The UPS does not protect the load.</description>
+  </rule>
+
+</group>

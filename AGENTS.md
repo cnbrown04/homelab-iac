@@ -492,6 +492,26 @@ the cluster.
     down.
 - Run its playbook by hand. No pipeline reaches it.
 
+### The UPS of `pantheon`
+
+- The Eaton 5PX 1500 supplies the four nodes of `pantheon`. `atlas` is in a
+  different room and does not use it.
+- The role `nut` configures NUT. `gaia` reads the UPS with SNMP. The other
+  nodes get its state from `gaia` on TCP `3493`.
+- The driver reports a low battery below 900 s of runtime or 50% of charge.
+  Then `theia`, `hyperion`, and `tartarus` shut down at once, and `gaia`
+  waits 90 s first.
+- NUT does not stop the output of the UPS. The card of the UPS does that at
+  its own low battery.
+- The network card (Network-MS, client `ups44`) has the fixed address
+  `10.0.1.174` in UniFi. After a move to a different network, the card
+  repeated its DHCP request and never used the address. A restart of the card
+  corrected it: pull it out of its slot for 5 minutes. The UPS stays on.
+- Each node writes the UPS events to `/var/log/nut/events.log`. The Wazuh
+  agent reads the file (`wazuh_agent_localfiles`), and the role
+  `wazuh_server` has the decoder and the rules. `gaia` also writes the
+  measurements to `/var/log/nut/measurements.log`.
+
 ### The admin group of Pocket ID
 
 - Give the admin role of a new app to the Pocket ID group `homelab_admin`.
@@ -759,6 +779,7 @@ mise run plan:pantheon
   | `secrets/tofu.sops.yaml` | R2 keys, state passphrase, Proxmox API tokens, the PlanetScale service token |
   | `ansible/inventory/group_vars/all/secrets.sops.yml` | The hash of the sudo password of `caleb`, the enrollment password of Wazuh |
   | `ansible/inventory/group_vars/proxmox_nodes/secrets.sops.yml` | The Cloudflare DNS token, the Proxmox OIDC client |
+  | `ansible/inventory/group_vars/pantheon/secrets.sops.yml` | The passwords of the NUT users |
   | `ansible/inventory/group_vars/homelab_backup/secrets.sops.yml` | The R2 endpoint, R2 keys, and restic password for `homelab-backup` |
   | `ansible/inventory/host_vars/gaia/secrets.sops.yml` | The `os:etcd:backup` talosconfig of `typhon-cp-1` |
   | `ansible/inventory/host_vars/hermes/secrets.sops.yml` | The secrets of the services on `hermes`, the backup keys |

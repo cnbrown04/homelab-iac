@@ -3,3 +3,18 @@
 # can use any VLAN on any node. The host address stays untagged. atlas is not
 # in this group, so its bridge does not change.
 proxmox_network_vlan_aware: true
+
+# The Eaton 5PX 1500 supplies the rack of pantheon. gaia reads it with SNMP,
+# and the other nodes get its state from gaia. atlas is in a different room,
+# so it does not use this UPS. secrets.sops.yml holds the passwords. UniFi
+# gives the network card of the UPS (ups44) its fixed address.
+nut_server_host: gaia
+nut_server_address: "{{ hostvars[nut_server_host].ansible_host }}"
+nut_ups_name: eaton
+nut_ups_description: Eaton 5PX 1500 of the pantheon rack
+nut_ups_address: 10.0.1.174
+
+# The UPS events of the role nut. The decoder and the rules are in the role
+# wazuh_server.
+wazuh_agent_localfiles:
+  - /var/log/nut/events.log

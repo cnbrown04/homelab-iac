@@ -1,0 +1,12 @@
+#!/bin/bash
+# Ansible manages this file. See the role nut.
+#
+# upsmon starts this script as root when the UPS battery is low, or when the
+# primary sets FSD. The script waits {{ nut_shutdown_delay }} seconds, then
+# stops the host. Proxmox stops the guests first.
+set -u
+
+logger --tag ups-event --priority daemon.crit -- \
+  "event=SHUTDOWNCMD The host stops in {{ nut_shutdown_delay }} seconds."
+sleep {{ nut_shutdown_delay }}
+exec /usr/sbin/shutdown -h now
