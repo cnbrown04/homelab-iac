@@ -137,7 +137,7 @@ power control only. The web UI is at `https://10.0.1.221:16993` (`theia`) and
 `https://10.0.1.222:16993` (`hyperion`), with the user `admin`. AMT uses TLS
 only, and the tailnet does not reach it.
 
-Proxmox VE is 9.2 on Debian trixie. The `pantheon` cluster runs the Talos
+Proxmox VE is 9.3 on Debian trixie. The `pantheon` cluster runs the Talos
 Kubernetes cluster `typhon`.
 The web UI of each node is at `https://<host>.vnet.buildwithcaleb.com`, with a
 Let's Encrypt certificate and the Pocket ID login (realm `pocketid`).
