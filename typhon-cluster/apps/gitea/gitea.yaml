@@ -113,6 +113,10 @@ spec:
               value: "false"
             - name: GITEA__openid__ENABLE_OPENID_SIGNUP
               value: "false"
+            # The theme of the sign-in page and of a new account. A user can select
+            # another theme. themes.sh installs it.
+            - name: GITEA__ui__DEFAULT_THEME
+              value: github-auto
             # The homelab has no runner.
             - name: GITEA__actions__ENABLED
               value: "false"
