@@ -304,27 +304,43 @@ the cluster.
     new one of Gitea, and change the version in `themes.sh`. A signed-out
     visitor gets the login page (`LANDING_PAGE=login`).
   - Gitea Actions is off, because the homelab has no runner.
-- Patchbay is at `patchbay.buildwithcaleb.com`, with the Pangolin login. It
+- Patchbay is at `patchbay.buildwithcaleb.com`, with no Pangolin login. It
   connects the two Poly Edge B10 phones at work to RustPBX. The owner tests it.
-  It has no login of its own, so its Pangolin resource must keep SSO on.
+  - Patchbay has its own login, so its Pangolin resource has `sso-enabled:
+    false`. While no account exists, the server writes a setup code to its log
+    at each start (`kubectl -n patchbay logs deploy/patchbay -c patchbay`). The
+    owner uses the code to make the password account.
+  - The SSO is optional, and the owner configures it in the page, not in this
+    repository. Use a Pocket ID client with the callback URL
+    `https://patchbay.buildwithcaleb.com/api/auth/sso/callback`, and the group
+    `homelab_admin`.
+  - If the password is lost, run `kubectl -n patchbay exec deploy/patchbay -c
+    patchbay -- /patchbay-server reset-password <name>`. It prints a new one.
   - A bridge next to each phone (a Raspberry Pi) dials in with iroh, on a
     direct path or through the relay on `hermes`. No port is open on
     `typhon`. The phones reach RustPBX only.
-  - The installer is at `get-patchbay.buildwithcaleb.com`, with no Pangolin
-    login, because `curl` cannot pass it. It has its own port (`8081`), with
-    only the install script and the bridge programs. Do not send this name to
-    the port of the page. To update a bridge, run
-    `curl -fsSL https://get-patchbay.buildwithcaleb.com | sudo bash` on it.
+  - The installer is at `patchbay.buildwithcaleb.com/install`, on the same
+    port as the page. To add a bridge, make a pairing code in the page. Then
+    run `curl -fsSL https://patchbay.buildwithcaleb.com/install | sudo bash -s
+    -- <pairing code>` on the bridge.
+  - A bridge updates itself, on request or on a schedule. If the new program
+    does not work, the bridge starts the old program again. A bridge older
+    than 0.3.0 cannot do this. Run the install command on it one time, with no
+    pairing code.
   - One pod runs Patchbay and RustPBX. RustPBX listens on loopback only, and
     asks Patchbay for each phone, so it keeps no data.
   - The SQLite database and the private key `endpoint.key` are on
-    `local-path`. A daily CronJob copies them to
+    `local-path`. The database also holds the accounts, the sessions, and the
+    SSO settings. A daily CronJob copies the two to
     `/lethe/k8s/patchbay/Backups`. The key is the address of the server. When
     the key is lost, pair each bridge again.
-  - The source is in `~/Developer/patchbay` on the desktop of the owner. The
-    image is `ghcr.io/cnbrown04/homelab-iac/patchbay`. To make a new image,
-    run `ui/build.sh`, then `docker build`, then
-    `IMAGE=<image> bash test/run.sh` and `IMAGE=<image> bash test/install.sh`.
+  - The source is in the private repository `github.com/cnbrown04/patchbay`,
+    and in `~/Developer/patchbay` on the desktop of the owner. The image is
+    `ghcr.io/cnbrown04/homelab-iac/patchbay`, and it is public.
+  - To release, change the version in `Cargo.toml`, then run
+    `scripts/release.sh --push` in that repository. Then put the tag and the
+    digest in `patchbay.yaml`. CI cannot make the image, because the design
+    system of the page is on the desktop only.
 - Shelfmark is at `shelfmark.buildwithcaleb.com`, with the Pangolin login.
   The owner tests it. It replaced Tuff and Kuayle on 11 December 2026.
   - Shelfmark searches for audiobooks and books, and downloads them. The

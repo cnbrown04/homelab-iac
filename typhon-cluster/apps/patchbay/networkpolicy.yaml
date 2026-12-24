@@ -1,6 +1,7 @@
 # The phones must reach RustPBX only, and nothing else in the homelab. Allow
-# the web page from the Gateway and from Glance. Egress goes to the
-# iroh relay on hermes, and with UDP to the public address of a bridge.
+# the web page from the Gateway and from Glance. Egress goes to the SSO at
+# auth.buildwithcaleb.com, for the optional login of the page. It also goes to
+# the iroh relay on hermes, and with UDP to the public address of a bridge.
 #
 # RustPBX sends its version and its number of calls to miuda.ai. The list of
 # names blocks this.
@@ -18,8 +19,6 @@ spec:
       toPorts:
         - ports:
             - port: "8080"
-              protocol: TCP
-            - port: "8081"
               protocol: TCP
     - fromEndpoints:
         - matchLabels:
@@ -45,6 +44,7 @@ spec:
             dns:
               - matchPattern: "*"
     - toFQDNs:
+        - matchName: auth.buildwithcaleb.com
         - matchName: relay.buildwithcaleb.com
       toPorts:
         - ports:

@@ -103,26 +103,13 @@ pangolin_blueprint_resources:
           method: http
           hostname: "{{ pangolin_typhon_target }}"
           port: 80
-    # Patchbay has no login of its own. Keep SSO on. The bridges do not use
-    # this resource: they use the iroh relay or a direct path.
+    # Patchbay has its own login, so the Pangolin login is off. curl must get
+    # /install, and the SSO of Patchbay needs its callback. The bridges do not
+    # use this resource: they use the iroh relay or a direct path.
     patchbay:
       name: Patchbay
       mode: http
       full-domain: patchbay.buildwithcaleb.com
-      auth:
-        sso-enabled: true
-      targets:
-        - site: "{{ pangolin_typhon_site }}"
-          method: http
-          hostname: "{{ pangolin_typhon_target }}"
-          port: 80
-    # The installer of the Patchbay bridge. curl cannot pass the Pangolin
-    # login, so SSO is off. The name has only the install script and the bridge
-    # programs, on a different port than the page.
-    patchbay-install:
-      name: Patchbay installer
-      mode: http
-      full-domain: get-patchbay.buildwithcaleb.com
       auth:
         sso-enabled: false
       targets:

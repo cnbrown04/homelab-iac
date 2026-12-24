@@ -1,5 +1,6 @@
 # Daily backup of the Patchbay SQLite database and private key into
-# /lethe/k8s/patchbay/Backups on gaia.
+# /lethe/k8s/patchbay/Backups on gaia. The database also has the accounts, the
+# sessions, and the SSO settings.
 apiVersion: batch/v1
 kind: CronJob
 metadata:
