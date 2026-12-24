@@ -310,6 +310,11 @@ the cluster.
   - A bridge next to each phone (a Raspberry Pi) dials in with iroh, on a
     direct path or through the relay on `hermes`. No port is open on
     `typhon`. The phones reach RustPBX only.
+  - The installer is at `get-patchbay.buildwithcaleb.com`, with no Pangolin
+    login, because `curl` cannot pass it. It has its own port (`8081`), with
+    only the install script and the bridge programs. Do not send this name to
+    the port of the page. To update a bridge, run
+    `curl -fsSL https://get-patchbay.buildwithcaleb.com | sudo bash` on it.
   - One pod runs Patchbay and RustPBX. RustPBX listens on loopback only, and
     asks Patchbay for each phone, so it keeps no data.
   - The SQLite database and the private key `endpoint.key` are on
@@ -319,7 +324,7 @@ the cluster.
   - The source is in `~/Developer/patchbay` on the desktop of the owner. The
     image is `ghcr.io/cnbrown04/homelab-iac/patchbay`. To make a new image,
     run `ui/build.sh`, then `docker build`, then
-    `IMAGE=<image> bash test/run.sh`.
+    `IMAGE=<image> bash test/run.sh` and `IMAGE=<image> bash test/install.sh`.
 - Shelfmark is at `shelfmark.buildwithcaleb.com`, with the Pangolin login.
   The owner tests it. It replaced Tuff and Kuayle on 11 December 2026.
   - Shelfmark searches for audiobooks and books, and downloads them. The

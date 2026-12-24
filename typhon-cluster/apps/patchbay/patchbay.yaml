@@ -32,11 +32,17 @@ spec:
           type: RuntimeDefault
       containers:
         - name: patchbay
-          image: ghcr.io/cnbrown04/homelab-iac/patchbay:0.1.1@sha256:51cb25c5cb717d2f9a49eb910e1f37d9c4c26308d3e17ab41503d763819df699
+          image: ghcr.io/cnbrown04/homelab-iac/patchbay:0.2.0@sha256:798c57aa2de413680b75598456480128e0083bf577d84a439d2b508cdab01d30
           env:
             # The role iroh_relay runs it on hermes, with the same token.
             - name: PATCHBAY_RELAY
               value: https://relay.buildwithcaleb.com/
+            # The installer of the bridge has no login, so it has its own port.
+            # That port has only the install script and the bridge programs.
+            - name: PATCHBAY_INSTALL
+              value: 0.0.0.0:8081
+            - name: PATCHBAY_INSTALL_URL
+              value: https://get-patchbay.buildwithcaleb.com
             - name: PATCHBAY_RELAY_TOKEN
               valueFrom:
                 secretKeyRef:
@@ -50,6 +56,8 @@ spec:
           ports:
             - name: http
               containerPort: 8080
+            - name: install
+              containerPort: 8081
           readinessProbe:
             httpGet:
               path: /healthz

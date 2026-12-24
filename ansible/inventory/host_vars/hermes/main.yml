@@ -116,6 +116,20 @@ pangolin_blueprint_resources:
           method: http
           hostname: "{{ pangolin_typhon_target }}"
           port: 80
+    # The installer of the Patchbay bridge. curl cannot pass the Pangolin
+    # login, so SSO is off. The name has only the install script and the bridge
+    # programs, on a different port than the page.
+    patchbay-install:
+      name: Patchbay installer
+      mode: http
+      full-domain: get-patchbay.buildwithcaleb.com
+      auth:
+        sso-enabled: false
+      targets:
+        - site: "{{ pangolin_typhon_site }}"
+          method: http
+          hostname: "{{ pangolin_typhon_target }}"
+          port: 80
     # Shelfmark has no login until the owner sets one. Keep SSO on.
     shelfmark:
       name: Shelfmark
