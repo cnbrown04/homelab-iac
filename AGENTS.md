@@ -335,7 +335,9 @@ the cluster.
     repository, so the image of a private repository is also public. Do not put
     a secret in an image.
   - The workflow `images.yml` on GitHub finds each new version, and commits it to
-    `main` with no approval. A repository on Gitea needs no token for GitHub.
+    `main` with no approval. The release script of an app starts it with
+    `gh workflow run images.yml`. It has no schedule, because the owner does not
+    want one.
     The image in `typhon-cluster/` needs the form `<version>@sha256:<digest>`.
   - A version that needs a different change in `typhon-cluster/` needs that
     change on `main` first.
@@ -878,10 +880,10 @@ mise run plan:pantheon
   pulls from GitHub.
 - `lint.yml` runs shellcheck, and checks that each SOPS file is encrypted. It
   runs for each change.
-- `images.yml` runs `scripts/images-update.sh` every 15 minutes, and commits each
-  new version of our own images. GitHub can start a scheduled run late. To
-  deploy at once, run `gh workflow run images.yml`. It never goes back to an
-  older version. Do that by hand, and delete the bad version in Gitea first.
+- `images.yml` runs `scripts/images-update.sh` after a release, and commits each
+  new version of our own images. To start it by hand, run
+  `gh workflow run images.yml`. It never goes back to an older version.
+  Do that by hand, and delete the bad version in Gitea first.
 - `readme-services.yml` runs `scripts/readme-services.sh` after a change to
   it, and commits the service map in `.github/assets/`. When you add, move,
   or delete an app, a VM, or a host, change the lists in that script too. Do

@@ -1,20 +1,15 @@
 # Deploys new versions of our own images. They are in the registry of Gitea.
 #
-# Each run asks the registry for new versions. So no repository on Gitea needs a
-# token for GitHub. The commit goes to main with no approval, and Flux deploys
-# it.
-#
-# GitHub can start a scheduled run late. To deploy at once, run
-# `gh workflow run images.yml`.
+# The release script of an app starts it after the push of an image, with
+# `gh workflow run images.yml` and the login of gh. It has no schedule. Each run
+# looks at all our own images, so it needs no input. The commit goes to main with
+# no approval, and Flux deploys it.
 #
 # A version that needs a different change in typhon-cluster/, for example a new
 # variable, needs that change on main before the release.
 name: images
 
 on:
-  schedule:
-    # Not at the start of the hour, when GitHub has the most load.
-    - cron: "7,22,37,52 * * * *"
   workflow_dispatch:
 
 permissions:
