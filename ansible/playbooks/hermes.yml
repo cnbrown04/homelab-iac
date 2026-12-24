@@ -35,6 +35,9 @@
       tags: [dockge]
     - role: pocket_id
       tags: [pocket_id]
+    # The iroh relay also joins the pangolin network.
+    - role: iroh_relay
+      tags: [iroh_relay]
     # The backup comes last, after each application that it backs up.
     - role: backup
       tags: [backup]

@@ -110,6 +110,25 @@ http:
 {% endif %}
 
 tcp:
+{% if pangolin_iroh_relay_domain | length > 0 %}
+  # The iroh relay has its own certificate. Traefik does not open the TLS. The
+  # certificate challenge (TLS-ALPN) also goes through this route.
+  routers:
+    iroh-relay-router:
+      rule: "HostSNI(`{{ pangolin_iroh_relay_domain }}`)"
+      service: iroh-relay-service
+      entryPoints:
+        - websecure
+      tls:
+        passthrough: true
+
+  services:
+    iroh-relay-service:
+      loadBalancer:
+        servers:
+          - address: "iroh-relay:8443"
+
+{% endif %}
   serversTransports:
     pp-transport-v1:
       proxyProtocol:

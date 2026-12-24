@@ -1,0 +1,10 @@
+---
+iroh_relay_stack_root: /opt/stacks
+# Traefik sends this host name to the relay. The pangolin role adds the route.
+iroh_relay_domain: ""
+# The address for the Let's Encrypt account.
+iroh_relay_acme_email: ""
+# 32 lower case hexadecimal digits. Patchbay on typhon has the same token.
+iroh_relay_token: ""
+iroh_relay_user_id: 1000
+iroh_relay_group_id: 1000

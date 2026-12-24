@@ -68,7 +68,7 @@ TYPHON_GROUPS=(
 # map puts two hosts in a row.
 STANDALONE=(
   "atlas|proxmox|ASRock DeskMini 110, standalone PVE node|"
-  "hermes|ubuntu-linux|Dedirock VPS|Headscale:headscale,Pangolin:pangolin,Pocket ID:pocket-id,Headplane:headplane,Dockge:dockge"
+  "hermes|ubuntu-linux|Dedirock VPS|Headscale:headscale,Pangolin:pangolin,Pocket ID:pocket-id,Headplane:headplane,Dockge:dockge,iroh relay:https://avatars.githubusercontent.com/n0-computer"
 )
 
 width=878 gap=12 pad=14 row=26 head=52

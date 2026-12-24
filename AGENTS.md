@@ -565,9 +565,21 @@ the cluster.
 | `auth.buildwithcaleb.com` | Pocket ID, the SSO provider | Pangolin resource, no Pangolin login |
 | `headplane.buildwithcaleb.com` | Headplane | Pangolin resource, no Pangolin login |
 | `dockge.buildwithcaleb.com` | Dockge | Pangolin resource, Pangolin login |
+| `relay.buildwithcaleb.com` | iroh relay, for Patchbay only | Traefik TCP route, TLS passthrough |
 
 - The Docker network `pangolin` has the subnet `10.200.0.0/24`. Headscale
   listens on its gateway. A UFW rule lets the network reach it.
+- The iroh relay (the role `iroh_relay`) carries the calls of the desk phones
+  when their network has no direct path to `typhon`. The public relays of iroh
+  limit the traffic, and a call lost 22% to 48% of its sound.
+  - The relay gets its own Let's Encrypt certificate with TLS-ALPN-01, through
+    the TCP route. This works only while no resolver of Traefik uses
+    `tlsChallenge`. Do not make a Pangolin resource for this name.
+  - UDP `7842` is public. An endpoint finds its public address there, which
+    the direct path needs.
+  - The relay accepts only an endpoint with the token `iroh_relay_token`. The
+    Secret `relay` of Patchbay has the same token. Each pairing code holds
+    it, so after a change of the token, pair each bridge again.
 - MagicDNS gives each node `<host>.vnet.buildwithcaleb.com`. Personal devices
   log in to Headscale with Pocket ID. Headscale and Headplane share the Pocket
   ID client `VPN`.

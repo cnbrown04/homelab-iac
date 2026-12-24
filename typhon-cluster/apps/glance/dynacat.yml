@@ -1090,6 +1090,9 @@ pages:
                 url: https://dockge.buildwithcaleb.com
                 check-url: https://dockge.buildwithcaleb.com/robots.txt
                 icon: di:dockge
+              - title: iroh relay
+                url: https://relay.buildwithcaleb.com
+                icon: mdi:phone-sync
 
       - size: small
         widgets:
@@ -1141,4 +1144,5 @@ pages:
               - fosrl/pangolin
               - juanfont/headscale
               - pocket-id/pocket-id
+              - n0-computer/iroh
               - home-assistant/core

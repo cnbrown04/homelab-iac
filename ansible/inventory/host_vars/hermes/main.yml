@@ -38,8 +38,9 @@ tailscale_tags:
 wazuh_agent_manager_address: 100.64.0.112
 
 # The firewall. Docker publishes the ports of Gerbil (UDP 51820, UDP 21820,
-# UDP 443, and TCP 2222) with its own iptables rules, so they are not here. The
-# headscale role adds the rule for the Pangolin network.
+# UDP 443, and TCP 2222) and of the iroh relay (UDP 7842) with its own iptables
+# rules, so they are not here. The headscale role adds the rule for the Pangolin
+# network.
 ufw_rules:
   - {rule: allow, port: "22", proto: tcp}
   - {rule: allow, port: "80", proto: tcp}
@@ -57,6 +58,11 @@ pangolin_dashboard_domain: pangolin.buildwithcaleb.com
 pangolin_acme_email: ""
 pangolin_network_subnet: 10.200.0.0/24
 pangolin_network_gateway: 10.200.0.1
+
+# The iroh relay for Patchbay. secrets.sops.yml holds iroh_relay_token. It is
+# not a Pangolin resource, because Traefik must not open its TLS.
+iroh_relay_domain: relay.buildwithcaleb.com
+iroh_relay_acme_email: caleb@auburn.edu
 
 # The Pangolin organization and the local site. Copy each value from the
 # Pangolin dashboard. secrets.sops.yml holds pangolin_blueprint_api_key.

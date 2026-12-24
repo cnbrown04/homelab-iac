@@ -1,0 +1,55 @@
+name: iroh-relay
+services:
+  # A private relay for Patchbay, the bridge of the desk phones to typhon. The
+  # phones use it when their network has no direct path. The public relays of
+  # iroh limit the traffic, and a call loses sound.
+  iroh-relay:
+    image: docker.io/n0computer/iroh-relay:v1.7.0
+    container_name: iroh-relay
+    restart: unless-stopped
+    command: ["--config-path", "/relay.toml"]
+    # This user owns ./certs.
+    user: "${RELAY_UID}:${RELAY_GID}"
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 256m
+    environment:
+      RUST_LOG: info
+      # The relay accepts only an endpoint that has this token.
+      IROH_RELAY_ACCESS_TOKEN: "${RELAY_TOKEN:?}"
+    configs:
+      - source: relay
+        target: /relay.toml
+    volumes:
+      - ./certs:/certs
+    # Traefik passes TLS on port 443 to port 8443. See dynamic_config.yml.j2.
+    # An endpoint finds its public address on UDP 7842. IPv4 only, because the
+    # network has no IPv6 and Docker then hides the address of the client.
+    ports:
+      - 0.0.0.0:7842:7842/udp
+    networks:
+      - pangolin
+
+# A change here makes a new container, so the relay always reads the new file.
+configs:
+  relay:
+    content: |
+      http_bind_addr = "0.0.0.0:8080"
+      enable_quic_addr_discovery = true
+      enable_metrics = false
+      relay_urls = ["https://${RELAY_DOMAIN}/"]
+      # The variable IROH_RELAY_ACCESS_TOKEN replaces the empty list. Without
+      # the variable, the relay does not start.
+      access.shared_token = []
+
+      [tls]
+      https_bind_addr = "0.0.0.0:8443"
+      quic_bind_addr = "0.0.0.0:7842"
+      cert_mode = "LetsEncrypt"
+      cert_dir = "/certs"
+      hostname = "${RELAY_DOMAIN}"
+      contact = "${RELAY_CONTACT}"
+
+networks:
+  pangolin:
+    external: true
