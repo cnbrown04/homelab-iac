@@ -179,3 +179,42 @@ nodes:
         routes:
           - network: 0.0.0.0/0
             gateway: 10.0.20.1
+
+  # The node of the Gitea jobs. The taint keeps each other app away. It gets no
+  # NFS export of gaia or tartarus. Rootless BuildKit and the job pods need user
+  # namespaces, and Talos allows none by default.
+  - hostname: typhon-w-5
+    ipAddress: 10.0.20.25
+    controlPlane: false
+    installDisk: /dev/sda
+    machineSpec:
+      mode: nocloud
+    nodeLabels:
+      homelab/host: gaia
+      homelab/ci: "true"
+    nodeTaints:
+      homelab/ci: "true:NoSchedule"
+    patches:
+      - |-
+        apiVersion: v1alpha1
+        kind: SysctlConfig
+        params:
+          user.max_user_namespaces: "11255"
+      # Of the 128 GiB disk, the images, the job folders, and the build cache
+      # get 90 GiB. The rest goes to local-path, for the cache of the runner.
+      - |-
+        apiVersion: v1alpha1
+        kind: VolumeConfig
+        name: EPHEMERAL
+        provisioning:
+          maxSize: 90GiB
+    schematic: *base
+    nameservers: [10.0.20.1]
+    networkInterfaces:
+      - deviceSelector:
+          physical: true
+        dhcp: false
+        addresses: [10.0.20.25/24]
+        routes:
+          - network: 0.0.0.0/0
+            gateway: 10.0.20.1

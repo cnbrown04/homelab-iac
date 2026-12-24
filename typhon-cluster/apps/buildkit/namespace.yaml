@@ -1,0 +1,9 @@
+# Rootless BuildKit needs no seccomp profile, to make its own namespaces. The
+# levels "baseline" and "restricted" refuse this, so the level is "privileged".
+# The pod itself is not privileged.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: buildkit
+  labels:
+    pod-security.kubernetes.io/enforce: privileged

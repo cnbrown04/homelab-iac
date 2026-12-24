@@ -160,12 +160,13 @@ the cluster.
 | `typhon-w-2` | `512` | `gaia` | `10.0.20.22` |
 | `typhon-w-3` | `513` | `hyperion` | `10.0.20.23`, with a VF of the iGPU of `hyperion` |
 | `typhon-w-4` | `514` | `hyperion` | `10.0.20.24` |
+| `typhon-w-5` | `515` | `gaia` | `10.0.20.25`, for the Gitea jobs only |
 
 - The cluster has one control plane. `gaia` holds the NFS storage, so `gaia`
   is a single point of failure already.
 - `gaia` has `10.0.20.5` on VLAN 20. It exports `/lethe/k8s`, `/lethe/data`,
   and `/lethe/data/media`, and `/lethe/shares` read-only, to the Talos nodes
-  only. It routes VLAN 20 for the tailnet.
+  only, but not to `typhon-w-5`. It routes VLAN 20 for the tailnet.
 - `tartarus` has `10.0.20.6` on VLAN 20. It exports `/styx` to the Talos
   nodes only. Only File Browser mounts it.
 - The Cilium LoadBalancer pool is `10.0.20.200` to `10.0.20.249`. The UniFi
@@ -281,6 +282,9 @@ the cluster.
 - Gitea is at `git.buildwithcaleb.com`, with no Pangolin login. It holds
   private repositories and pull mirrors of GitHub. GitHub stays the source of
   `homelab-iac`. The owner chose this on 22 December 2026.
+  - A visitor with no login sees each public repository, and nothing of a
+    private one (`REQUIRE_SIGNIN_VIEW=false`). A new repository is private. The
+    owner chose this on 24 December 2026.
   - It logs in with Pocket ID (client `gitea`, with a secret). The init
     container `login-source` writes the login source `Cerberus` to the
     database at each start. Only `homelab_admin` can log in, and gets the
@@ -303,7 +307,27 @@ the cluster.
     version, Gitea shows its own home page. Then compare the template with the
     new one of Gitea, and change the version in `themes.sh`. A signed-out
     visitor gets the login page (`LANDING_PAGE=login`).
-  - Gitea Actions is off, because the homelab has no runner.
+- Gitea Actions runs the jobs of the private projects in `typhon`. GitHub
+  runs the workflows of `homelab-iac`. The owner chose this on 24 December
+  2026.
+  - A new repository has Actions on. A mirror has Actions off, so a workflow of
+    GitHub does not run two times. Do not turn it on for a mirror.
+  - Gitea Runner (`apps/gitea-runner/`) makes one pod for each job, two at a
+    time. The pods run on `typhon-w-5` only, which has the label and the taint
+    `homelab/ci`. No app runs there.
+  - A job pod is root in its own user namespace (`hostUsers: false`). Talos
+    allows user namespaces on `typhon-w-5` only.
+  - A job has no Docker daemon. So a Docker action and a `docker://` step do
+    not work. An iOS or macOS job stays on GitHub.
+  - A job builds an image with rootless BuildKit (`apps/buildkit/`). In the
+    workflow, give `docker/setup-buildx-action` the `driver: remote` and the
+    `endpoint: ${{ env.BUILDKIT_ENDPOINT }}`. All jobs share its build cache.
+  - The jobs reach the internet on TCP 80 and 443, the cache of the runner, and
+    BuildKit. They do not reach the LAN, the tailnet, or another app. Ask the
+    owner before you give a job more.
+  - The image of a job has no Rust, Go, or Java. The workflow installs them.
+  - Gitea and the runner read the same `GITEA_RUNNER_REGISTRATION_TOKEN`, each
+    from its own SOPS file. The registration is on `local-path`.
 - Patchbay is at `patchbay.buildwithcaleb.com`, with no Pangolin login. It
   connects the two Poly Edge B10 phones at work to RustPBX. The owner tests it.
   - Patchbay has its own login, so its Pangolin resource has `sso-enabled:
@@ -339,7 +363,8 @@ the cluster.
       `*01` speaks on the other phones. 700 to 799 are the numbers of agents.
     - Patchbay writes the ring groups to the volume `queues`, and RustPBX reads
       them there. `config.toml` is a copy of `deploy/rustpbx.toml` of the
-      repository `patchbay`, so change the two together.
+      repository `patchbay`. The workflow `patchbay.yml` copies it, so change it
+      there only.
     - The bridge sends an announcement to the multicast group
       `224.1.1.100:65322` on the port of its phone. Since version 0.6.1, `*01`
       is a call that the server answers. The star code `pg1tx` of the guide of
@@ -369,16 +394,28 @@ the cluster.
     SSO settings. A daily CronJob copies the two to
     `/lethe/k8s/patchbay/Backups`. The key is the address of the server. When
     the key is lost, pair each bridge again.
-  - The source is in the private repository `caleb/patchbay` on Gitea, and in
-    `~/Developer/patchbay` on the desktop of the owner. The image is
-    `ghcr.io/cnbrown04/homelab-iac/patchbay`, and it is public.
+  - The source is in the repository `caleb/patchbay` on Gitea, and in
+    `~/Developer/patchbay` on the desktop of the owner. An agent can commit and
+    push there with no question. The owner chose this on 24 December 2026.
+  - The image is `git.buildwithcaleb.com/caleb/patchbay`, in the registry of
+    Gitea. `typhon` pulls it with no login. `patchbay.yml` reads
+    `deploy/rustpbx.toml` with no login, so the repository must stay public.
+    When Gitea is down, a node with no copy of the image cannot start Patchbay.
   - To release, change the version in `Cargo.toml`, then run
-    `scripts/release.sh --push` in that repository. Then put the tag and the
-    digest in `patchbay.yaml`. The desktop makes the image, because the design
-    system of the page is there only.
-  - Gitea runs no CI. Before a push, run `cargo fmt --all --check`, `cargo
-    clippy --locked --workspace --all-targets -- -D warnings`, and `cargo test
-    --locked --workspace`.
+    `scripts/release.sh --push` in that repository. The desktop makes the image,
+    because the tests need Docker. The token for the registry is in the keyring
+    of the desktop.
+  - After the push, the workflow `deploy.yml` in Gitea starts `patchbay.yml` in
+    this repository on GitHub. That workflow commits the version and the digest
+    to `main` with no approval, and Flux deploys it. The owner asked for this on
+    24 December 2026.
+  - `deploy.yml` uses the variable `DEPLOY_REPO` and the secret `DEPLOY_TOKEN`
+    in the Actions settings of `caleb/patchbay`. The token is a fine-grained
+    token of GitHub, with "Actions: Read and write" on `homelab-iac` only.
+  - A release that needs a different change in `typhon-cluster/apps/patchbay/`
+    needs that change on `main` first.
+  - The page uses Leptos, not Rune. Its look must stay the same. `AGENTS.md` of
+    that repository has the checks to run before a push.
 - Shelfmark is at `shelfmark.buildwithcaleb.com`, with the Pangolin login.
   The owner tests it. It replaced Tuff and Kuayle on 11 December 2026.
   - Shelfmark searches for audiobooks and books, and downloads them. The
@@ -699,7 +736,7 @@ These decisions are closed. Ask the owner before you re-open one.
    PlanetScale Postgres. Ansible configures hosts. Do not create a VM with
    Ansible. Do not manage a VPS with OpenTofu. The owner gave PlanetScale to
    OpenTofu on 11 October 2026.
-3. **Use GitHub-hosted runners only.** A job joins the tailnet as an ephemeral
+3. **Use GitHub-hosted runners only, for this repository.** A job joins the tailnet as an ephemeral
    node with `tag:github-actions`. Headscale is the control server, on
    `hermes`, out of the homelab. Use the public DERP relays of Tailscale.
 4. **Headscale must not depend on the Pangolin app.** A Pangolin resource sends
@@ -743,7 +780,8 @@ scripts/tofu-env.sh         # exports the OpenTofu secrets of one target
 scripts/vps-harden.sh       # the first bootstrap of a new VPS
 scripts/vm-rebuild.sh       # destroys a VM of pantheon and makes it again
 scripts/readme-services.sh  # makes the service map of README.md
-.github/workflows/          # ansible-hermes, tofu, tofu-target, typhon, lint, tailnet-check, readme-services
+scripts/patchbay-update.sh  # changes the version of Patchbay in typhon
+.github/workflows/          # ansible-hermes, tofu, tofu-target, typhon, lint, tailnet-check, readme-services, patchbay
 typhon-cluster/talos/       # talconfig.yaml, talsecret.sops.yaml; clusterconfig/ is ignored
 typhon-cluster/flux/        # the entry point of Flux; the order of the Kustomizations
 typhon-cluster/infrastructure/{controllers,configs}/  # the base services, for Flux
@@ -836,6 +874,10 @@ mise run plan:pantheon
   pulls from GitHub.
 - `lint.yml` runs shellcheck, and checks that each SOPS file is encrypted. It
   runs for each change.
+- `patchbay.yml` runs `scripts/patchbay-update.sh` when Gitea has a new image of
+  Patchbay, and commits the result. To start it by hand, run
+  `gh workflow run patchbay.yml -f version=<version>`. It refuses an older
+  version, so go back to an older version by hand.
 - `readme-services.yml` runs `scripts/readme-services.sh` after a change to
   it, and commits the service map in `.github/assets/`. When you add, move,
   or delete an app, a VM, or a host, change the lists in that script too. Do
@@ -1016,7 +1058,8 @@ mise run plan:pantheon
 
 ### Do not
 
-- Do not add a self-hosted runner.
+- Do not add a self-hosted runner to GitHub. The runner in `typhon` is for
+  Gitea only.
 - Do not commit a state file or a secret in plain text, also in the history.
 - Do not give `tag:github-actions` more than the Proxmox API port.
 - Do not run Headscale in the homelab.

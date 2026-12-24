@@ -44,6 +44,7 @@ GUESTS=(
   "gaia|typhon-cp-1|talos|501|"
   "gaia|typhon-w-1|talos|511|"
   "gaia|typhon-w-2|talos|512|"
+  "gaia|typhon-w-5|talos|515|"
   "hyperion|typhon-w-3|talos|513|"
   "hyperion|typhon-w-4|talos|514|"
   "tartarus|argus|ubuntu-linux|400|Wazuh:wazuh"
@@ -60,7 +61,7 @@ TYPHON_GROUPS=(
   "Media|Jellyfin:jellyfin,Audiobookshelf:audiobookshelf,Seerr:seerr"
   "Library|Sonarr:sonarr,Radarr:radarr,Chaptarr:chaptarr,File Browser:filebrowser-quantum"
   "Downloads|Prowlarr:prowlarr,Jackett:jackett,qBittorrent:qbittorrent,Shelfmark:https://raw.githubusercontent.com/selfhst/icons/main/png/shelfmark.png"
-  "Apps|Gitea:gitea,Karakeep:selfhst/karakeep,Sure:selfhst/sure-finance,Patchbay:freepbx"
+  "Apps|Gitea:gitea,Gitea Runner:gitea,Karakeep:selfhst/karakeep,Sure:selfhst/sure-finance,Patchbay:freepbx"
 )
 
 # The hosts out of the cluster: the name, the logo, the subtitle, and the apps

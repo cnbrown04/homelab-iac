@@ -78,6 +78,14 @@ spec:
               protocol: TCP
     - toEndpoints:
         - matchLabels:
+            io.kubernetes.pod.namespace: gitea-runner
+            app: gitea-runner
+      toPorts:
+        - ports:
+            - port: "9101"
+              protocol: TCP
+    - toEndpoints:
+        - matchLabels:
             io.kubernetes.pod.namespace: jackett
             app: jackett
       toPorts:

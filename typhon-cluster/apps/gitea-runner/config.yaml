@@ -1,0 +1,66 @@
+# The config of Gitea Runner. "gitea-runner config generate" shows each option.
+runner:
+  file: /data/.runner
+  capacity: 2
+  timeout: 2h
+  # A job gets this time to finish when the pod of the runner stops. Keep it
+  # below terminationGracePeriodSeconds in runner.yaml.
+  shutdown_timeout: 10m
+  # The "docker" CLI in the image has no daemon. A workflow builds an image with
+  # BuildKit, at the address in BUILDKIT_ENDPOINT. See ../buildkit/.
+  envs:
+    BUILDKIT_ENDPOINT: tcp://buildkitd.buildkit.svc.cluster.local:1234
+  # Each tag has no version, so a job always gets the newest packages.
+  labels:
+    - ubuntu-latest:kubernetes://docker.io/gitea/runner-images:ubuntu-latest
+    - ubuntu-24.04:kubernetes://docker.io/gitea/runner-images:ubuntu-24.04
+    - ubuntu-26.04:kubernetes://docker.io/gitea/runner-images:ubuntu-26.04
+  default_image: docker.io/gitea/runner-images:ubuntu-latest
+
+cache:
+  dir: /data/actcache
+  # The policy in networkpolicy.yaml opens this port to the job pods.
+  port: 8088
+  size_limit: 20GB
+
+container:
+  # Get the newest image of the tag at each job.
+  force_pull: true
+
+kubernetes:
+  pod_template:
+    spec:
+      # Root in a job is a user with no rights on the node.
+      hostUsers: false
+      securityContext:
+        seccompProfile:
+          type: RuntimeDefault
+      nodeSelector:
+        homelab/ci: "true"
+      tolerations:
+        - key: homelab/ci
+          operator: Equal
+          value: "true"
+          effect: NoSchedule
+      containers:
+        - name: job
+          resources:
+            requests:
+              cpu: 500m
+              memory: 1Gi
+            limits:
+              memory: 5Gi
+              ephemeral-storage: 30Gi
+        - name: $services
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              memory: 1Gi
+              ephemeral-storage: 5Gi
+
+# The health endpoints /healthz and /readyz.
+metrics:
+  enabled: true
+  addr: ":9101"

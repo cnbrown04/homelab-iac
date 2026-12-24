@@ -1,0 +1,7 @@
+# BuildKit deletes the oldest build cache above this size. Keep it below the
+# size of the volume "cache" in buildkitd.yaml.
+[worker.oci]
+  max-parallelism = 4
+  gc = true
+  reservedSpace = "5GB"
+  maxUsedSpace = "25GB"

@@ -1,0 +1,126 @@
+# Gitea Runner, the runner of Gitea Actions. It makes one pod for each job on
+# typhon-w-5. A job has no Docker daemon, so Docker actions and "docker://"
+# steps do not work. A job builds an image with BuildKit. See ../buildkit/.
+#
+# GitHub stays the runner of homelab-iac. A mirror has no Actions in Gitea.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: gitea-runner
+  # The widget of glance-k8s shows each Deployment with glance/name.
+  annotations:
+    glance/name: Gitea Runner
+    glance/icon: di:gitea
+spec:
+  replicas: 1
+  # The volume holds the registration of one runner.
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: gitea-runner
+  template:
+    metadata:
+      labels:
+        app: gitea-runner
+    spec:
+      serviceAccountName: gitea-runner
+      enableServiceLinks: false
+      # Keep this above runner.shutdown_timeout in config.yaml.
+      terminationGracePeriodSeconds: 660
+      nodeSelector:
+        homelab/ci: "true"
+      tolerations:
+        - key: homelab/ci
+          operator: Equal
+          value: "true"
+          effect: NoSchedule
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: runner
+          image: docker.io/gitea/runner:6.2.1
+          env:
+            # The jobs get this URL too, so use the public name.
+            - name: GITEA_INSTANCE_URL
+              value: https://git.buildwithcaleb.com
+            - name: GITEA_RUNNER_NAME
+              value: typhon
+            - name: CONFIG_FILE
+              value: /config/config.yaml
+            - name: HOME
+              value: /data
+            # Gitea reads the same token from gitea.sops.yaml.
+            - name: GITEA_RUNNER_REGISTRATION_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: gitea-runner
+                  key: GITEA_RUNNER_REGISTRATION_TOKEN
+          ports:
+            - name: metrics
+              containerPort: 9101
+            - name: cache
+              containerPort: 8088
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: [ALL]
+          # The endpoint starts after the registration.
+          startupProbe:
+            httpGet:
+              path: /healthz
+              port: metrics
+            periodSeconds: 5
+            failureThreshold: 60
+          readinessProbe:
+            httpGet:
+              path: /readyz
+              port: metrics
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: metrics
+            periodSeconds: 30
+            timeoutSeconds: 5
+            failureThreshold: 5
+          resources:
+            requests:
+              cpu: 50m
+              memory: 128Mi
+            limits:
+              memory: 1Gi
+          volumeMounts:
+            - name: data
+              mountPath: /data
+            - name: config
+              mountPath: /config
+              readOnly: true
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: data
+        - name: config
+          configMap:
+            name: gitea-runner
+        - name: tmp
+          emptyDir: {}
+---
+# Glance checks the health of the runner here.
+apiVersion: v1
+kind: Service
+metadata:
+  name: gitea-runner
+spec:
+  selector:
+    app: gitea-runner
+  ports:
+    - name: metrics
+      port: 9101
+      targetPort: metrics

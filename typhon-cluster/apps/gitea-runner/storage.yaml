@@ -1,0 +1,13 @@
+# The registration of the runner, the cache of actions/cache, and the
+# downloaded actions, on the disk of typhon-w-5. It needs no backup: a runner
+# with an empty volume registers again.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: data
+spec:
+  accessModes: [ReadWriteOnce]
+  storageClassName: local-path
+  resources:
+    requests:
+      storage: 25Gi

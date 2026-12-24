@@ -1,0 +1,31 @@
+# The registration token of the runner. gitea.sops.yaml has the same token.
+apiVersion: v1
+kind: Secret
+metadata:
+    name: gitea-runner
+stringData:
+    GITEA_RUNNER_REGISTRATION_TOKEN: ENC[AES256_GCM,data:TMlzLke8Pbl2Z8up7vMe7zmJO8Xv1GSc8+xIzIRgUelNWS97CW7b2AnFSvSl3jjF4k8jvaYOGBxkXNonOMOuqg==,iv:U4nzGJqffS3Sre9xp78G8AxB9Dd5oC7l15FOVO1iNk0=,tag:O0N7tccAT2jyCg16Tdn4sg==,type:str]
+sops:
+    age:
+        - enc: |
+            -----BEGIN AGE ENCRYPTED FILE-----
+            YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSArd1pLNERlYTl5N0ZmN0Jm
+            ZVBkcWFkNW5oaW84RmRlQXA2VGhTQ1J0VkYwCkxxZmJ5eWVRVzZDemMvcWtsRmZa
+            YkF6V1UyNmJVWG90dndrc21MdXNxK1UKLS0tIFJJaDdsMWVFRy82NDdHZkNGMW5m
+            VnJNRFVjUzZmbWZ0SS9VVDFmQjRxdlUK5Qa9c6h2n762OZpi4n2kNwqfMHc+CpkE
+            0g0mMd38I3OhCtZBRrqncb6VUrbWFIdxtCzst/XBaYMlrmf3ljg6rw==
+            -----END AGE ENCRYPTED FILE-----
+          recipient: age1dj7cjpt7nmnm89sn5e6evshkkc6zacga8eazkce5eww789clw9jq5tlp4d
+        - enc: |
+            -----BEGIN AGE ENCRYPTED FILE-----
+            YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBWdm1lRWQyM3dpNHpZOHV1
+            dVdpZnFncko5UzZPVE9sWEdlQmF1bUlMQ1RRCkxOcVZNQmhSTEJtM0VxLzg2YldP
+            MUJ6dXZxK0IxNHBqMkhiMG91d1JaVjAKLS0tIFQrR3JpckFQZFNZZW45S2MxeGNX
+            Y2tkdDhVdll4bmh3MFNheHhlS1RsTkkKd9G9cySEMfuPpJI/S+NM9Kp8Bt0ME9VV
+            d4A7s2clfJ082uAzCjkm9cByt1HmqL+HynHMm3eQY2YqcNZg5EoZrQ==
+            -----END AGE ENCRYPTED FILE-----
+          recipient: age1zzl2a35end05nnw7ajecjyk3zz46azqjnhq09h63k9yjhznua3yqvqmcwk
+    encrypted_regex: ^(data|stringData)$
+    lastmodified: "2026-12-24T20:31:49Z"
+    mac: ENC[AES256_GCM,data:S84+MhQgUi/ADRjiMprHj2MVBcrWsfUlOCZlT/UpW8+5lgjMsQQByqPjRTpIpEC//WrlEgRoBYgXt8hgaol3P8fVaFSU41J8BLs2MR4fGbEQ2R9iarJTT2+Rc74VUCYtLwZJY+uM/K4r6siLrCHtdyXJK1x1n8N6sY1qcXuGFXo=,iv:dFG6xAr3mO/vT/fWBSmRe/vFXeJYxFtbn6Sa+1FA5T8=,tag:VzARBuJm0p+bjtluRLyv0w==,type:str]
+    version: 3.13.3

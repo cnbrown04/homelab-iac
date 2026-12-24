@@ -64,6 +64,7 @@ PROXMOX = {
             pve_guest(512, "typhon-w-2", "gaia", cpu=0.09, mem=5.4, tags="talos;typhon;worker"),
             pve_guest(513, "typhon-w-3", "hyperion", cpu=0.47, mem=7.1, tags="talos;typhon;worker"),
             pve_guest(514, "typhon-w-4", "hyperion", cpu=0.06, mem=4.8, tags="talos;typhon;worker"),
+            pve_guest(515, "typhon-w-5", "gaia", cpu=0.03, mem=1.7, tags="talos;typhon;worker"),
             pve_guest(9000, "debian-13-template", "gaia", status="stopped", template=1),
         ],
         "storage": [
@@ -153,12 +154,15 @@ K8S_NODES = [
     ("typhon-w-2", "", "23d", 8.88, 66.12, "5.1Gi", "7.7Gi"),
     ("typhon-w-3", "", "6d", 46.53, 89.40, "6.9Gi", "7.7Gi"),
     ("typhon-w-4", "", "23d", 5.92, 58.03, "4.5Gi", "7.7Gi"),
+    ("typhon-w-5", "", "1d", 3.10, 22.40, "1.7Gi", "7.7Gi"),
 ]
 
 # name, icon, host, ready, replicas
 K8S_APPS = [
     ("Audiobookshelf", "audiobookshelf", "audiobooks", 1, 1),
+    ("BuildKit", "docker", "", 1, 1),
     ("Chaptarr", "readarr", "chaptarr", 1, 1),
+    ("Gitea Runner", "gitea", "", 1, 1),
     ("Glance", "glance", "glance", 1, 1),
     ("Jackett", "jackett", "jackett", 1, 1),
     ("Jellyfin", "jellyfin", "jellyfin", 1, 1),

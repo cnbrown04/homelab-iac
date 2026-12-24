@@ -1,0 +1,9 @@
+# The runner can make a pod with each Secret of its namespace. So this
+# namespace is separate from the namespace "gitea". A job pod runs as root of
+# its own user namespace, so the level is "baseline" and not "restricted".
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: gitea-runner
+  labels:
+    pod-security.kubernetes.io/enforce: baseline

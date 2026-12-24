@@ -979,6 +979,10 @@ pages:
                 url: https://git.buildwithcaleb.com
                 check-url: http://gitea.gitea.svc.cluster.local/api/healthz
                 icon: di:gitea
+              - title: Gitea Runner
+                url: https://git.buildwithcaleb.com/-/admin/actions/runners
+                check-url: http://gitea-runner.gitea-runner.svc.cluster.local:9101/readyz
+                icon: di:gitea
               - title: Karakeep
                 url: https://karakeep.buildwithcaleb.com
                 check-url: http://karakeep.karakeep.svc.cluster.local/api/health
@@ -1142,6 +1146,7 @@ pages:
               - gtsteffaniak/filebrowser
               - opencloud-eu/opencloud
               - go-gitea/gitea
+              - moby/buildkit
               - karakeep-app/karakeep
               - we-promise/sure
               - siderolabs/talos

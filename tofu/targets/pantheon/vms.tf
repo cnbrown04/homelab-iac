@@ -72,6 +72,17 @@ locals {
       disks          = [{ interface = "scsi0", datastore_id = "local-lvm", size = 64, import_from = proxmox_download_file.talos["hyperion"].id }]
       initialization = merge(local.typhon_network, { ipv4_address = "10.0.20.24/24" })
     })
+    # The jobs of Gitea Actions. No other app runs on it. See
+    # typhon-cluster/apps/gitea-runner/.
+    typhon-w-5 = merge(local.typhon, {
+      node_name      = "gaia"
+      vm_id          = 515
+      tags           = ["typhon", "talos", "worker"]
+      cpu_cores      = 8
+      memory_mb      = 8192
+      disks          = [{ interface = "scsi0", datastore_id = "local-lvm", size = 128, import_from = proxmox_download_file.talos["gaia"].id }]
+      initialization = merge(local.typhon_network, { ipv4_address = "10.0.20.25/24" })
+    })
 
     # The file server. Samba and OpenCloud share /lethe/shares of gaia through
     # virtiofs, so it must run on gaia. Ansible creates the directory mapping

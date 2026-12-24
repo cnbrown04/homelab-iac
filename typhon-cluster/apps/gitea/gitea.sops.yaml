@@ -12,6 +12,7 @@ stringData:
     GITEA__oauth2__JWT_SECRET: ENC[AES256_GCM,data:RuVSeizzOlNOEwWZ2baiFFrNmyNoGqZ9PkOgX7IHGPu8FIP/3z6U1KtGNg==,iv:5OqaLpuTKr2ytu6NkF2Ux5iXcdumhjP/Rl6YawXen8g=,tag:UIkZIfW6LUNNBDOZ++S6Hg==,type:str]
     GITEA__server__LFS_JWT_SECRET: ENC[AES256_GCM,data:1TxWQD/SW+TqqWhKreu12ExJ2JC6/ywN8izyjZOWq5p+MjRuPX9kqIrlJg==,iv:tdwLYNV7Og+n8VV522eiYggurC9wfb7/N23z5waJJag=,tag:j/NkpEkf/dIFJ3ndaaaVCA==,type:str]
     OIDC_CLIENT_SECRET: ENC[AES256_GCM,data:pLMJAmDrf5+UaogmiUQZdaCHCD60Y8PWNHPwyv9jEWg=,iv:RpzOPYwmajCydml0Vqwd2sVPYWwZgsRYUx9byid5y6U=,tag:IgOSOsMPeCKRdXsHs2UqrQ==,type:str]
+    GITEA_RUNNER_REGISTRATION_TOKEN: ENC[AES256_GCM,data:ZHLurYyeAkeGMSv6YMurJgU1yuwYXZyqc7C2jVLqPoUWu6r0POA7OtYLob3cp6As6MSm2E6K11B5Vskw2d/E7g==,iv:MuhvLNfKEAeeCRZsQ7bd/PwBubhJOvsc/vBH3jUsKLU=,tag:e1c4+M/dOFPAgjImdPREZA==,type:str]
 sops:
     age:
         - enc: |
@@ -33,6 +34,6 @@ sops:
             -----END AGE ENCRYPTED FILE-----
           recipient: age1zzl2a35end05nnw7ajecjyk3zz46azqjnhq09h63k9yjhznua3yqvqmcwk
     encrypted_regex: ^(data|stringData)$
-    lastmodified: "2026-12-23T02:14:17Z"
-    mac: ENC[AES256_GCM,data:JhhmqnRPucB6yaiWua9OkcjH0OOdQZj/7J4DnD6eFJAEUaorzQpxE7hEU6/caRDzj3sFK0EX/cz2vANT5+UIxPJaPq5oV/k66VpKz6ajzKaM0Qxkcaep+Wi4MzO3Ufh2FDFY40aM4++UjcLNoSMCdJTQZj+5DbhVhgBYhVN4sKI=,iv:J+asC08JG5NrCh/NfFtLWIXLPF+gqU4EVS13CPZpeJ8=,tag:B0ewN4B8zs5m4YVnsqIb2Q==,type:str]
+    lastmodified: "2026-12-24T20:31:49Z"
+    mac: ENC[AES256_GCM,data:Q+roTbBlODazYhgPmKErE+UQEooRIaliVIbyGxX13ov+1t6KDjzoKf1HQpqV8WKvrfS4Jps1AqbVLmim+lJP/I3I+yBWZQmk5NRnkEn7yyFYu+bBHdnW9GeJEWA+59MTB3Hm8IbFCfI+29jdlGM5DXTZ5YXqoC55YtYvT0Zw8ZI=,iv:GA/gELLetPIm+BNyfTVb/qn2OHhqLoxWlvs+UEfm4QU=,tag:vrnx0LopAqJoTxhaLRccWA==,type:str]
     version: 3.13.3

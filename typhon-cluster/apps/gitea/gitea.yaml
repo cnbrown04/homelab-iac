@@ -107,7 +107,14 @@ spec:
             # homelab_admin can log in.
             - name: GITEA__service__ALLOW_ONLY_EXTERNAL_REGISTRATION
               value: "true"
+            # A visitor with no login sees each public repository. A private
+            # repository needs a login. The value "expensive" also hides the
+            # files, the commits, and the issues of a public repository.
             - name: GITEA__service__REQUIRE_SIGNIN_VIEW
+              value: "false"
+            # With a high load, a request with no login waits longer or stops.
+            # This limits the crawlers.
+            - name: GITEA__qos__ENABLED
               value: "true"
             - name: GITEA__oauth2_client__ENABLE_AUTO_REGISTRATION
               value: "true"
@@ -124,9 +131,16 @@ spec:
             # The audit log of the admin page. Gitea deletes an event after 30 days.
             - name: GITEA__audit__RECORD_OUTPUT
               value: database
-            # The homelab has no runner.
+            # The runner is in ../gitea-runner/. It registers with the token
+            # GITEA_RUNNER_REGISTRATION_TOKEN of gitea.sops.yaml.
             - name: GITEA__actions__ENABLED
-              value: "false"
+              value: "true"
+            # The logs and the artifacts are on /storage, and restic copies them
+            # to R2. So keep them for a short time.
+            - name: GITEA__actions__LOG_RETENTION_DAYS
+              value: "90"
+            - name: GITEA__actions__ARTIFACT_RETENTION_DAYS
+              value: "14"
             # Renovate updates the image.
             - name: GITEA__cron_0x2E_update_checker__ENABLED
               value: "false"
