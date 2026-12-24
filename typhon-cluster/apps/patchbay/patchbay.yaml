@@ -33,7 +33,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: patchbay
-          image: ghcr.io/cnbrown04/homelab-iac/patchbay:0.5.0@sha256:4e5326394386e3174dc3100fc65c926d0596cd93c023cae22b6573679db3369c
+          image: ghcr.io/cnbrown04/homelab-iac/patchbay:0.6.0@sha256:c6a219946c275584edc0d46e83ca15bc54b8bb408e67d5b35e4e3c5f32d92d13
           env:
             # The role iroh_relay runs it on hermes, with the same token.
             - name: PATCHBAY_RELAY
@@ -72,6 +72,9 @@ spec:
           volumeMounts:
             - name: data
               mountPath: /data
+            # Patchbay writes the ring groups here, and RustPBX reads them.
+            - name: queues
+              mountPath: /queues
         # RustPBX listens on loopback only. It has no user list of its own: it
         # asks Patchbay for each phone. So it needs no permanent storage.
         - name: rustpbx
@@ -111,6 +114,9 @@ spec:
               mountPath: /data
             - name: tmp
               mountPath: /tmp
+            - name: queues
+              mountPath: /queues
+              readOnly: true
       volumes:
         - name: data
           persistentVolumeClaim:
@@ -124,3 +130,6 @@ spec:
         - name: tmp
           emptyDir:
             sizeLimit: 256Mi
+        - name: queues
+          emptyDir:
+            sizeLimit: 16Mi

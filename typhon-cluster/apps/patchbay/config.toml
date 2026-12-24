@@ -18,6 +18,13 @@ enabled = false
 [ami]
 allows = ["127.0.0.1"]
 
+# Patchbay controls the calls of the API here. Only the programs of the pod
+# reach this address, so the token is not a secret.
+[rwi]
+[[rwi.tokens]]
+token = "patchbay"
+scopes = ["*"]
+
 [proxy]
 modules = ["acl", "auth", "registrar", "call"]
 addr = "127.0.0.1"
@@ -37,3 +44,26 @@ ensure_user = true
 [[proxy.user_backends]]
 type = "http"
 url = "http://127.0.0.1:8090/user"
+# The caller. A group rings each phone except the phone of the caller.
+sip_headers = ["From"]
+
+# *80 and an extension: the phone answers at once, on its speaker.
+[[proxy.routes]]
+name = "intercom"
+priority = 90
+[proxy.routes.match]
+"to.user" = "^\\*80([0-9]{2,6})$"
+[proxy.routes.rewrite]
+"to.user" = "{1}"
+"header.Call-Info" = "<sip:10.99.0.1>;answer-after=0"
+
+# 700 to 799 are the numbers of agents. Patchbay answers them for the API.
+[[proxy.routes]]
+name = "agents"
+priority = 100
+app = "rwi"
+auto_answer = false
+[proxy.routes.match]
+"to.user" = "^7[0-9]{2}$"
+[proxy.routes.app_params]
+context = "agents"

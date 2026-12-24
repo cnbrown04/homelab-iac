@@ -333,6 +333,25 @@ the cluster.
     Setup" gives one phone internet through its bridge for 10 minutes, for the
     setup at Poly. The phone cannot reach the network of the bridge.
     This needs version 0.5.0 or later on the bridge.
+  - Version 0.6.0 adds the pages "Groups", "Sounds", and "Phone Settings". The
+    two bridges also need version 0.6.0 for ringtones and announcements.
+    - A call to 600 rings all phones. `*80` and an extension is intercom, and
+      `*01` speaks on the other phones. 700 to 799 are the numbers of agents.
+    - Patchbay writes the ring groups to the volume `queues`, and RustPBX reads
+      them there. `config.toml` is a copy of `deploy/rustpbx.toml` of the
+      repository `patchbay`, so change the two together.
+    - Announcements do not go through RustPBX. The bridge sends them to the
+      multicast group `224.1.1.100:65322` on the port of its phone.
+    - Each phone has two rights, for announcements and for intercom. The two are
+      off at first. Select the phone on the page "Phones" to change them.
+    - A phone that rings shows the name of the caller from the page "Phones".
+      The server writes it into each call.
+  - The API for voice agents is at `patchbay.buildwithcaleb.com/api/v1`, and is
+    off at first. It needs the SSO of Patchbay. It accepts only access tokens of
+    Pocket ID, with the audience `https://patchbay.buildwithcaleb.com/api` and
+    the scopes `read`, `call`, `listen`, and `announce`. Each agent has its own
+    Pocket ID client with a secret. `docs/api.md` in the repository `patchbay`
+    tells how.
   - The installer is at `patchbay.buildwithcaleb.com/install`, on the same
     port as the page. To add a bridge, make a pairing code in the page. Then
     run `curl -fsSL https://patchbay.buildwithcaleb.com/install | sudo bash -s
