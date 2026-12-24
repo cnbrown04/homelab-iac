@@ -6,5 +6,6 @@ resources:
   - flux-operator
   - local-path-provisioner
   - intel-gpu-plugin
+  - kvm-device-plugin
   - metrics-server
   - pangolin-wireguard

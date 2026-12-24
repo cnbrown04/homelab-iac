@@ -1,0 +1,14 @@
+# The plugin speaks to kubelet through a Unix socket only, so it needs no
+# network traffic.
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: kvm-device-plugin
+spec:
+  endpointSelector:
+    matchLabels:
+      app: kvm-device-plugin
+  ingress:
+    - {}
+  egress:
+    - {}

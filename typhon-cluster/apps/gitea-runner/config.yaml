@@ -10,11 +10,14 @@ runner:
   # BuildKit, at the address in BUILDKIT_ENDPOINT. See ../buildkit/.
   envs:
     BUILDKIT_ENDPOINT: tcp://buildkitd.buildkit.svc.cluster.local:1234
-  # Each tag has no version, so a job always gets the newest packages.
+  # Each tag has no version, so a job always gets the newest packages. The
+  # label ubuntu-kvm gives /dev/kvm to an unprivileged pod, so a job can boot a
+  # VM for tests that need Docker or systemd.
   labels:
     - ubuntu-latest:kubernetes://docker.io/gitea/runner-images:ubuntu-latest
     - ubuntu-24.04:kubernetes://docker.io/gitea/runner-images:ubuntu-24.04
     - ubuntu-26.04:kubernetes://docker.io/gitea/runner-images:ubuntu-26.04
+    - ubuntu-kvm:kubernetes://docker.io/gitea/runner-images:ubuntu-24.04
   default_image: docker.io/gitea/runner-images:ubuntu-latest
 
 cache:
@@ -59,6 +62,21 @@ kubernetes:
             limits:
               memory: 1Gi
               ephemeral-storage: 5Gi
+  # Merged over pod_template when runs-on includes the label.
+  pod_templates:
+    ubuntu-kvm:
+      spec:
+        containers:
+          - name: job
+            resources:
+              requests:
+                cpu: "2"
+                memory: 2Gi
+                squat.ai/kvm: "1"
+              limits:
+                memory: 5Gi
+                ephemeral-storage: 30Gi
+                squat.ai/kvm: "1"
 
 # The health endpoints /healthz and /readyz.
 metrics:

@@ -1,0 +1,9 @@
+# The plugin mounts /dev/kvm and the kubelet socket from the host, so the
+# namespace needs the privileged Pod Security level. The container itself is
+# not privileged, and it drops all capabilities.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: kvm-device-plugin
+  labels:
+    pod-security.kubernetes.io/enforce: privileged

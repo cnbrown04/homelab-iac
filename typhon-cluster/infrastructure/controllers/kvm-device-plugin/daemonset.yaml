@@ -1,0 +1,65 @@
+# Gives /dev/kvm to unprivileged job pods on typhon-w-5 as squat.ai/kvm. One
+# job pod at a time gets the device, so two VMs do not compete for RAM.
+apiVersion: apps/v1
+kind: DaemonSet
+metadata:
+  name: kvm-device-plugin
+spec:
+  selector:
+    matchLabels:
+      app: kvm-device-plugin
+  template:
+    metadata:
+      labels:
+        app: kvm-device-plugin
+    spec:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      nodeSelector:
+        homelab/ci: "true"
+      tolerations:
+        - key: homelab/ci
+          operator: Equal
+          value: "true"
+          effect: NoSchedule
+      containers:
+        - name: generic-device-plugin
+          image: ghcr.io/squat/generic-device-plugin:0.3.0
+          args:
+            - --domain=squat.ai
+            - --device
+            - |
+              name: kvm
+              groups:
+                - count: 1
+                  paths:
+                    - path: /dev/kvm
+          securityContext:
+            privileged: false
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: [ALL]
+            seccompProfile:
+              type: RuntimeDefault
+          resources:
+            requests:
+              cpu: 10m
+              memory: 16Mi
+            limits:
+              memory: 32Mi
+          volumeMounts:
+            - name: device-plugin
+              mountPath: /var/lib/kubelet/device-plugins
+            - name: dev-kvm
+              mountPath: /dev/kvm
+              readOnly: true
+      volumes:
+        - name: device-plugin
+          hostPath:
+            path: /var/lib/kubelet/device-plugins
+            type: Directory
+        - name: dev-kvm
+          hostPath:
+            path: /dev/kvm
+            type: CharDevice

@@ -315,10 +315,15 @@ the cluster.
   - Gitea Runner (`apps/gitea-runner/`) makes one pod for each job, two at a
     time. The pods run on `typhon-w-5` only, which has the label and the taint
     `homelab/ci`. No app runs there.
-  - A job pod is root in its own user namespace (`hostUsers: false`). Talos
+  - A job pod is root in its own user namespace (`hostUsers: false`), and never
+    privileged. The owner chose no privileged pods on 24 December 2026. Talos
     allows user namespaces on `typhon-w-5` only.
   - A job has no Docker daemon. So a Docker action and a `docker://` step do
     not work. An iOS or macOS job stays on GitHub.
+  - A job with the label `ubuntu-kvm` gets `/dev/kvm` through
+    `kvm-device-plugin` (`squat.ai/kvm`, one job at a time), with no privileged
+    container. It can boot a temporary QEMU VM for tests that need Docker or
+    systemd. Its network still obeys the `CiliumNetworkPolicy` of `gitea-jobs`.
   - A job builds an image with rootless BuildKit (`apps/buildkit/`). In the
     workflow, give `docker/setup-buildx-action` the `driver: remote` and the
     `endpoint: ${{ env.BUILDKIT_ENDPOINT }}`. All jobs share its build cache.
@@ -416,10 +421,12 @@ the cluster.
     push there with no question. The owner chose this on 24 December 2026.
   - The image is `git.buildwithcaleb.com/caleb/patchbay`. `images.yml` reads
     `deploy/rustpbx.toml` with no login, so the repository must stay public.
-  - To release, change the version in `Cargo.toml`, then run
-    `scripts/release.sh --push` in that repository. The desktop makes the image,
-    because the tests need Docker. Then the git setting `release.hook` on the
-    desktop starts `images.yml` with the login of `gh`, so the deploy is fast.
+  - To release, change the version in `Cargo.toml` and push to `main`. Gitea
+    Actions checks the code, builds the image with BuildKit, runs the container
+    tests in a temporary KVM VM (`scripts/vm-test.sh`), publishes the image
+    with the Gitea secret `REGISTRY_TOKEN`, and starts `images.yml` on GitHub
+    with the secret `DEPLOY_TOKEN` and the variable `DEPLOY_REPO`.
+    `scripts/release.sh` stays for local runs on the desktop.
   - The page uses Leptos, not Rune. Its look must stay the same. `AGENTS.md` of
     that repository has the checks to run before a push.
 - Shelfmark is at `shelfmark.buildwithcaleb.com`, with the Pangolin login.
