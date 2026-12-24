@@ -62,6 +62,10 @@ zfs_nfs_directories:
     owner: "1000"
     group: "1000"
     mode: "0750"
+  - path: /lethe/k8s/patchbay
+    owner: "1000"
+    group: "1000"
+    mode: "0750"
 # Limit NFS exports to the five Talos nodes of typhon, not the DHCP range.
 zfs_nfs_exports:
   # The dynamic volumes of csi-driver-nfs.

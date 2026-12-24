@@ -1,0 +1,122 @@
+# Patchbay connects the desk phones at work to RustPBX. A bridge next to each
+# phone dials in with iroh, so no port is open to the internet.
+#
+# The web page has no login of its own. Its Pangolin resource must keep SSO on.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: patchbay
+  annotations:
+    glance/name: Patchbay
+    glance/icon: mdi:phone-classic
+spec:
+  replicas: 1
+  # SQLite and the private key allow one pod only.
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: patchbay
+  template:
+    metadata:
+      labels:
+        app: patchbay
+    spec:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: patchbay
+          image: ghcr.io/cnbrown04/homelab-iac/patchbay:0.1.0@sha256:83cd8c0d4b35ecdb669f34cc2bbf5e38f6c6e31d67dfd146808f69080b2b2a1b
+          env:
+            # The role iroh_relay runs it on hermes, with the same token.
+            - name: PATCHBAY_RELAY
+              value: https://relay.buildwithcaleb.com/
+            - name: PATCHBAY_RELAY_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: relay
+                  key: token
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: [ALL]
+          ports:
+            - name: http
+              containerPort: 8080
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            periodSeconds: 30
+          resources:
+            requests:
+              cpu: 25m
+              memory: 64Mi
+            limits:
+              memory: 256Mi
+          volumeMounts:
+            - name: data
+              mountPath: /data
+        # RustPBX listens on loopback only. It has no user list of its own: it
+        # asks Patchbay for each phone. So it needs no permanent storage.
+        - name: rustpbx
+          image: ghcr.io/restsend/rustpbx@sha256:2707982a572741c356d87ff0b785bfdd806b96b0d599dd59a7d5f5cbf075ee69
+          args: ["--conf", "/etc/rustpbx/config.toml"]
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: [ALL]
+          # The level "restricted" refuses a probe with a host, and the image
+          # has no curl.
+          livenessProbe:
+            exec:
+              command:
+                - bash
+                - -c
+                - |
+                  exec 3<>/dev/tcp/127.0.0.1/8088
+                  printf 'GET /ami/v1/health HTTP/1.0\r\nHost: localhost\r\n\r\n' >&3
+                  read -r -t 5 line <&3
+                  [[ $line == *" 200 "* ]]
+            initialDelaySeconds: 10
+            periodSeconds: 30
+            timeoutSeconds: 6
+          resources:
+            requests:
+              cpu: 50m
+              memory: 128Mi
+            limits:
+              memory: 512Mi
+          volumeMounts:
+            - name: config
+              mountPath: /etc/rustpbx
+              readOnly: true
+            - name: pbx
+              mountPath: /data
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: data
+        - name: config
+          configMap:
+            name: rustpbx
+        - name: pbx
+          emptyDir:
+            sizeLimit: 1Gi
+        - name: tmp
+          emptyDir:
+            sizeLimit: 256Mi

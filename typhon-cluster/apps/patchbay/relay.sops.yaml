@@ -1,0 +1,30 @@
+apiVersion: v1
+kind: Secret
+metadata:
+    name: relay
+stringData:
+    token: ENC[AES256_GCM,data:miNFMHV9uzXDNVZY4IzLqAb9BaPCNB1k7zYPFcOcSo0=,iv:0whExL3RM881w1azRGVXKMAABuMrNfiVWfmhWxBM7J0=,tag:ufWbuhCc9XTDzVsWPEq+Kg==,type:str]
+sops:
+    age:
+        - enc: |
+            -----BEGIN AGE ENCRYPTED FILE-----
+            YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBKanNDOFdlNkFzLy84UmI1
+            K2lyblBkOWZxVUlWM0JRR3EzRWxGaFBkZjI4CnljN21vVGxhM1lqNngxU0w3aGtu
+            VlI5SnJzdzEvWFlwUWU1VTlnSHNJaUUKLS0tIGJSWkN1SzhwLzFMOHQvb3JnYW56
+            WUR1NTZJaEZreTdwc2lvcmp3RVVYQmsK7oq55Vf2TvdfIHL8qd6FQ1q6V595EgBT
+            NkjoQTL+sjCjlPhdUFMEcZ+i8WkE9LBIMGKJ5Zf9B+xbeRSheOVUgQ==
+            -----END AGE ENCRYPTED FILE-----
+          recipient: age1dj7cjpt7nmnm89sn5e6evshkkc6zacga8eazkce5eww789clw9jq5tlp4d
+        - enc: |
+            -----BEGIN AGE ENCRYPTED FILE-----
+            YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSA2eE9FSU9Na0hlSmMxbm02
+            STVhUVhKdVhMZnl4aDhlRklZb2FPQmJqZ0Q4CnRNWmkxYXNXbTdoRzArUGtaNmFu
+            VFZRMDgvbVJCMHRmMnpYRmVQa2NCeDAKLS0tIDd4dTNOS3pwN2hpcjkxU011d2xl
+            QXBuY2l3aStRUUI0YmFlZTV4Mk1PU0kKUtpctozEmuiIhtBMDxmjKWEgYVrKIEbI
+            0NT5K3hvlbysfuRy3kOeic3b9FP3i5UyUVtzbS3VD4tZJTV7zfQmyA==
+            -----END AGE ENCRYPTED FILE-----
+          recipient: age1zzl2a35end05nnw7ajecjyk3zz46azqjnhq09h63k9yjhznua3yqvqmcwk
+    encrypted_regex: ^(data|stringData)$
+    lastmodified: "2026-12-24T00:05:50Z"
+    mac: ENC[AES256_GCM,data:Qjvvlkvg03hP2txjkagOWgWB9KtZPKt1eAsg2KZ3+S1ff5aoqY9xMclgEFe2NJmLZgyuPRQlH5Nx1tfYe+xRfQ8zQzsG+znI6r2rIhMB8SRJ8VRyMScJR0tJeDMs25F4WYA5Y67wUhD+EiCW//nlALWQ1n8yfZ6JXcWTemWt/6A=,iv:7rK2qyArQ/YvD2LLoqaetqalIlLY7B6Tzp4+pe38mDQ=,tag:d2WDZH+fPEi1R/4PaHdx7g==,type:str]
+    version: 3.13.3

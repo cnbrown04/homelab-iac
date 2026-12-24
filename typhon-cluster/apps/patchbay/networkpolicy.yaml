@@ -1,0 +1,80 @@
+# The phones must reach RustPBX only, and nothing else in the homelab. Allow
+# the web page from the Gateway and from Glance. Egress goes to the
+# iroh relay on hermes, and with UDP to the public address of a bridge.
+#
+# RustPBX sends its version and its number of calls to miuda.ai. The list of
+# names blocks this.
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: patchbay
+spec:
+  endpointSelector:
+    matchLabels:
+      app: patchbay
+  ingress:
+    - fromEntities:
+        - ingress
+      toPorts:
+        - ports:
+            - port: "8080"
+              protocol: TCP
+    - fromEndpoints:
+        - matchLabels:
+            io.kubernetes.pod.namespace: glance
+            app: glance
+      toPorts:
+        - ports:
+            - port: "8080"
+              protocol: TCP
+  egress:
+    # Cilium must read the DNS answers to know the addresses of the names.
+    - toEndpoints:
+        - matchLabels:
+            io.kubernetes.pod.namespace: kube-system
+            k8s-app: kube-dns
+      toPorts:
+        - ports:
+            - port: "53"
+              protocol: UDP
+            - port: "53"
+              protocol: TCP
+          rules:
+            dns:
+              - matchPattern: "*"
+    - toFQDNs:
+        - matchName: relay.buildwithcaleb.com
+      toPorts:
+        - ports:
+            - port: "443"
+              protocol: TCP
+    # The direct path to a bridge. Its public address and port are not known.
+    # The rule also allows the address discovery of the relay on UDP 7842.
+    - toCIDRSet:
+        - cidr: 0.0.0.0/0
+          except:
+            - 10.0.0.0/8
+            - 172.16.0.0/12
+            - 192.168.0.0/16
+            - 100.64.0.0/10
+            - 169.254.0.0/16
+      toPorts:
+        - ports:
+            - port: "1024"
+              endPort: 65535
+              protocol: UDP
+---
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: patchbay-backup
+spec:
+  endpointSelector:
+    matchLabels:
+      app: patchbay-backup
+  ingressDeny:
+    - fromEntities:
+        - all
+  egressDeny:
+    - toEntities:
+        - all

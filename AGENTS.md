@@ -304,6 +304,22 @@ the cluster.
     new one of Gitea, and change the version in `themes.sh`. A signed-out
     visitor gets the login page (`LANDING_PAGE=login`).
   - Gitea Actions is off, because the homelab has no runner.
+- Patchbay is at `patchbay.buildwithcaleb.com`, with the Pangolin login. It
+  connects the two Poly Edge B10 phones at work to RustPBX. The owner tests it.
+  It has no login of its own, so its Pangolin resource must keep SSO on.
+  - A bridge next to each phone (a Raspberry Pi) dials in with iroh, on a
+    direct path or through the relay on `hermes`. No port is open on
+    `typhon`. The phones reach RustPBX only.
+  - One pod runs Patchbay and RustPBX. RustPBX listens on loopback only, and
+    asks Patchbay for each phone, so it keeps no data.
+  - The SQLite database and the private key `endpoint.key` are on
+    `local-path`. A daily CronJob copies them to
+    `/lethe/k8s/patchbay/Backups`. The key is the address of the server. When
+    the key is lost, pair each bridge again.
+  - The source is in `~/Developer/patchbay` on the desktop of the owner. The
+    image is `ghcr.io/cnbrown04/homelab-iac/patchbay`. To make a new image,
+    run `ui/build.sh`, then `docker build`, then
+    `IMAGE=<image> bash test/run.sh`.
 - Shelfmark is at `shelfmark.buildwithcaleb.com`, with the Pangolin login.
   The owner tests it. It replaced Tuff and Kuayle on 11 December 2026.
   - Shelfmark searches for audiobooks and books, and downloads them. The

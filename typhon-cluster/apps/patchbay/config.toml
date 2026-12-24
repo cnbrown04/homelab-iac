@@ -1,0 +1,39 @@
+# RustPBX for Patchbay. It listens on loopback only. The Patchbay server in
+# the same pod is the only program that can reach it.
+http_addr = "127.0.0.1:8088"
+log_level = "info"
+database_url = "sqlite:///data/rustpbx.sqlite3"
+external_ip = "127.0.0.1"
+sip_contact_always_bind = true
+rtp_start_port = 12000
+rtp_end_port = 12039
+
+[storage]
+type = "local"
+path = "/data/storage"
+
+[recording]
+enabled = false
+
+[ami]
+allows = ["127.0.0.1"]
+
+[proxy]
+modules = ["acl", "auth", "registrar", "call"]
+addr = "127.0.0.1"
+udp_port = 5060
+# The phones use this address for the PBX.
+realms = ["10.99.0.1"]
+registrar_expires = 60
+# The PBX carries all voice, because a phone can reach only the PBX.
+media_proxy = "all"
+generated_dir = "/data/config"
+routes_files = ["/data/config/routes/*.toml"]
+trunks_files = ["/data/config/trunks/*.toml"]
+acl_files = ["/data/config/acl/*.toml"]
+acl_rules = ["allow 127.0.0.0/8", "deny all"]
+ensure_user = true
+
+[[proxy.user_backends]]
+type = "http"
+url = "http://127.0.0.1:8090/user"

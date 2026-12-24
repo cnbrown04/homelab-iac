@@ -987,6 +987,10 @@ pages:
                 url: https://sure.buildwithcaleb.com
                 check-url: http://sure.sure.svc.cluster.local/up
                 icon: sh:sure-finance
+              - title: Patchbay
+                url: https://patchbay.buildwithcaleb.com
+                check-url: http://patchbay.patchbay.svc.cluster.local/healthz
+                icon: mdi:phone-classic
 
           # check-url tests the service on the network of the homelab, where
           # the cluster can reach it.
@@ -1145,4 +1149,5 @@ pages:
               - juanfont/headscale
               - pocket-id/pocket-id
               - n0-computer/iroh
+              - restsend/rustpbx
               - home-assistant/core

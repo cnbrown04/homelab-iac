@@ -60,7 +60,7 @@ TYPHON_GROUPS=(
   "Media|Jellyfin:jellyfin,Audiobookshelf:audiobookshelf,Seerr:seerr"
   "Library|Sonarr:sonarr,Radarr:radarr,Chaptarr:chaptarr,File Browser:filebrowser-quantum"
   "Downloads|Prowlarr:prowlarr,Jackett:jackett,qBittorrent:qbittorrent,Shelfmark:https://raw.githubusercontent.com/selfhst/icons/main/png/shelfmark.png"
-  "Apps|Gitea:gitea,Karakeep:selfhst/karakeep,Sure:selfhst/sure-finance"
+  "Apps|Gitea:gitea,Karakeep:selfhst/karakeep,Sure:selfhst/sure-finance,Patchbay:freepbx"
 )
 
 # The hosts out of the cluster: the name, the logo, the subtitle, and the apps
