@@ -319,6 +319,13 @@ the cluster.
   - A bridge next to each phone (a Raspberry Pi) dials in with iroh, on a
     direct path or through the relay on `hermes`. No port is open on
     `typhon`. The phones reach RustPBX only.
+  - In a call, the two bridges also connect to each other with iroh and send
+    the voice there, directly or through the relay. RustPBX still controls the
+    call. This path needs version 0.4.0 or later on the two bridges. The page
+    shows it.
+  - RustPBX must not change the sound in a packet, or the bridges do not use
+    this path. After an update of RustPBX, run `test/latency.sh` in the
+    repository `patchbay`.
   - The installer is at `patchbay.buildwithcaleb.com/install`, on the same
     port as the page. To add a bridge, make a pairing code in the page. Then
     run `curl -fsSL https://patchbay.buildwithcaleb.com/install | sudo bash -s
