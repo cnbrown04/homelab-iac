@@ -51,9 +51,9 @@
   "dependencyDashboard": true,
   "packageRules": [
     {
-      "description": "The workflow patchbay.yml changes the version of Patchbay.",
+      "description": "The workflow images.yml changes the versions of our own images.",
       "matchPackageNames": [
-        "git.buildwithcaleb.com/caleb/patchbay"
+        "git.buildwithcaleb.com/caleb/**"
       ],
       "enabled": false
     },

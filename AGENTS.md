@@ -328,6 +328,21 @@ the cluster.
   - The image of a job has no Rust, Go, or Java. The workflow installs them.
   - Gitea and the runner read the same `GITEA_RUNNER_REGISTRATION_TOKEN`, each
     from its own SOPS file. The registration is on `local-path`.
+- The images of our own apps are in the registry of Gitea, as
+  `git.buildwithcaleb.com/caleb/<name>:<version>`. The owner chose this on
+  24 December 2026.
+  - `typhon` pulls them with no login. The registry ignores the visibility of the
+    repository, so the image of a private repository is also public. Do not put
+    a secret in an image.
+  - The workflow `images.yml` on GitHub finds each new version, and commits it to
+    `main` with no approval. A repository on Gitea needs no token for GitHub.
+    The image in `typhon-cluster/` needs the form `<version>@sha256:<digest>`.
+  - A version that needs a different change in `typhon-cluster/` needs that
+    change on `main` first.
+  - A push to the registry needs a token with the scope `write:package`. One
+    token is for all projects. It is in the keyring of the desktop, with the
+    attribute `service patchbay-registry`.
+  - When Gitea is down, a node with no copy of an image cannot start its app.
 - Patchbay is at `patchbay.buildwithcaleb.com`, with no Pangolin login. It
   connects the two Poly Edge B10 phones at work to RustPBX. The owner tests it.
   - Patchbay has its own login, so its Pangolin resource has `sso-enabled:
@@ -363,8 +378,8 @@ the cluster.
       `*01` speaks on the other phones. 700 to 799 are the numbers of agents.
     - Patchbay writes the ring groups to the volume `queues`, and RustPBX reads
       them there. `config.toml` is a copy of `deploy/rustpbx.toml` of the
-      repository `patchbay`. The workflow `patchbay.yml` copies it, so change it
-      there only.
+      repository `patchbay`. The workflow `images.yml` copies it with each new
+      version, so change it there only.
     - The bridge sends an announcement to the multicast group
       `224.1.1.100:65322` on the port of its phone. Since version 0.6.1, `*01`
       is a call that the server answers. The star code `pg1tx` of the guide of
@@ -397,23 +412,12 @@ the cluster.
   - The source is in the repository `caleb/patchbay` on Gitea, and in
     `~/Developer/patchbay` on the desktop of the owner. An agent can commit and
     push there with no question. The owner chose this on 24 December 2026.
-  - The image is `git.buildwithcaleb.com/caleb/patchbay`, in the registry of
-    Gitea. `typhon` pulls it with no login. `patchbay.yml` reads
+  - The image is `git.buildwithcaleb.com/caleb/patchbay`. `images.yml` reads
     `deploy/rustpbx.toml` with no login, so the repository must stay public.
-    When Gitea is down, a node with no copy of the image cannot start Patchbay.
   - To release, change the version in `Cargo.toml`, then run
     `scripts/release.sh --push` in that repository. The desktop makes the image,
-    because the tests need Docker. The token for the registry is in the keyring
-    of the desktop.
-  - After the push, the workflow `deploy.yml` in Gitea starts `patchbay.yml` in
-    this repository on GitHub. That workflow commits the version and the digest
-    to `main` with no approval, and Flux deploys it. The owner asked for this on
-    24 December 2026.
-  - `deploy.yml` uses the variable `DEPLOY_REPO` and the secret `DEPLOY_TOKEN`
-    in the Actions settings of `caleb/patchbay`. The token is a fine-grained
-    token of GitHub, with "Actions: Read and write" on `homelab-iac` only.
-  - A release that needs a different change in `typhon-cluster/apps/patchbay/`
-    needs that change on `main` first.
+    because the tests need Docker. Then the git setting `release.hook` on the
+    desktop starts `images.yml` with the login of `gh`, so the deploy is fast.
   - The page uses Leptos, not Rune. Its look must stay the same. `AGENTS.md` of
     that repository has the checks to run before a push.
 - Shelfmark is at `shelfmark.buildwithcaleb.com`, with the Pangolin login.
@@ -780,8 +784,8 @@ scripts/tofu-env.sh         # exports the OpenTofu secrets of one target
 scripts/vps-harden.sh       # the first bootstrap of a new VPS
 scripts/vm-rebuild.sh       # destroys a VM of pantheon and makes it again
 scripts/readme-services.sh  # makes the service map of README.md
-scripts/patchbay-update.sh  # changes the version of Patchbay in typhon
-.github/workflows/          # ansible-hermes, tofu, tofu-target, typhon, lint, tailnet-check, readme-services, patchbay
+scripts/images-update.sh    # finds new versions of our own images for typhon
+.github/workflows/          # ansible-hermes, tofu, tofu-target, typhon, lint, tailnet-check, readme-services, images
 typhon-cluster/talos/       # talconfig.yaml, talsecret.sops.yaml; clusterconfig/ is ignored
 typhon-cluster/flux/        # the entry point of Flux; the order of the Kustomizations
 typhon-cluster/infrastructure/{controllers,configs}/  # the base services, for Flux
@@ -874,10 +878,10 @@ mise run plan:pantheon
   pulls from GitHub.
 - `lint.yml` runs shellcheck, and checks that each SOPS file is encrypted. It
   runs for each change.
-- `patchbay.yml` runs `scripts/patchbay-update.sh` when Gitea has a new image of
-  Patchbay, and commits the result. To start it by hand, run
-  `gh workflow run patchbay.yml -f version=<version>`. It refuses an older
-  version, so go back to an older version by hand.
+- `images.yml` runs `scripts/images-update.sh` every 15 minutes, and commits each
+  new version of our own images. GitHub can start a scheduled run late. To
+  deploy at once, run `gh workflow run images.yml`. It never goes back to an
+  older version. Do that by hand, and delete the bad version in Gitea first.
 - `readme-services.yml` runs `scripts/readme-services.sh` after a change to
   it, and commits the service map in `.github/assets/`. When you add, move,
   or delete an app, a VM, or a host, change the lists in that script too. Do

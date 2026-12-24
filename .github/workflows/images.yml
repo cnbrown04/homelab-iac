@@ -1,0 +1,54 @@
+# Deploys new versions of our own images. They are in the registry of Gitea.
+#
+# Each run asks the registry for new versions. So no repository on Gitea needs a
+# token for GitHub. The commit goes to main with no approval, and Flux deploys
+# it.
+#
+# GitHub can start a scheduled run late. To deploy at once, run
+# `gh workflow run images.yml`.
+#
+# A version that needs a different change in typhon-cluster/, for example a new
+# variable, needs that change on main before the release.
+name: images
+
+on:
+  schedule:
+    # Not at the start of the hour, when GitHub has the most load.
+    - cron: "7,22,37,52 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: images
+  cancel-in-progress: false
+
+jobs:
+  update:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      # A push with GITHUB_TOKEN starts no other workflow, but it calls the
+      # webhook of Flux.
+      - name: Update the images
+        # This also stops the step when the script in the pipe fails.
+        shell: bash
+        run: |
+          updates=$(scripts/images-update.sh | paste -sd, | sed 's/,/, /g')
+          if [[ ! $updates ]]; then
+            echo "No image changed."
+            exit 0
+          fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add typhon-cluster
+          git commit -m "chore: update $updates"
+          # main can move while the job runs.
+          git pull --rebase origin "$GITHUB_REF_NAME"
+          git push origin "HEAD:$GITHUB_REF_NAME"
