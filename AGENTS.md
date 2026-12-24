@@ -326,6 +326,13 @@ the cluster.
   - RustPBX must not change the sound in a packet, or the bridges do not use
     this path. After an update of RustPBX, run `test/latency.sh` in the
     repository `patchbay`.
+  - Patchbay manages the phones since version 0.5.0. Each phone gets a random
+    admin password (user `admin`) and SRTP off in its settings. With SRTP on,
+    RustPBX sends no sound. A phone reads its settings at a restart only.
+  - The page restarts a phone, and resets it to the factory settings. "Finish
+    Setup" gives one phone internet through its bridge for 10 minutes, for the
+    setup at Poly. The phone cannot reach the network of the bridge.
+    This needs version 0.5.0 or later on the bridge.
   - The installer is at `patchbay.buildwithcaleb.com/install`, on the same
     port as the page. To add a bridge, make a pairing code in the page. Then
     run `curl -fsSL https://patchbay.buildwithcaleb.com/install | sudo bash -s

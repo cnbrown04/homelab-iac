@@ -33,7 +33,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: patchbay
-          image: ghcr.io/cnbrown04/homelab-iac/patchbay:0.4.0@sha256:2675c87e67cbf1bfcf55cc28e4be780fb494a3e178bef5bf95f38ffefe6a6a6c
+          image: ghcr.io/cnbrown04/homelab-iac/patchbay:0.5.0@sha256:4e5326394386e3174dc3100fc65c926d0596cd93c023cae22b6573679db3369c
           env:
             # The role iroh_relay runs it on hermes, with the same token.
             - name: PATCHBAY_RELAY
