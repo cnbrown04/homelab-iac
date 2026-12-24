@@ -57,6 +57,17 @@ priority = 90
 "to.user" = "{1}"
 "header.Call-Info" = "<sip:10.99.0.1>;answer-after=0"
 
+# *01: Patchbay answers, and gives the voice to the other phones.
+[[proxy.routes]]
+name = "announce"
+priority = 95
+app = "rwi"
+auto_answer = false
+[proxy.routes.match]
+"to.user" = "^\\*01$"
+[proxy.routes.app_params]
+context = "announce"
+
 # 700 to 799 are the numbers of agents. Patchbay answers them for the API.
 [[proxy.routes]]
 name = "agents"

@@ -340,8 +340,10 @@ the cluster.
     - Patchbay writes the ring groups to the volume `queues`, and RustPBX reads
       them there. `config.toml` is a copy of `deploy/rustpbx.toml` of the
       repository `patchbay`, so change the two together.
-    - Announcements do not go through RustPBX. The bridge sends them to the
-      multicast group `224.1.1.100:65322` on the port of its phone.
+    - The bridge sends an announcement to the multicast group
+      `224.1.1.100:65322` on the port of its phone. Since version 0.6.1, `*01`
+      is a call that the server answers. The star code `pg1tx` of the guide of
+      Poly did not work on the B10.
     - Each phone has two rights, for announcements and for intercom. The two are
       off at first. Select the phone on the page "Phones" to change them.
     - A phone that rings shows the name of the caller from the page "Phones".
@@ -367,13 +369,16 @@ the cluster.
     SSO settings. A daily CronJob copies the two to
     `/lethe/k8s/patchbay/Backups`. The key is the address of the server. When
     the key is lost, pair each bridge again.
-  - The source is in the private repository `github.com/cnbrown04/patchbay`,
-    and in `~/Developer/patchbay` on the desktop of the owner. The image is
+  - The source is in the private repository `caleb/patchbay` on Gitea, and in
+    `~/Developer/patchbay` on the desktop of the owner. The image is
     `ghcr.io/cnbrown04/homelab-iac/patchbay`, and it is public.
   - To release, change the version in `Cargo.toml`, then run
     `scripts/release.sh --push` in that repository. Then put the tag and the
-    digest in `patchbay.yaml`. CI cannot make the image, because the design
-    system of the page is on the desktop only.
+    digest in `patchbay.yaml`. The desktop makes the image, because the design
+    system of the page is there only.
+  - Gitea runs no CI. Before a push, run `cargo fmt --all --check`, `cargo
+    clippy --locked --workspace --all-targets -- -D warnings`, and `cargo test
+    --locked --workspace`.
 - Shelfmark is at `shelfmark.buildwithcaleb.com`, with the Pangolin login.
   The owner tests it. It replaced Tuff and Kuayle on 11 December 2026.
   - Shelfmark searches for audiobooks and books, and downloads them. The
