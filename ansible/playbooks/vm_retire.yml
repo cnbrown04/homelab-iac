@@ -2,7 +2,7 @@
 # Delete the records of a VM in Headscale and Wazuh before OpenTofu replaces
 # the VM. The new VM then gets the same names. scripts/vm-rebuild.sh runs it.
 #
-#   ansible-playbook ansible/playbooks/vm_retire.yml -e vm=daedalus
+#   ansible-playbook ansible/playbooks/vm_retire.yml -e vm=<host>
 - name: Delete the tailnet node of the VM
   hosts: hermes
   gather_facts: false

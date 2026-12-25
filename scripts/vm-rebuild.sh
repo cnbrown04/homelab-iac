@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Destroys a VM of the target pantheon and makes it again from its image.
 #
-#   mise run rebuild -- daedalus
+#   mise run rebuild -- <host>
 #
 # The script:
 #   1. Plans the replacement of the VM, and asks for the name of the VM.

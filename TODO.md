@@ -45,7 +45,7 @@ hermes went from 73 s to 24 s. A check of all hosts went from 150 s to 68 s.
 ### Security
 - [ ] Add Wazuh, a security platform. It collects the security events of each host and shows the threats that it finds.
   - The server is the VM argus on tartarus (VMID 400, 10.0.1.18), with 8 GiB. The RackNerd VPS iris is too small.
-  - The role wazuh_agent puts the agent on the Proxmox nodes, mnemosyne, and daedalus. Talos nodes get no agent.
+  - The role wazuh_agent puts the agent on the Proxmox nodes, mnemosyne, and hermes. Talos nodes get no agent.
 - [x] Send the events of hermes to Wazuh. hermes joins the tailnet as tag:hermes, with TCP 1514 and 1515 on tag:siem only (11 October 2026).
 - [ ] Look at the Wazuh scans of each agent (SCA, rootcheck, and vulnerabilities). Fix each finding in Ansible, or write down why it stays.
 - [x] Log in to the Wazuh dashboard with Pocket ID (OIDC). Give the admin role to the group homelab_admin. It is public at wazuh.buildwithcaleb.com, through the Newt site argus.

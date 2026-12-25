@@ -129,7 +129,6 @@ Always refer to a machine by its hostname, not by its provider.
 | `theia` | Proxmox VE, cluster `pantheon` | `10.0.1.131` | `100.64.0.1` |
 | `hermes` | Public VPS, Ubuntu 24.04. The owner has a noVNC console in vPanel. | `192.255.220.7` (public) | `tag:hermes`, Wazuh only |
 | `mnemosyne` | File server VM on `gaia` (VMID `200`), Debian 13. Runs Samba and OpenCloud. | `10.0.1.16` | MagicDNS |
-| `daedalus` | Development VM on `tartarus` (VMID `300`), Ubuntu 24.04. | `10.0.1.17` | MagicDNS |
 | `argus` | SIEM VM on `tartarus` (VMID `400`), Ubuntu 24.04. Runs Wazuh. | `10.0.1.18` | MagicDNS |
 
 `theia` and `hyperion` have Intel AMT (Standard Manageability, no KVM), for
@@ -540,44 +539,6 @@ the cluster.
     `/opt/stacks/opencloud/data`.
 - Run its playbook by hand. No pipeline reaches it.
 
-### The development VM `daedalus`
-
-- The owner logs in as `caleb`, with zsh. Ansible logs in as `iac-admin`.
-  `caleb` has the group `docker`.
-- The role `dev_tools` installs the tools. Change the lists in
-  `host_vars/daedalus/main.yml`, then run the playbook.
-  - APT installs `dev_tools_apt_packages`. To delete a package, put it in
-    `dev_tools_apt_absent`.
-  - mise installs `dev_tools_mise_tools` for `caleb`. Ansible writes
-    `~/.config/mise/config.toml`, so do not change that file on the VM. A tool
-    that you delete from the map goes away on the next run.
-  - Claude Code and opencode use their own installers, not mise, so they stay
-    on the newest version. Each run also updates them. The mise registry gives
-    opencode v1 only. opencode v2 comes from `https://opencode.ai/v2/install`.
-  - Ansible writes `~/.zshrc` of `caleb`: zsh with Zap, starship, and zoxide,
-    the same as the desktop of the owner. Change `templates/zshrc.j2`, not the
-    file on the VM.
-  - The role installs the terminfo entry of Ghostty, so SSH from Ghostty works.
-  - The neovim and tmux configs of the owner are in
-    `roles/dev_tools/files/dotfiles/`. Run `mise run sync:dotfiles` to copy
-    them from the desktop. Ansible copies them to the VM on each run, and
-    starts neovim one time with no UI when a plugin of the lock file is
-    missing. That start installs the plugins and the binary of fff.nvim.
-  - Claude Code reads `CLAUDE_CODE_OAUTH_TOKEN` from
-    `~/.config/dev_tools/claude.zsh`. The token comes from
-    `claude setup-token` on the desktop, and is valid for one year.
-  - Ansible sets the keys of `dev_tools_claude_config` in `~/.claude.json`,
-    for example the theme `auto`. Claude Code keeps the other keys.
-  - Each run imports the opencode logins from `opencode auth export` on the
-    desktop. The import adds a missing login and skips a login that exists.
-    After a new login on the desktop, put the export in SOPS again.
-- Ansible on `daedalus` uses the agent of the desktop, through SSH agent
-  forwarding. No private key stays on the VM.
-- SSH allows TCP forwarding and agent forwarding, for VS Code Remote-SSH and
-  git. VS Code installs its server at the first connection.
-- The VM has the tag `tag:dev` on the tailnet.
-- Run its playbook by hand. No pipeline reaches it.
-
 ### The SIEM server `argus`
 
 - `argus` runs Wazuh 4.14: the manager, the indexer, and the dashboard on one
@@ -593,10 +554,9 @@ the cluster.
   `wazuh_agent_version` together. Upgrade the server first, because an agent
   must not be newer than the manager.
 - The role `wazuh_agent` puts the agent on the Proxmox nodes, `mnemosyne`,
-  `daedalus`, and `hermes`. Each agent sends its events to `10.0.1.18` on TCP
-  `1514`, and enrolls on TCP `1515` with `wazuh_enrollment_password`. `argus`
-  has no agent, because the manager watches its own host. Talos nodes get no
-  agent.
+  and `hermes`. Each agent sends its events to `10.0.1.18` on TCP `1514`, and
+  enrolls on TCP `1515` with `wazuh_enrollment_password`. `argus` has no agent,
+  because the manager watches its own host. Talos nodes get no agent.
 - `hermes` joins the tailnet as `tag:hermes` only for Wazuh. Its Wazuh agent
   uses the tailnet address of `argus`, `100.64.0.112`. The policy gives
   `tag:hermes` TCP `1514` and `1515` on `tag:siem`, and nothing more.
@@ -785,7 +745,7 @@ tofu/modules/{vm,lxc}/      # one guest each
 tofu/targets/{atlas,pantheon}/  # one root and one state each; guests are data in vms.tf and containers.tf
 tofu/targets/asphodel/      # the PlanetScale Postgres asphodel; databases are data in databases.tf
 ansible/inventory/          # hosts.yml, group_vars/{all,proxmox_nodes}, host_vars/hermes
-ansible/playbooks/          # site, hermes, headscale, hermes_tailnet, pangolin_resources, stacks, proxmox_nodes, proxmox_bootstrap, mnemosyne, daedalus, argus, vm_retire
+ansible/playbooks/          # site, hermes, headscale, hermes_tailnet, pangolin_resources, stacks, proxmox_nodes, proxmox_bootstrap, mnemosyne, argus, vm_retire
 ansible/roles/              # one job each
 ansible/stacks/             # Compose files
 secrets/tofu.sops.yaml      # R2 keys, state passphrase, Proxmox API tokens, PlanetScale service token
@@ -931,7 +891,6 @@ mise run plan:pantheon
   | `ansible/inventory/host_vars/gaia/secrets.sops.yml` | The `os:etcd:backup` talosconfig of `typhon-cp-1` |
   | `ansible/inventory/host_vars/hermes/secrets.sops.yml` | The secrets of the services on `hermes`, the backup keys |
   | `ansible/inventory/host_vars/mnemosyne/secrets.sops.yml` | The password of each Samba user, the secret of the Newt site `mnemosyne` |
-  | `ansible/inventory/host_vars/daedalus/secrets.sops.yml` | The logins of Claude Code and opencode for `caleb` |
   | `ansible/inventory/host_vars/argus/secrets.sops.yml` | The Wazuh OIDC client secret and the secret of the Newt site `argus` |
   | `secrets/typhon-age-key.sops.yaml` | The private age key of `typhon`. Flux uses it as the secret `sops-age`. |
   | `typhon-cluster/talos/talsecret.sops.yaml` | The secrets of Talos. The owner key only. |
