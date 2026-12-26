@@ -70,6 +70,11 @@ zfs_nfs_directories:
     owner: "1000"
     group: "1000"
     mode: "0750"
+  # The kubelet makes a missing subPath folder as root, so make it here.
+  - path: /lethe/k8s/silo/store
+    owner: "1000"
+    group: "1000"
+    mode: "0750"
   # The transcodes of Silo. No snapshot and no restic backup covers
   # /lethe/data.
   - path: /lethe/data/silo-transcode
