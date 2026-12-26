@@ -69,7 +69,7 @@ spec:
         # A sidecar: it runs for the life of the pod, and the containers start
         # after its startup probe passes.
         - name: gluetun
-          image: ghcr.io/qdm12/gluetun:v3.41.3
+          image: ghcr.io/qdm12/gluetun:v3.41.4
           restartPolicy: Always
           env:
             - name: VPN_SERVICE_PROVIDER
@@ -144,7 +144,7 @@ spec:
               mountPath: /tmp/gluetun
       containers:
         - name: qbittorrent
-          image: ghcr.io/home-operations/qbittorrent:5.3.1
+          image: ghcr.io/home-operations/qbittorrent:5.3.2
           ports:
             - name: http
               containerPort: 8080
