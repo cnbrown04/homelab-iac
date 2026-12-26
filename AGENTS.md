@@ -1109,6 +1109,10 @@ mise run plan:pantheon
   `nesting`.
 - A VM with no `cpu` line runs `qemu64`. Proxmox makes tags lowercase.
 - A Pangolin blueprint cannot delete a resource. Delete it in the UI.
+- Pangolin 1.28 shows a wrong config after you regenerate the key of a basic
+  WireGuard site. The server saves the new key only, so the address does not
+  change. The `PublicKey` in the config is the key of the site, not of Gerbil.
+  Take the private key only.
 - Color codes in Ansible output break `grep` in a workflow. Turn off color.
 - The repository is public, so each pipeline log is public. GitHub does not
   mask a value that SOPS decrypts. If a task writes a SOPS value to a file,
