@@ -1046,6 +1046,14 @@ mise run plan:pantheon
 - Do not put `sslrootcert=system` in the `DATABASE_URL` of an app. The `pg`
   driver of Node.js reads it as a file path and fails. Only libpq (`psql`,
   `pg_dump`) needs it, so the backup job sets `PGSSLROOTCERT=system`.
+- Do not push an image from home to the public address of Gitea. The missing
+  layers give many 404 answers, and CrowdSec on `hermes` then bans the home IP.
+  Then each service of the homelab is down, and Headscale too.
+  `scripts/multica-image.sh` pushes through `kubectl port-forward`. To delete a
+  ban, run `sudo cscli decisions delete --ip <IP>` on `hermes`, through the
+  tailnet.
+- A cancelled plan in `tofu.yml` keeps its state lock. The next plan waits for 5
+  minutes, then fails. Release it with `tofu force-unlock <ID>`.
 - A GitHub release can come before its container image. Before you pin a
   tag, make sure that the registry has it.
 - If the Cilium operator starts while the Kubernetes API is down, it starts
