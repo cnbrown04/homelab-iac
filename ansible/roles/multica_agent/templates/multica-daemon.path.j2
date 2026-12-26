@@ -1,0 +1,9 @@
+# Ansible writes this file. It starts the daemon after "multica login".
+[Unit]
+Description=Start the Multica daemon after the login
+
+[Path]
+PathChanged=/home/{{ multica_agent_user }}/.multica/config.json
+
+[Install]
+WantedBy=multi-user.target

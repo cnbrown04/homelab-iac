@@ -81,6 +81,10 @@ run = "ansible-playbook ansible/playbooks/mnemosyne.yml --check --diff"
 description = "Check argus with Ansible"
 run = "ansible-playbook ansible/playbooks/argus.yml --check --diff"
 
+[tasks."check:daedalus"]
+description = "Check daedalus with Ansible"
+run = "ansible-playbook ansible/playbooks/daedalus.yml --check --diff"
+
 [tasks."check:all"]
 description = "Check each host with Ansible"
 run = "ansible-playbook ansible/playbooks/site.yml --check --diff"

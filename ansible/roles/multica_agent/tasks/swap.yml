@@ -1,0 +1,15 @@
+---
+- name: Create and turn on the swap file
+  ansible.builtin.shell:
+    cmd: >-
+      fallocate -l {{ multica_agent_swap_size }} /swapfile &&
+      chmod 600 /swapfile && mkswap /swapfile && swapon /swapfile
+    creates: /swapfile
+
+- name: Turn on the swap file at each boot
+  ansible.posix.mount:
+    src: /swapfile
+    path: none
+    fstype: swap
+    opts: sw
+    state: present

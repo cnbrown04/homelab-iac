@@ -1,0 +1,31 @@
+---
+- name: Check the host
+  ansible.builtin.assert:
+    that:
+      - ansible_facts['architecture'] == "x86_64"
+      - ansible_facts['distribution'] == "Ubuntu"
+    fail_msg: "This role supports Ubuntu on x86_64 only."
+
+# The firewall comes first, so no agent runs without it.
+- name: Limit the network of the agents
+  ansible.builtin.import_tasks: firewall.yml
+
+- name: Create the swap file
+  ansible.builtin.import_tasks: swap.yml
+
+- name: Add the APT repositories and install the packages
+  ansible.builtin.import_tasks: packages.yml
+
+- name: Create the user of the agents
+  ansible.builtin.import_tasks: user.yml
+
+# A check run on a new host has no packages and no user.
+- name: Install the coding agents
+  ansible.builtin.import_tasks: tools.yml
+  when: not (ansible_check_mode and multica_agent_account is changed)
+
+- name: Configure the daemon of Multica
+  ansible.builtin.import_tasks: daemon.yml
+
+- name: Configure the previews
+  ansible.builtin.import_tasks: previews.yml

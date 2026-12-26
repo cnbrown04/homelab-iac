@@ -1,0 +1,63 @@
+---
+# Run this play by hand. No pipeline reaches the VM.
+#
+# The first run after OpenTofu creates the VM: cloud-init gave iac-admin sudo
+# with no password. The play deletes the cloud-init rule. The admin_user role
+# gives iac-admin its own rule.
+- name: Configure daedalus
+  hosts: agent_hosts
+  # The roles use the facts of min and network only. The hardware facts are
+  # the slowest.
+  gather_subset: [min, network]
+  roles:
+    - role: common
+    - role: admin_user
+      tags: [admin_user]
+    - role: owner_user
+      tags: [owner_user]
+    - role: ssh_hardening
+      tags: [security]
+    - role: sysctl_hardening
+      tags: [security]
+    - role: unattended_upgrades
+      tags: [security]
+    - role: reboot_if_needed
+      tags: [security]
+    - role: tailscale
+      tags: [tailscale]
+    - role: docker
+      tags: [docker]
+    - role: multica_agent
+      tags: [multica_agent]
+  tasks:
+    - name: Install the QEMU guest agent
+      ansible.builtin.apt:
+        name: qemu-guest-agent
+        state: present
+      register: daedalus_guest_agent
+
+    # The package has no [Install] section. udev starts the agent when the VM
+    # has the virtio serial port. A check run does not install the package.
+    - name: Start the QEMU guest agent
+      ansible.builtin.systemd_service:
+        name: qemu-guest-agent
+        state: started
+      when: not (ansible_check_mode and daedalus_guest_agent is changed)
+
+    - name: Delete the sudo rule of cloud-init
+      ansible.builtin.file:
+        path: /etc/sudoers.d/90-cloud-init-users
+        state: absent
+      tags: [admin_user]
+
+    # Stop cloud-init from re-adding its unrestricted SSH key on future boots.
+    - name: Disable cloud-init after the first run
+      ansible.builtin.file:
+        path: /etc/cloud/cloud-init.disabled
+        state: touch
+        owner: root
+        group: root
+        mode: "0644"
+        modification_time: preserve
+        access_time: preserve
+      tags: [admin_user]

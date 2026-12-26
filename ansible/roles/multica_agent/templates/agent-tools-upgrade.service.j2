@@ -1,0 +1,12 @@
+# Ansible writes this file.
+[Unit]
+Description=Upgrade the coding agents and the languages
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/apt-get update -qq
+ExecStart=/usr/bin/apt-get install -y -qq --only-upgrade mise caddy
+ExecStart=/usr/sbin/runuser -l {{ multica_agent_user }} -c "mise upgrade --yes && mise prune --yes"
+Environment=DEBIAN_FRONTEND=noninteractive

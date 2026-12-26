@@ -1,0 +1,55 @@
+---
+- name: Create the folder of the APT keys
+  ansible.builtin.file:
+    path: /etc/apt/keyrings
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+
+- name: Download the APT keys
+  ansible.builtin.get_url:
+    url: "{{ item.value.key }}"
+    dest: "/etc/apt/keyrings/{{ item.key }}.asc"
+    checksum: "{{ item.value.checksum }}"
+    owner: root
+    group: root
+    mode: "0644"
+  loop: "{{ multica_agent_repositories | dict2items }}"
+  loop_control:
+    label: "{{ item.key }}"
+
+- name: Configure the APT repositories
+  ansible.builtin.deb822_repository:
+    name: "{{ item.key }}"
+    types: [deb]
+    uris: "{{ item.value.uri }}"
+    suites: "{{ item.value.suite }}"
+    components: [main]
+    signed_by: "/etc/apt/keyrings/{{ item.key }}.asc"
+    state: present
+  loop: "{{ multica_agent_repositories | dict2items }}"
+  loop_control:
+    label: "{{ item.key }}"
+  register: multica_agent_repository
+
+# dbus-user-session, slirp4netns, and uidmap are for the Docker daemon of the
+# agents. bubblewrap is the sandbox of Codex.
+- name: Install the packages
+  ansible.builtin.apt:
+    name:
+      - bubblewrap
+      - build-essential
+      - caddy
+      - dbus-user-session
+      - git
+      - jq
+      - mise
+      - python3-venv
+      - ripgrep
+      - slirp4netns
+      - uidmap
+      - unzip
+    state: present
+    update_cache: "{{ multica_agent_repository is changed }}"
+  when: not (ansible_check_mode and multica_agent_repository is changed)

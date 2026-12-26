@@ -1,0 +1,51 @@
+---
+# The daemon of Multica runs the coding agents. Keep the version equal to the
+# version of the server in typhon-cluster/apps/multica/.
+multica_agent_version: 0.17.4
+# The SHA-256 of the asset multica_linux_amd64.tar.gz of the release.
+multica_agent_checksum: sha256:4183a3b9c33d87f5f4c94748f74ddcbbcd11a8dd7590d1d69102381b8f1bf443
+multica_agent_url: https://multica.buildwithcaleb.com
+
+# The user that runs the agents. It has no sudo.
+multica_agent_user: agent
+multica_agent_uid: 2000
+
+# The agents that run at the same time. The default of Multica is 20, and the VM
+# has 4 GiB of RAM.
+multica_agent_max_tasks: 3
+multica_agent_swap_size: 8G
+
+# The devices on the tailnet reach the web servers of the agents at
+# http://<multica_agent_preview_host>:<port>.
+multica_agent_preview_host: "{{ inventory_hostname }}.vnet.buildwithcaleb.com"
+multica_agent_preview_port: 8099
+# The local API of the daemon. It gives git credentials, so it has no preview.
+multica_agent_health_port: 19514
+
+# mise installs the coding agents and the languages, always in the newest
+# version. A weekly timer upgrades them.
+multica_agent_tools:
+  claude: latest
+  codex: latest
+  opencode: latest
+  node: lts
+  pnpm: latest
+  bun: latest
+  uv: latest
+  go: latest
+  gh: latest
+multica_agent_upgrade_calendar: "Sun *-*-* 02:30:00 America/Chicago"
+
+# The checksums keep a check run idempotent when the vendor publishes the same
+# key again.
+multica_agent_repositories:
+  mise:
+    key: https://mise.jdx.dev/gpg-key.pub
+    checksum: sha256:91c72340c5cc84ae2ba98c1070083feacf789b0a4a3d34b2416147769e475d96
+    uri: https://mise.jdx.dev/deb
+    suite: stable
+  caddy:
+    key: https://dl.cloudsmith.io/public/caddy/stable/gpg.key
+    checksum: sha256:783dfee04b19e851a928cd87b34710213ebbe7628f98d9f34595ab83be578c00
+    uri: https://dl.cloudsmith.io/public/caddy/stable/deb/debian
+    suite: any-version

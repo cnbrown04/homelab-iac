@@ -46,6 +46,10 @@ zfs_nfs_directories:
     owner: "1000"
     group: "1000"
     mode: "0750"
+  - path: /lethe/k8s/multica
+    owner: "1000"
+    group: "1000"
+    mode: "0750"
   - path: /lethe/k8s/karakeep
     owner: "1000"
     group: "1000"

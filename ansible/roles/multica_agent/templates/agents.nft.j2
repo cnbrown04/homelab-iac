@@ -1,0 +1,40 @@
+#!/usr/sbin/nft -f
+# Ansible writes this file. tailscaled keeps its rules in its own tables, so
+# this file changes only the table "agents".
+table inet agents
+delete table inet agents
+
+table inet agents {
+  # The agents must not reach the LAN or the tailnet. The rules use the user ID
+  # of the process. The system services have an ID below 1000. The user of the
+  # agents, and each user in a container of the agents, has a higher ID.
+  chain output {
+    type filter hook output priority filter; policy accept;
+    oifname "lo" accept
+    meta skuid < 1000 accept
+    ct state established,related accept
+    ip daddr { 0.0.0.0/8, 10.0.0.0/8, 100.64.0.0/10, 169.254.0.0/16, 172.16.0.0/12, 192.168.0.0/16, 224.0.0.0/4 } meta skuid >= 1000 counter reject
+    # A device on the LAN can have a public IPv6 address, so the agents use
+    # IPv4 only.
+    meta nfproto ipv6 meta skuid >= 1000 counter reject
+  }
+
+  # The LAN reaches SSH only. The tailnet reaches SSH and the previews.
+  chain input {
+    type filter hook input priority filter; policy drop;
+    iifname "lo" accept
+    ct state established,related accept
+    meta l4proto { icmp, ipv6-icmp } accept
+    tcp dport 22 accept
+    udp dport 41641 accept
+    iifname "tailscale0" tcp dport {{ multica_agent_preview_port }} accept
+    counter drop
+  }
+
+  # Caddy serves each port of 1024 and higher on the tailnet, and sends the
+  # request to the same port on localhost.
+  chain prerouting {
+    type nat hook prerouting priority dstnat; policy accept;
+    iifname "tailscale0" fib daddr type local tcp dport 1024-65535 redirect to :{{ multica_agent_preview_port }}
+  }
+}

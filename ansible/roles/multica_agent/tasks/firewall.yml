@@ -1,0 +1,34 @@
+---
+- name: Install nftables
+  ansible.builtin.apt:
+    name: nftables
+    state: present
+  register: multica_agent_nftables
+
+- name: Write the firewall of the agents
+  ansible.builtin.template:
+    src: agents.nft.j2
+    dest: /etc/nftables-agents.nft
+    owner: root
+    group: root
+    mode: "0644"
+    validate: nft -c -f %s
+  register: multica_agent_firewall
+  when: not (ansible_check_mode and multica_agent_nftables is changed)
+
+- name: Write the service of the firewall
+  ansible.builtin.copy:
+    src: agents-firewall.service
+    dest: /etc/systemd/system/agents-firewall.service
+    owner: root
+    group: root
+    mode: "0644"
+  register: multica_agent_firewall_unit
+
+- name: Start and enable the firewall
+  ansible.builtin.systemd_service:
+    name: agents-firewall
+    enabled: true
+    state: "{{ (multica_agent_firewall is changed or multica_agent_firewall_unit is changed) | ternary('restarted', 'started') }}"
+    daemon_reload: true
+  when: not (ansible_check_mode and multica_agent_firewall_unit is changed)

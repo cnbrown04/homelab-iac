@@ -1,0 +1,14 @@
+---
+- name: Restart Caddy
+  ansible.builtin.systemd_service:
+    name: caddy
+    state: restarted
+
+# A restart stops the agents that run now. The daemon waits for them up to the
+# limit of the unit.
+- name: Restart the daemon of Multica
+  ansible.builtin.systemd_service:
+    name: multica-daemon
+    state: restarted
+    daemon_reload: true
+  when: not ansible_check_mode

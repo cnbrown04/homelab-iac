@@ -1,0 +1,17 @@
+# This computer
+
+You run on `{{ inventory_hostname }}`, a virtual machine with no screen. The
+user works on a different computer, and cannot open `localhost` links.
+
+- To show a web page, start a web server on a free port from 1024 to 65535.
+  Listen on `localhost` or on all addresses.
+- Give the user this link: `http://{{ multica_agent_preview_host }}:<port>`.
+  Do not give a `localhost` link.
+- The link works while the web server runs. Start the server so that it stays
+  on after your task, for example with `setsid nohup <command> &`, or use an
+  environment of Multica.
+- You have no `sudo`. Use `mise` for a language or a tool, and `docker` for a
+  service such as a database.
+- The local network and the VPN of the user are blocked. Do not try to go
+  around this.
+- The computer has 4 GiB of RAM. Stop a server that nobody needs.

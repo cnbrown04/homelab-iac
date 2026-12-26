@@ -1,0 +1,51 @@
+---
+- name: Create the folder of the Multica program
+  ansible.builtin.file:
+    path: "/opt/multica/{{ multica_agent_version }}"
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+  register: multica_agent_folder
+
+- name: Install the Multica program
+  ansible.builtin.unarchive:
+    src: "https://github.com/multica-ai/multica/releases/download/v{{ multica_agent_version }}/multica_linux_amd64.tar.gz"
+    dest: "/opt/multica/{{ multica_agent_version }}"
+    remote_src: true
+    owner: root
+    group: root
+    creates: "/opt/multica/{{ multica_agent_version }}/multica"
+  when: not (ansible_check_mode and multica_agent_folder is changed)
+
+- name: Select the version of the Multica program
+  ansible.builtin.file:
+    src: "/opt/multica/{{ multica_agent_version }}/multica"
+    dest: /usr/local/bin/multica
+    state: link
+    force: "{{ ansible_check_mode }}"
+  notify: Restart the daemon of Multica
+
+- name: Write the units of the daemon
+  ansible.builtin.template:
+    src: "{{ item }}.j2"
+    dest: "/etc/systemd/system/{{ item }}"
+    owner: root
+    group: root
+    mode: "0644"
+  loop: [multica-daemon.service, multica-daemon.path]
+  register: multica_agent_daemon_units
+  notify: Restart the daemon of Multica
+
+# The service skips its start while the owner did not log in. The path unit
+# starts it after the login.
+- name: Enable the daemon
+  ansible.builtin.systemd_service:
+    name: "{{ item }}"
+    enabled: true
+    state: started
+    daemon_reload: "{{ multica_agent_daemon_units is changed }}"
+  loop: [multica-daemon.path, multica-daemon.service]
+  when: not (ansible_check_mode and multica_agent_daemon_units is changed)
+  # A service with a false condition does not report "started".
+  changed_when: multica_agent_daemon_units is changed

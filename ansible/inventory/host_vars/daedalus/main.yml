@@ -1,0 +1,27 @@
+---
+# The VM of the Multica agents on hyperion. The agents run commands of their own
+# choice, so this host holds no secret of the homelab. It has no Wazuh agent,
+# because that needs a way from this VM to argus.
+
+ssh_hardening_allow_users:
+  - caleb
+  - iac-admin
+
+# The devices of the owner reach the web servers of the agents on the tailnet.
+# The policy gives tag:agents no way to a different node.
+tailscale_login_server: https://vpn.buildwithcaleb.com
+tailscale_tags:
+  - tag:agents
+
+# The user agent runs its own Docker daemon, without root.
+docker_rootful: false
+docker_packages:
+  - containerd.io
+  - docker-buildx-plugin
+  - docker-ce
+  - docker-ce-cli
+  - docker-ce-rootless-extras
+  - docker-compose-plugin
+
+# The weekly check for a necessary reboot. See the role reboot_if_needed.
+reboot_if_needed_calendar: "Sun *-*-* 03:40:00 America/Chicago"

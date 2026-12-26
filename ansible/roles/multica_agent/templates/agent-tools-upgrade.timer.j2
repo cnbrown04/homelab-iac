@@ -1,0 +1,10 @@
+# Ansible writes this file.
+[Unit]
+Description=Upgrade the coding agents each week
+
+[Timer]
+OnCalendar={{ multica_agent_upgrade_calendar }}
+Persistent=true
+
+[Install]
+WantedBy=timers.target

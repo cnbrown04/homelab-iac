@@ -56,7 +56,20 @@
     name: docker
     enabled: true
     state: started
-  when: not (ansible_check_mode and docker_repository is changed)
+  when:
+    - docker_rootful | bool
+    - not (ansible_check_mode and docker_repository is changed)
+
+# The package starts the daemon at the install.
+- name: Stop and disable the Docker daemon of the host
+  ansible.builtin.systemd_service:
+    name: "{{ item }}"
+    enabled: false
+    state: stopped
+  loop: [docker.socket, docker.service]
+  when:
+    - not (docker_rootful | bool)
+    - not (ansible_check_mode and docker_repository is changed)
 
 # A check run does not install Docker, so the group does not exist yet. A new
 # group takes effect at the next login of the user.

@@ -1,0 +1,10 @@
+# Ansible writes this file.
+[settings]
+# The agents already run the code of their repositories, so mise can read the
+# settings of a repository with no question.
+trusted_config_paths = ["/home/{{ multica_agent_user }}"]
+
+[tools]
+{% for tool, version in multica_agent_tools.items() %}
+{{ tool }} = "{{ version }}"
+{% endfor %}

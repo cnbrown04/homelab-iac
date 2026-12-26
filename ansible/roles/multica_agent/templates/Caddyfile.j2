@@ -1,0 +1,27 @@
+# Ansible writes this file. Caddy shows the web servers of the agents to the
+# tailnet. The firewall sends each TCP port of 1024 and higher to this one, and
+# the Host header has the port that the browser asked for.
+{
+	admin off
+	auto_https off
+	persist_config off
+}
+
+http://:{{ multica_agent_preview_port }} {
+	# {{ multica_agent_health_port }} is the local API of the daemon of Multica.
+	@refused {
+		vars_regexp {http.request.port} ^(|80|443|{{ multica_agent_preview_port }}|{{ multica_agent_health_port }})$
+	}
+	respond @refused "This port has no preview." 403
+
+	# A development server accepts only requests for localhost.
+	reverse_proxy localhost:{http.request.port} {
+		header_up Host localhost:{http.request.port}
+		header_up Origin "^https?://{{ multica_agent_preview_host | regex_escape }}" "http://localhost"
+		header_down Location "^https?://(localhost|127\.0\.0\.1):" "http://{{ multica_agent_preview_host }}:"
+	}
+
+	handle_errors {
+		respond "No web server answers on port {http.request.port} of {{ inventory_hostname }}." 502
+	}
+}

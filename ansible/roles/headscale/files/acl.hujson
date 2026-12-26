@@ -9,6 +9,7 @@
     "tag:nas": [],
     "tag:siem": [],
     "tag:hermes": [],
+    "tag:agents": [],
   },
 
   // Headscale approves these routes when a node with the tag advertises them.
@@ -20,6 +21,8 @@
     },
   },
 
+  // tag:agents is in no "src" below. So the agents on daedalus open no
+  // connection to the tailnet, but the devices of the owner reach daedalus.
   "grants": [
     // The devices of the owner get to every node on every port.
     {

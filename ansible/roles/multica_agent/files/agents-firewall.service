@@ -1,0 +1,17 @@
+# Ansible writes this file. The firewall starts before the network, so an agent
+# has no moment without it.
+[Unit]
+Description=Firewall of the coding agents
+DefaultDependencies=no
+Before=network-pre.target shutdown.target
+Wants=network-pre.target
+Conflicts=shutdown.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/sbin/nft -f /etc/nftables-agents.nft
+ExecStop=/usr/sbin/nft delete table inet agents
+
+[Install]
+WantedBy=sysinit.target

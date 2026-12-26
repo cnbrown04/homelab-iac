@@ -15,3 +15,5 @@
   ansible.builtin.import_playbook: mnemosyne.yml
 - name: Configure the SIEM server
   ansible.builtin.import_playbook: argus.yml
+- name: Configure the VM of the Multica agents
+  ansible.builtin.import_playbook: daedalus.yml

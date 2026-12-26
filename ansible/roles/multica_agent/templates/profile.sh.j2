@@ -1,0 +1,6 @@
+# Ansible writes this file. It is only for the user {{ multica_agent_user }}.
+if [ "$(id -u)" = "{{ multica_agent_uid }}" ]; then
+  set -a
+  . /etc/multica-agent.env
+  set +a
+fi

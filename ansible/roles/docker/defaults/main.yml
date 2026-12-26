@@ -20,3 +20,7 @@ docker_packages:
 # These users get the group docker, so they run docker with no sudo. The
 # group gives root access to the host.
 docker_users: []
+
+# The Docker daemon of the host, which runs as root. With false, the role
+# installs the packages only, for a daemon that runs as a normal user.
+docker_rootful: true

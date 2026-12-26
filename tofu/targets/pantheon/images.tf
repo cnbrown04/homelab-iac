@@ -72,7 +72,7 @@ resource "proxmox_download_file" "debian" {
 # so cloud-init cannot set the static IP.
 locals {
   ubuntu_image = "20260926"
-  ubuntu_nodes = ["tartarus"]
+  ubuntu_nodes = ["hyperion", "tartarus"]
 }
 
 resource "proxmox_download_file" "ubuntu" {
