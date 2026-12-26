@@ -45,7 +45,7 @@ spec:
       containers:
         - name: silo
           # Silo has no release yet. Each build of main has the tag build-N.
-          image: ghcr.io/silo-server/silo-server:build-3873
+          image: ghcr.io/silo-server/silo-server:build-3874
           # The entrypoint of the image needs root, and starts its own
           # Postgres and Redis. The program silo needs neither.
           command: [silo]
