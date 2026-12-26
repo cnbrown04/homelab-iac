@@ -47,7 +47,7 @@ GUESTS=(
   "gaia|typhon-w-5|talos|515|"
   "hyperion|typhon-w-3|talos|513|"
   "hyperion|typhon-w-4|talos|514|"
-  "hyperion|daedalus|ubuntu-linux|300|Claude Code:claude-ai,Codex:openai,OpenCode:opencode"
+  "hyperion|daedalus|ubuntu-linux|300|Claude Code:claude-ai,Codex:openai,OpenCode:opencode,Antigravity:google"
   "tartarus|argus|ubuntu-linux|400|Wazuh:wazuh"
   "atlas|Home Assistant|home-assistant|100|"
 )

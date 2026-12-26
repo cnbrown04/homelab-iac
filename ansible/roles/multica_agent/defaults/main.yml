@@ -28,6 +28,7 @@ multica_agent_tools:
   claude: latest
   codex: latest
   opencode: latest
+  agy: latest
   node: lts
   pnpm: latest
   bun: latest

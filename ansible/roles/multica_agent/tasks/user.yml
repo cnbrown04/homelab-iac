@@ -36,6 +36,7 @@
         - .config
         - .config/mise
         - .config/opencode
+        - .gemini
         - .multica
 
     - name: Write the instructions for each agent
@@ -49,6 +50,7 @@
         - .claude/CLAUDE.md
         - .codex/AGENTS.md
         - .config/opencode/AGENTS.md
+        - .gemini/AGENTS.md
 
     - name: Trust the host key of a new git server at the first use
       ansible.builtin.copy:

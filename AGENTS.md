@@ -628,15 +628,15 @@ the cluster.
 
 ### The agent server `daedalus`
 
-- `daedalus` runs Claude Code, Codex, and OpenCode for Multica, with 4 vCPU,
-  4 GiB of RAM, and 8 GiB of swap. The owner chose `hyperion` for it on
+- `daedalus` runs Claude Code, Codex, OpenCode, and Antigravity for Multica, with
+  4 vCPU, 4 GiB of RAM, and 8 GiB of swap. The owner chose `hyperion` for it on
   25 December 2026, and accepts that the RAM of `hyperion` is overcommitted.
 - The role `multica_agent` configures it. The user `agent` (2000) runs the
   daemon `multica-daemon` and each agent. It has no sudo. To become this user,
   run `sudo -iu agent` as `caleb`.
 - The owner logs in by hand, one time for each: `multica login --remote`,
-  `claude`, `codex login --device-auth`, and `opencode auth login`. A new VM
-  needs these logins again. The VM has no backup.
+  `claude auth login`, `codex login --device-auth`, `opencode auth login`, and
+  `agy login --no-browser`. A new VM needs these logins again. The VM has no backup.
 - An agent runs each command with no question. So the VM holds no secret of the
   homelab. The firewall (`agents-firewall`) blocks the LAN, the tailnet, and
   IPv6 for each user with an ID of 1000 or higher. `tag:agents` is the source of
