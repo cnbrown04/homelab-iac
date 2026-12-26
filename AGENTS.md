@@ -334,7 +334,9 @@ the cluster.
     them. The panel calls Wings at `http://10.0.1.20:8080`. Wings calls the panel
     at its public name.
   - The browser of a user reaches Wings through the panel
-    (`APP_ENABLE_WINGS_PROXY`), so Wings has no public name.
+    (`APP_ENABLE_WINGS_PROXY`), so Wings has no public name. The node needs the
+    public URL `https://games.buildwithcaleb.com/wings-proxy/<UUID of the node>`.
+    Without it, the browser calls the LAN address, and the console does not load.
   - The panel and Wings must have the same version. Change the image in
     `panel.yaml` with `calagopus_wings_version` and `calagopus_wings_checksum` in
     the role `calagopus_wings`. Then run the playbook of `dionysus`. Do not
@@ -1113,6 +1115,12 @@ mise run plan:pantheon
   WireGuard site. The server saves the new key only, so the address does not
   change. The `PublicKey` in the config is the key of the site, not of Gerbil.
   Take the private key only.
+- A blueprint does not send the allowed IP of a basic WireGuard site to Gerbil
+  (Pangolin 1.28). So the first target of a new site gives "no route to host".
+  Gerbil reads the allowed IPs at its start. Until then, set the IP by hand:
+  `sudo docker exec gerbil wg set wg0 peer <public key> allowed-ips <address>/32`.
+- A blueprint finds a site by its identifier, not its name. Pangolin gives a new
+  site a random identifier. Change it in the UI before the first apply.
 - Color codes in Ansible output break `grep` in a workflow. Turn off color.
 - The repository is public, so each pipeline log is public. GitHub does not
   mask a value that SOPS decrypts. If a task writes a SOPS value to a file,
