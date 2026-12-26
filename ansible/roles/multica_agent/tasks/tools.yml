@@ -43,3 +43,12 @@
     state: started
     daemon_reload: "{{ multica_agent_upgrade_units is changed }}"
   when: not (ansible_check_mode and multica_agent_upgrade_units is changed)
+
+- name: Install the CLI of Gitea
+  ansible.builtin.get_url:
+    url: "https://gitea.com/gitea/cli/releases/download/v{{ multica_agent_gt_version }}/gitea-cli-{{ multica_agent_gt_version }}-linux-amd64"
+    dest: /usr/local/bin/gt
+    checksum: "{{ multica_agent_gt_checksum }}"
+    owner: root
+    group: root
+    mode: "0755"

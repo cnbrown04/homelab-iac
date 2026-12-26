@@ -50,3 +50,8 @@ multica_agent_repositories:
     checksum: sha256:783dfee04b19e851a928cd87b34710213ebbe7628f98d9f34595ab83be578c00
     uri: https://dl.cloudsmith.io/public/caddy/stable/deb/debian
     suite: any-version
+
+# gt, the CLI of Gitea. mise does not have it.
+multica_agent_gt_version: 2.3.0
+# The SHA-256 of the asset gitea-cli-<version>-linux-amd64 of the release.
+multica_agent_gt_checksum: sha256:b0d151bd85c26b95b779acc18d898fd62558ddc30dcdc7053222c29a29f9c884

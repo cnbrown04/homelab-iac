@@ -635,8 +635,11 @@ the cluster.
   daemon `multica-daemon` and each agent. It has no sudo. To become this user,
   run `sudo -iu agent` as `caleb`.
 - The owner logs in by hand, one time for each: `multica login --remote`,
-  `claude auth login`, `codex login --device-auth`, `opencode auth login`, and
-  `agy login --no-browser`. A new VM needs these logins again. The VM has no backup.
+  `claude auth login`, `codex login --device-auth`, `opencode auth login`,
+  `agy login --no-browser`, and `gh auth login`. `gt` (Gitea) needs no token. It
+  signs with the SSH key: `gt auth login --host git.buildwithcaleb.com --ssh-key
+  ~/.ssh/id_ed25519 --credential-store file`. A new VM needs these logins again.
+  The VM has no backup.
 - An agent runs each command with no question. So the VM holds no secret of the
   homelab. The firewall (`agents-firewall`) blocks the LAN, the tailnet, and
   IPv6 for each user with an ID of 1000 or higher. `tag:agents` is the source of
