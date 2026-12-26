@@ -1,0 +1,88 @@
+# Daily backup of Multica: dumps the Postgres database with pg_dump and copies
+# the uploaded files into /lethe/k8s/multica/Backups on gaia.
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: multica-backup
+spec:
+  schedule: "45 2 * * *"
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 2
+  failedJobsHistoryLimit: 2
+  jobTemplate:
+    spec:
+      activeDeadlineSeconds: 600
+      template:
+        metadata:
+          labels:
+            app: multica-backup
+        spec:
+          restartPolicy: OnFailure
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 1000
+            runAsGroup: 1000
+            seccompProfile:
+              type: RuntimeDefault
+          containers:
+            - name: backup
+              image: docker.io/pgvector/pgvector:1.0.0-pg17-trixie
+              command:
+                - /bin/sh
+                - -eu
+                - -c
+                - |
+                  rm -rf /backups/Backups/staging
+                  mkdir -p /backups/Backups/staging/uploads
+                  pg_dump --format=custom --no-owner -f /tmp/multica.dump
+                  cp /tmp/multica.dump /backups/Backups/staging/multica.dump
+                  rm -f /tmp/multica.dump
+                  cp -r /uploads/. /backups/Backups/staging/uploads/
+                  rm -rf /backups/Backups/previous
+                  if [ -d /backups/Backups/current ]; then
+                    mv /backups/Backups/current /backups/Backups/previous
+                  fi
+                  mv /backups/Backups/staging /backups/Backups/current
+                  rm -rf /backups/Backups/previous
+                  echo "Backed up the Postgres and the uploads of Multica."
+              env:
+                - name: PGHOST
+                  value: postgres
+                - name: PGPORT
+                  value: "5432"
+                - name: PGUSER
+                  value: multica
+                - name: PGDATABASE
+                  value: multica
+                - name: PGPASSWORD
+                  valueFrom:
+                    secretKeyRef:
+                      name: multica-postgres
+                      key: POSTGRES_PASSWORD
+              securityContext:
+                allowPrivilegeEscalation: false
+                capabilities:
+                  drop: [ALL]
+              resources:
+                requests:
+                  cpu: 50m
+                  memory: 128Mi
+                limits:
+                  memory: 512Mi
+              volumeMounts:
+                - name: uploads
+                  mountPath: /uploads
+                  readOnly: true
+                - name: backups
+                  mountPath: /backups
+                - name: tmp
+                  mountPath: /tmp
+          volumes:
+            - name: uploads
+              persistentVolumeClaim:
+                claimName: uploads
+            - name: backups
+              persistentVolumeClaim:
+                claimName: backups
+            - name: tmp
+              emptyDir: {}

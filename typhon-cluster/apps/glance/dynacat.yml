@@ -995,6 +995,10 @@ pages:
                 url: https://sure.buildwithcaleb.com
                 check-url: http://sure.sure.svc.cluster.local/up
                 icon: sh:sure-finance
+              - title: Multica
+                url: https://multica.buildwithcaleb.com
+                check-url: http://backend.multica.svc.cluster.local:8080/readyz
+                icon: https://cdn.jsdelivr.net/gh/multica-ai/multica@v0.17.4/apps/web/public/favicon.svg
               - title: Patchbay
                 url: https://patchbay.buildwithcaleb.com
                 check-url: http://patchbay.patchbay.svc.cluster.local/healthz
@@ -1153,6 +1157,7 @@ pages:
               - moby/buildkit
               - karakeep-app/karakeep
               - we-promise/sure
+              - multica-ai/multica
               - siderolabs/talos
               - fosrl/pangolin
               - juanfont/headscale

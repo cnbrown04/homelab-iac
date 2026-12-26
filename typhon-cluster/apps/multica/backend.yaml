@@ -1,0 +1,121 @@
+# The backend of Multica (Go): the API, the WebSockets, and the task queue. The
+# agents do not run here. The daemon on the VM daedalus connects to it and runs
+# them. The backend applies the migrations at each start.
+#
+# scripts/multica-image.sh builds the image, with the login of Pocket ID.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: backend
+  # The widget of glance-k8s shows each Deployment with glance/name.
+  annotations:
+    glance/name: Multica
+    glance/icon: https://cdn.jsdelivr.net/gh/multica-ai/multica@v0.17.4/apps/web/public/favicon.svg
+spec:
+  replicas: 1
+  # A local-path volume allows one pod only.
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: backend
+  template:
+    metadata:
+      labels:
+        app: backend
+    spec:
+      enableServiceLinks: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: backend
+          image: git.buildwithcaleb.com/caleb/multica-backend:0.17.4@sha256:78e45e8cccea1a559da832ca015303586330c406f4e082e7e3f6f1128958e9c9
+          env:
+            - name: APP_ENV
+              value: production
+            - name: PORT
+              value: "8080"
+            - name: MULTICA_APP_URL
+              value: https://multica.buildwithcaleb.com
+            - name: MULTICA_PUBLIC_URL
+              value: https://multica.buildwithcaleb.com
+            - name: FRONTEND_ORIGIN
+              value: https://multica.buildwithcaleb.com
+            - name: CORS_ALLOWED_ORIGINS
+              value: https://multica.buildwithcaleb.com
+            # The Gateway sends the requests, from an address of a pod.
+            - name: MULTICA_TRUSTED_PROXIES
+              value: 10.244.0.0/16
+            # The Pocket ID client "multica". The patch of our image sends the
+            # Google login to Pocket ID, so the names of the variables stay.
+            - name: GOOGLE_CLIENT_ID
+              value: multica
+            - name: GOOGLE_REDIRECT_URI
+              value: https://multica.buildwithcaleb.com/auth/callback
+            # Gitea in Settings, Integrations.
+            - name: MULTICA_VCS_INTEGRATION_ENABLED
+              value: "true"
+            - name: DO_NOT_TRACK
+              value: "1"
+          # multica.sops.yaml gives DATABASE_URL, JWT_SECRET,
+          # GOOGLE_CLIENT_SECRET, MULTICA_VCS_SECRET_KEY, ALLOWED_EMAILS, and
+          # ACCESS_ALLOWED_EMAILS. Only these emails can make an account.
+          envFrom:
+            - secretRef:
+                name: multica
+          ports:
+            - name: http
+              containerPort: 8080
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: [ALL]
+          # A new version can migrate the database for some minutes.
+          startupProbe:
+            httpGet:
+              path: /health
+              port: http
+            failureThreshold: 60
+            periodSeconds: 10
+          readinessProbe:
+            httpGet:
+              path: /readyz
+              port: http
+            timeoutSeconds: 5
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: http
+            periodSeconds: 30
+            timeoutSeconds: 5
+            failureThreshold: 5
+          resources:
+            requests:
+              cpu: 50m
+              memory: 128Mi
+            limits:
+              memory: 768Mi
+          volumeMounts:
+            - name: uploads
+              mountPath: /app/data/uploads
+      volumes:
+        - name: uploads
+          persistentVolumeClaim:
+            claimName: uploads
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: backend
+spec:
+  selector:
+    app: backend
+  ports:
+    - name: http
+      port: 8080
+      targetPort: http

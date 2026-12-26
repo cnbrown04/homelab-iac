@@ -12,6 +12,7 @@ resources:
   - jackett
   - jellyfin
   - karakeep
+  - multica
   - patchbay
   - prowlarr
   - qbittorrent

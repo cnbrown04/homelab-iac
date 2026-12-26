@@ -180,6 +180,14 @@ spec:
         - ports:
             - port: "3000"
               protocol: TCP
+    - toEndpoints:
+        - matchLabels:
+            io.kubernetes.pod.namespace: multica
+            app: backend
+      toPorts:
+        - ports:
+            - port: "8080"
+              protocol: TCP
     # Proxmox API checks on atlas, gaia, hyperion, tartarus, and theia.
     - toCIDR:
         - 10.0.1.101/32

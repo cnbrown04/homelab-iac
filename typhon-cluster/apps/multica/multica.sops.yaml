@@ -1,0 +1,71 @@
+# The secrets of Multica. JWT_SECRET signs the sessions. MULTICA_VCS_SECRET_KEY
+# encrypts the Gitea tokens in the database. GOOGLE_CLIENT_SECRET is the secret
+# of the Pocket ID client "multica".
+apiVersion: v1
+kind: Secret
+metadata:
+    name: multica
+type: Opaque
+stringData:
+    DATABASE_URL: ENC[AES256_GCM,data:S7qBFO+Hv1lr2vuehQceDXKUZGgcjdSh5t4GXRhN5GuV8aUMACBvZOcvKLduIP9TsimkWY1+uXK2pSDjivA+zE2jS0kiJskaVrkmwiYI2viidpG3qL/dI+gsNu8esNMVln1q12NMwnPy,iv:9ehe491iL5NaAScxsHPvF5r9PZQEB8A7aXYSx7F4B1g=,tag:LdPf2rDPVs7rfPvhtb2i6w==,type:str]
+    JWT_SECRET: ENC[AES256_GCM,data:qj0GhS7NFm7DQMr/kjGATe9VQgpxACB5a8Q56rxGYspJvpKqBsddE8Th16Ni+L+6nlfSlz7PuQkfeXzU+n1DGg==,iv:axRe/hs9Vaj0fFfSNQhCSL1+KnOYhwV/7+CJ4Dew8tU=,tag:BjSWk2VEos3S9a39HvYitw==,type:str]
+    MULTICA_VCS_SECRET_KEY: ENC[AES256_GCM,data:QUWwM08coX18jVPejqzvTGv6LNAntiMUQcG/DiYMO0+k57hjy3d8dbuUcrY=,iv:ghxBZJ2nKiXjZslinF4xTyyiO03KJlCftAsW4yx5+88=,tag:PoV9xPlasSmAjzpC+HyI3w==,type:str]
+    GOOGLE_CLIENT_SECRET: ENC[AES256_GCM,data:okeQwYbh7Wp6nSU=,iv:x1QqMZohvjoX4wbw/w5l67nBVXGQ1uIjLQdzdTy1m5g=,tag:JJGPK5V0Daq+jXiS4+vrBg==,type:str]
+    ALLOWED_EMAILS: ENC[AES256_GCM,data:AF8G6y6fFxPgWap0E8M30A==,iv:E2pzrXtOwysfFqLZ26EYujBHqS+3QrLUNXl3ODQTa/M=,tag:zq4vaw4Ll3bbIjN081Fn1A==,type:str]
+    ACCESS_ALLOWED_EMAILS: ENC[AES256_GCM,data:i60tTBoCOHURuaRe8GzUNw==,iv:3vyjt481Bf2vkNB4sSf+B+42Yl7cNqa9/1shlveYYxg=,tag:EjLZyrXdq1rslYMFJIRVxg==,type:str]
+sops:
+    age:
+        - enc: |
+            -----BEGIN AGE ENCRYPTED FILE-----
+            YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBmSXRiNXhmSE9XVzN6Yys2
+            ZHpxdE5hYk1hSW5yVTltTUpGTTlyYjVPc3lrCmxsOVBycHphQXVEMEhxbEZlYzlE
+            YWUwczFpZnpwVW5TQ1FyNnBqT2R2THMKLS0tIGpVWS9DaFMwSXcrWVFna28wNXpK
+            MkczM1JYQk44R2RnUGZoVGRsWEpQRDQKAaTTYQ4Eq9MwHa8wnf+5Kbb5xW8/kX0h
+            5a5bHE78W/bjNrUEGWDoMMw56wyLCnvVKQVGcQX1uyjOeF1+u27Amw==
+            -----END AGE ENCRYPTED FILE-----
+          recipient: age1dj7cjpt7nmnm89sn5e6evshkkc6zacga8eazkce5eww789clw9jq5tlp4d
+        - enc: |
+            -----BEGIN AGE ENCRYPTED FILE-----
+            YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBRbTVQVUozeGFFQlQ2L0VW
+            cUora09GQ1YvUDRoaTZwbmsyZFRzaWozOVcwCmhqNVl5MWk1QlRjYXhZcjZNRWJN
+            V2pJN25WaDdGZjM1ekdOTlo3ZlRZaEUKLS0tIDhNbmRaMEN0TVp4N1JrU3duc3BL
+            OGhxME4wZlF0cXpJS3lpM1JmL1hrOU0KE7weTwTN44Nlh4tmW6T51tMYuDSTNxM1
+            7pFAu2rMjJylpsYmICBZYQJTcMDXSSJ3eK9VvAJ9mFsoUcZwOogxEQ==
+            -----END AGE ENCRYPTED FILE-----
+          recipient: age1zzl2a35end05nnw7ajecjyk3zz46azqjnhq09h63k9yjhznua3yqvqmcwk
+    encrypted_regex: ^(data|stringData)$
+    lastmodified: "2026-12-26T03:26:54Z"
+    mac: ENC[AES256_GCM,data:YtCCut3fFyirqWwT3ZeyNTrhHxSZynN0pqcdSfy5+vHcbtUTKxxzWfp3QTHpG/AllInIu16S1GZhPx7Fvr33ab750QiSTvK9Ns4/NlgvDExbtdpAOH9LRW+nAmrlsDcqI2F24Aiq6BsrcoYEu016CPKNWOH8BWwh8csvR4RLZ7Q=,iv:cSvdag3RaIOuwqu3WbNoYhUCaDFlGIIxr0NxLRQzdUY=,tag:bO1cea9gcEOEZRpxckcdkw==,type:str]
+    version: 3.13.3
+---
+apiVersion: v1
+kind: Secret
+metadata:
+    name: multica-postgres
+type: Opaque
+stringData:
+    POSTGRES_PASSWORD: ENC[AES256_GCM,data:ZrJmcB7YMMfifx+2ZHmycXVx/yIVqbVZKiNMzP1JCp+ibhvMcx9F9DiNC6XbYp9B,iv:CbARXUzTazsUBtD+yRcPoTDiNFtCLx4QiJc/QIY5/58=,tag:e9IwY0hSOKluaVKR1cAFlg==,type:str]
+sops:
+    age:
+        - enc: |
+            -----BEGIN AGE ENCRYPTED FILE-----
+            YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBmSXRiNXhmSE9XVzN6Yys2
+            ZHpxdE5hYk1hSW5yVTltTUpGTTlyYjVPc3lrCmxsOVBycHphQXVEMEhxbEZlYzlE
+            YWUwczFpZnpwVW5TQ1FyNnBqT2R2THMKLS0tIGpVWS9DaFMwSXcrWVFna28wNXpK
+            MkczM1JYQk44R2RnUGZoVGRsWEpQRDQKAaTTYQ4Eq9MwHa8wnf+5Kbb5xW8/kX0h
+            5a5bHE78W/bjNrUEGWDoMMw56wyLCnvVKQVGcQX1uyjOeF1+u27Amw==
+            -----END AGE ENCRYPTED FILE-----
+          recipient: age1dj7cjpt7nmnm89sn5e6evshkkc6zacga8eazkce5eww789clw9jq5tlp4d
+        - enc: |
+            -----BEGIN AGE ENCRYPTED FILE-----
+            YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBRbTVQVUozeGFFQlQ2L0VW
+            cUora09GQ1YvUDRoaTZwbmsyZFRzaWozOVcwCmhqNVl5MWk1QlRjYXhZcjZNRWJN
+            V2pJN25WaDdGZjM1ekdOTlo3ZlRZaEUKLS0tIDhNbmRaMEN0TVp4N1JrU3duc3BL
+            OGhxME4wZlF0cXpJS3lpM1JmL1hrOU0KE7weTwTN44Nlh4tmW6T51tMYuDSTNxM1
+            7pFAu2rMjJylpsYmICBZYQJTcMDXSSJ3eK9VvAJ9mFsoUcZwOogxEQ==
+            -----END AGE ENCRYPTED FILE-----
+          recipient: age1zzl2a35end05nnw7ajecjyk3zz46azqjnhq09h63k9yjhznua3yqvqmcwk
+    encrypted_regex: ^(data|stringData)$
+    lastmodified: "2026-12-26T03:26:54Z"
+    mac: ENC[AES256_GCM,data:YtCCut3fFyirqWwT3ZeyNTrhHxSZynN0pqcdSfy5+vHcbtUTKxxzWfp3QTHpG/AllInIu16S1GZhPx7Fvr33ab750QiSTvK9Ns4/NlgvDExbtdpAOH9LRW+nAmrlsDcqI2F24Aiq6BsrcoYEu016CPKNWOH8BWwh8csvR4RLZ7Q=,iv:cSvdag3RaIOuwqu3WbNoYhUCaDFlGIIxr0NxLRQzdUY=,tag:bO1cea9gcEOEZRpxckcdkw==,type:str]
+    version: 3.13.3

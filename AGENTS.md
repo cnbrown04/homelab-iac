@@ -130,6 +130,7 @@ Always refer to a machine by its hostname, not by its provider.
 | `hermes` | Public VPS, Ubuntu 24.04. The owner has a noVNC console in vPanel. | `192.255.220.7` (public) | `tag:hermes`, Wazuh only |
 | `mnemosyne` | File server VM on `gaia` (VMID `200`), Debian 13. Runs Samba and OpenCloud. | `10.0.1.16` | MagicDNS |
 | `argus` | SIEM VM on `tartarus` (VMID `400`), Ubuntu 24.04. Runs Wazuh. | `10.0.1.18` | MagicDNS |
+| `daedalus` | VM of the coding agents on `hyperion` (VMID `300`), Ubuntu 24.04. Runs the daemon of Multica. | `10.0.1.19` | MagicDNS |
 
 `theia` and `hyperion` have Intel AMT (Standard Manageability, no KVM), for
 power control only. The web UI is at `https://10.0.1.221:16993` (`theia`) and
@@ -300,6 +301,27 @@ the cluster.
     the image.
   - Karakeep runs the migration, the web app, and the workers in one pod, with
     Meilisearch and Chrome in their own pods.
+- Multica is at `multica.buildwithcaleb.com`, with no Pangolin login. It gives
+  tasks to coding agents. The owner chose it on 25 December 2026.
+  - The agents do not run in `typhon`. The daemon on the VM `daedalus` runs
+    them, and connects to Multica as a browser does.
+  - Multica has no OIDC login. Our two images have a patch
+    (`scripts/multica.patch`) that sends the Google login to Pocket ID. So the
+    variables have the names `GOOGLE_*`. The Pocket ID client is `multica`, with
+    PKCE off. The callback URL is
+    `https://multica.buildwithcaleb.com/auth/callback`.
+  - `ALLOWED_EMAILS` in `multica.sops.yaml` holds the only email that can log
+    in. When Pocket ID is down, ask for a login code by email. No email goes out,
+    but the backend writes the code to its log
+    (`kubectl -n multica logs deploy/backend`).
+  - To upgrade: run `scripts/multica-image.sh <version> --push`, then
+    `gh workflow run images.yml`. Then change `multica_agent_version` and
+    `multica_agent_checksum` in the role `multica_agent`, and run the playbook
+    of `daedalus`. Renovate does not bump Multica.
+  - The Gateway sends `/ws` and `/api/daemon/ws` to the backend, because the web
+    app cannot forward a WebSocket.
+  - Postgres (with pgvector) and the uploads are on `local-path`. A daily
+    CronJob copies them to `/lethe/k8s/multica/Backups`.
 - Gitea is at `git.buildwithcaleb.com`, with no Pangolin login. It holds
   private repositories and pull mirrors of GitHub. GitHub stays the source of
   `homelab-iac`. The owner chose this on 22 December 2026.
@@ -604,6 +626,34 @@ the cluster.
     down.
 - Run its playbook by hand. No pipeline reaches it.
 
+### The agent server `daedalus`
+
+- `daedalus` runs Claude Code, Codex, and OpenCode for Multica, with 4 vCPU,
+  4 GiB of RAM, and 8 GiB of swap. The owner chose `hyperion` for it on
+  25 December 2026, and accepts that the RAM of `hyperion` is overcommitted.
+- The role `multica_agent` configures it. The user `agent` (2000) runs the
+  daemon `multica-daemon` and each agent. It has no sudo. To become this user,
+  run `sudo -iu agent` as `caleb`.
+- The owner logs in by hand, one time for each: `multica login --remote`,
+  `claude`, `codex login --device-auth`, and `opencode auth login`. A new VM
+  needs these logins again. The VM has no backup.
+- An agent runs each command with no question. So the VM holds no secret of the
+  homelab. The firewall (`agents-firewall`) blocks the LAN, the tailnet, and
+  IPv6 for each user with an ID of 1000 or higher. `tag:agents` is the source of
+  no grant. Ask the owner before you give the agents more.
+- It has no Wazuh agent, because that needs a way from this VM to `argus`.
+- The web servers of the agents are at
+  `http://daedalus.vnet.buildwithcaleb.com:<port>`, on the tailnet only. The
+  firewall sends each port from 1024 to Caddy, and Caddy sends the request to
+  the same port on `localhost`. Port `19514` is refused, because the daemon
+  gives git credentials there.
+- The previews use HTTP on purpose. The browser then does not send the secure
+  cookies of `buildwithcaleb.com` to a page of an agent.
+- `agent` runs Docker without root. mise installs the agents and the
+  languages, and `agent-tools-upgrade.timer` upgrades them each Sunday at
+  02:30 CT.
+- Run its playbook by hand. No pipeline reaches it.
+
 ### The UPS of `pantheon`
 
 - The Eaton 5PX 1500 supplies the four nodes of `pantheon`. `atlas` is in a
@@ -767,7 +817,7 @@ tofu/modules/{vm,lxc}/      # one guest each
 tofu/targets/{atlas,pantheon}/  # one root and one state each; guests are data in vms.tf and containers.tf
 tofu/targets/asphodel/      # the PlanetScale Postgres asphodel; databases are data in databases.tf
 ansible/inventory/          # hosts.yml, group_vars/{all,proxmox_nodes}, host_vars/hermes
-ansible/playbooks/          # site, hermes, headscale, hermes_tailnet, pangolin_resources, stacks, proxmox_nodes, proxmox_bootstrap, mnemosyne, argus, vm_retire
+ansible/playbooks/          # site, hermes, headscale, hermes_tailnet, pangolin_resources, stacks, proxmox_nodes, proxmox_bootstrap, mnemosyne, argus, daedalus, vm_retire
 ansible/roles/              # one job each
 ansible/stacks/             # Compose files
 secrets/tofu.sops.yaml      # R2 keys, state passphrase, Proxmox API tokens, PlanetScale service token
@@ -776,6 +826,7 @@ scripts/vps-harden.sh       # the first bootstrap of a new VPS
 scripts/vm-rebuild.sh       # destroys a VM of pantheon and makes it again
 scripts/readme-services.sh  # makes the service map of README.md
 scripts/images-update.sh    # finds new versions of our own images for typhon
+scripts/multica-image.sh    # builds the images of Multica with scripts/multica.patch
 .github/workflows/          # ansible-hermes, tofu, tofu-target, typhon, lint, tailnet-check, readme-services, images
 typhon-cluster/talos/       # talconfig.yaml, talsecret.sops.yaml; clusterconfig/ is ignored
 typhon-cluster/flux/        # the entry point of Flux; the order of the Kustomizations

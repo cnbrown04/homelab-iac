@@ -47,6 +47,7 @@ GUESTS=(
   "gaia|typhon-w-5|talos|515|"
   "hyperion|typhon-w-3|talos|513|"
   "hyperion|typhon-w-4|talos|514|"
+  "hyperion|daedalus|ubuntu-linux|300|Claude Code:claude-ai,Codex:openai,OpenCode:opencode"
   "tartarus|argus|ubuntu-linux|400|Wazuh:wazuh"
   "atlas|Home Assistant|home-assistant|100|"
 )
@@ -60,7 +61,7 @@ TYPHON_GROUPS=(
   "Media|Jellyfin:jellyfin,Silo:silo-server,Audiobookshelf:audiobookshelf,Seerr:seerr"
   "Library|Sonarr:sonarr,Radarr:radarr,Chaptarr:chaptarr,File Browser:filebrowser-quantum"
   "Downloads|Prowlarr:prowlarr,Jackett:jackett,qBittorrent:qbittorrent,Shelfmark:https://raw.githubusercontent.com/selfhst/icons/main/png/shelfmark.png"
-  "Apps|Gitea:gitea,Gitea Runner:gitea,Karakeep:selfhst/karakeep,Sure:selfhst/sure-finance,Patchbay:freepbx"
+  "Apps|Gitea:gitea,Gitea Runner:gitea,Karakeep:selfhst/karakeep,Sure:selfhst/sure-finance,Multica:https://cdn.jsdelivr.net/gh/multica-ai/multica@v0.17.4/apps/web/public/favicon.svg,Patchbay:freepbx"
 )
 
 # The hosts out of the cluster: the name, the logo, the subtitle, and the apps
