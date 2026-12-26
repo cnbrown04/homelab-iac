@@ -2,6 +2,17 @@
 # Handlers run in this order. A reload with a bad file stops SSH, so the check
 # of the whole configuration comes first. If the check fails, the host fails,
 # and the reload does not run.
+# sshd -t needs this folder. systemd deletes it while ssh.service does not run,
+# for example when Ubuntu starts SSH from a socket.
+- name: Create the runtime folder of SSH
+  ansible.builtin.file:
+    path: /run/sshd
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+  listen: SSH configuration changed
+
 - name: Check the SSH configuration
   ansible.builtin.command:
     cmd: sshd -t
