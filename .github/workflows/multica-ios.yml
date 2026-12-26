@@ -1,0 +1,167 @@
+# Builds the iOS app of Multica for SideStore.
+#
+# The upstream project has no build in the App Store. This workflow builds the
+# version that runs in typhon, with the address of our server in it. SideStore
+# signs the app on the phone, so the IPA has no signature.
+#
+# The release `multica-ios` holds the IPA and the source for SideStore:
+# https://github.com/cnbrown04/homelab-iac/releases/download/multica-ios/source.json
+#
+# Start it after an upgrade of Multica, with `gh workflow run multica-ios.yml`.
+name: multica-ios
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: multica-ios
+  cancel-in-progress: false
+
+env:
+  SERVER_URL: https://multica.buildwithcaleb.com
+
+jobs:
+  # This job runs code from npm and CocoaPods, so its token cannot write.
+  build:
+    runs-on: macos-26
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Read the version of the server
+        id: version
+        run: |
+          version=$(sed -nE 's|.*/caleb/multica-backend:([0-9]+\.[0-9]+\.[0-9]+).*|\1|p' \
+            typhon-cluster/apps/multica/*.yaml | head -n 1)
+          [[ $version ]]
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: multica-ai/multica
+          ref: v${{ steps.version.outputs.version }}
+          path: multica
+          persist-credentials: false
+
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          package_json_file: multica/package.json
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+
+      - name: Install the packages
+        working-directory: multica
+        run: pnpm install --frozen-lockfile --filter '@multica/mobile...'
+
+      - name: Make the Xcode project
+        working-directory: multica/apps/mobile
+        env:
+          APP_ENV: production
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          xcodebuild -version
+          pnpm exec expo prebuild --platform ios --no-install
+          # The app always calls itself 0.1.0. SideStore finds an update by this
+          # version, so use the version of the server.
+          /usr/libexec/PlistBuddy \
+            -c "Set :CFBundleShortVersionString $VERSION" \
+            -c "Set :CFBundleVersion $GITHUB_RUN_NUMBER" ios/Multica/Info.plist
+          pod install --project-directory=ios
+
+      - name: Build the app
+        working-directory: multica/apps/mobile/ios
+        env:
+          APP_ENV: production
+          EXPO_PUBLIC_API_URL: ${{ env.SERVER_URL }}
+          EXPO_PUBLIC_WEB_URL: ${{ env.SERVER_URL }}
+        run: |
+          xcodebuild -workspace Multica.xcworkspace -scheme Multica \
+            -configuration Release -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath "$RUNNER_TEMP/build" -quiet \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY='' \
+            build
+
+      - name: Make the IPA and the source
+        env:
+          DOWNLOADS: ${{ github.server_url }}/${{ github.repository }}/releases/download/multica-ios
+        run: |
+          app=$RUNNER_TEMP/build/Build/Products/Release-iphoneos/Multica.app
+          # A bundle with the wrong address connects to the cloud of Multica.
+          grep -aq "$SERVER_URL" "$app/main.jsbundle"
+
+          mkdir -p out Payload
+          cp -R "$app" Payload/
+          zip -qry out/Multica.ipa Payload
+          # The license of Multica requires its full text with each copy.
+          cp multica/LICENSE out/LICENSE
+          cp multica/apps/mobile/assets/icon.png out/icon.png
+
+          plutil -convert json -o info.json "$app/Info.plist"
+          jq --arg downloads "$DOWNLOADS" \
+            --arg date "$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
+            --argjson size "$(stat -f%z out/Multica.ipa)" '{
+              name: "Multica (homelab)",
+              identifier: "com.buildwithcaleb.multica",
+              sourceURL: "\($downloads)/source.json",
+              apps: [{
+                name: "Multica",
+                bundleIdentifier: .CFBundleIdentifier,
+                developerName: "Multica",
+                subtitle: "Tasks for the coding agents.",
+                localizedDescription: "An unofficial build of github.com/multica-ai/multica for one private server.",
+                iconURL: "\($downloads)/icon.png",
+                versions: [{
+                  version: .CFBundleShortVersionString,
+                  buildVersion: .CFBundleVersion,
+                  date: $date,
+                  downloadURL: "\($downloads)/Multica.ipa",
+                  size: $size,
+                  minOSVersion: .MinimumOSVersion
+                }],
+                appPermissions: {
+                  entitlements: [],
+                  privacy: with_entries(select(.key | test("^NS.*UsageDescription$")))
+                }
+              }],
+              news: []
+            }' info.json | tee out/source.json
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: multica-ios
+          path: out/
+          if-no-files-found: error
+          retention-days: 7
+
+  publish:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      actions: read
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - name: Download the build
+        run: gh run download "$GITHUB_RUN_ID" --name multica-ios --dir out
+
+      - name: Put the files in the release
+        run: |
+          version=$(jq -r '.apps[0].versions[0].version' out/source.json)
+          gh release view multica-ios > /dev/null 2>&1 ||
+            gh release create multica-ios --prerelease --target "$GITHUB_SHA" --title multica-ios --notes ''
+          # The source goes last, so it never names an IPA that is not there.
+          gh release upload multica-ios out/Multica.ipa out/LICENSE out/icon.png --clobber
+          gh release upload multica-ios out/source.json --clobber
+          gh release edit multica-ios --title "Multica $version for iOS" \
+            --notes "An unofficial, unsigned build of [Multica](https://github.com/multica-ai/multica) $version for one private server. The file LICENSE has its license."

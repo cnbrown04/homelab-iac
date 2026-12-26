@@ -318,6 +318,11 @@ the cluster.
     `gh workflow run images.yml`. Then change `multica_agent_version` and
     `multica_agent_checksum` in the role `multica_agent`, and run the playbook
     of `daedalus`. Renovate does not bump Multica.
+  - The iOS app has no build in the App Store. After an upgrade, run
+    `gh workflow run multica-ios.yml`. It builds the version of `backend.yaml` on
+    a macOS runner of GitHub, and puts the IPA and the SideStore source in the
+    release `multica-ios`. SideStore signs the app on the phone. The app logs in
+    with a code from the log only, not with Pocket ID.
   - The Gateway sends `/ws` and `/api/daemon/ws` to the backend, because the web
     app cannot forward a WebSocket.
   - Postgres (with pgvector) and the uploads are on `local-path`. A daily
@@ -835,7 +840,7 @@ scripts/vm-rebuild.sh       # destroys a VM of pantheon and makes it again
 scripts/readme-services.sh  # makes the service map of README.md
 scripts/images-update.sh    # finds new versions of our own images for typhon
 scripts/multica-image.sh    # builds the images of Multica with scripts/multica.patch
-.github/workflows/          # ansible-hermes, tofu, tofu-target, typhon, lint, tailnet-check, readme-services, images
+.github/workflows/          # ansible-hermes, tofu, tofu-target, typhon, lint, tailnet-check, readme-services, images, multica-ios
 typhon-cluster/talos/       # talconfig.yaml, talsecret.sops.yaml; clusterconfig/ is ignored
 typhon-cluster/flux/        # the entry point of Flux; the order of the Kustomizations
 typhon-cluster/infrastructure/{controllers,configs}/  # the base services, for Flux
