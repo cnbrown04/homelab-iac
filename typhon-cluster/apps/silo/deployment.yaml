@@ -1,0 +1,140 @@
+# Silo, a media server (Go). It has its own login, and its apps cannot pass
+# the Pangolin login, so Pangolin does not put SSO in front of it. It
+# transcodes on the iGPU of hyperion, so it runs on typhon-w-3, next to
+# Jellyfin. The two share the iGPU.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: silo
+  # The widget of glance-k8s shows each Deployment with glance/name.
+  annotations:
+    glance/name: Silo
+    glance/icon: di:silo-server
+spec:
+  replicas: 1
+  # A local-path volume allows one pod only.
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: silo
+  template:
+    metadata:
+      labels:
+        app: silo
+    spec:
+      tolerations:
+        - key: homelab/gpu
+          operator: Equal
+          value: intel
+          effect: NoSchedule
+      # Kubernetes gives the variable SILO_PORT for the Service silo. Silo reads
+      # variables with this prefix, so turn them off.
+      enableServiceLinks: false
+      # Silo needs up to 130 s to stop its streams and jobs.
+      terminationGracePeriodSeconds: 150
+      # User 1000 owns the media. /dev/dri/renderD128 on Talos has mode 666,
+      # so the pod needs no render group. No fsGroup: the kubelet would change
+      # the owner of each file in the volumes.
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: silo
+          # Silo has no release yet. Each build of main has the tag build-N.
+          image: ghcr.io/silo-server/silo-server:build-3873
+          # The entrypoint of the image needs root, and starts its own
+          # Postgres and Redis. The program silo needs neither.
+          command: [silo]
+          env:
+            - name: MODE
+              value: integrated
+            - name: PORT
+              value: "8080"
+            - name: REDIS_URL
+              value: redis://redis:6379
+            - name: SILO_PUBLIC_URL
+              value: https://silo.buildwithcaleb.com
+            - name: SILO_LOCAL_URL
+              value: http://10.0.20.202:8080
+            # Silo makes more folders next to the transcode folder, so the
+            # transcode folder is not the root of the volume.
+            - name: SILO_TRANSCODE_DIR
+              value: /transcode/segments
+            - name: SILO_DOWNLOAD_ARTIFACT_DIR
+              value: /transcode/downloads
+            # Silo writes a daily pg_dump, the uploads, and the subtitles to
+            # /config/silo/artwork/backups. sanoid and restic keep older
+            # copies.
+            - name: SILO_BACKUP_ENABLED
+              value: "true"
+            - name: SILO_BACKUP_TIME
+              value: "02:00"
+            - name: SILO_BACKUP_KEEP
+              value: "3"
+          # silo.sops.yaml gives SECRET_KEY and DATABASE_URL.
+          envFrom:
+            - secretRef:
+                name: silo
+          ports:
+            - name: http
+              containerPort: 8080
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: [ALL]
+          # A new version can migrate the database for some minutes, and makes
+          # a backup first.
+          startupProbe:
+            httpGet:
+              path: /api/v1/health
+              port: http
+            failureThreshold: 120
+            periodSeconds: 10
+          readinessProbe:
+            httpGet:
+              path: /api/v1/ready
+              port: http
+            timeoutSeconds: 5
+          livenessProbe:
+            httpGet:
+              path: /api/v1/health
+              port: http
+            periodSeconds: 30
+            timeoutSeconds: 5
+            failureThreshold: 5
+          resources:
+            requests:
+              cpu: 500m
+              memory: 1Gi
+            limits:
+              memory: 3Gi
+              gpu.intel.com/xe: 1
+          volumeMounts:
+            # /var/lib/silo in the image is a link to /config/silo.
+            - name: config
+              mountPath: /config/silo
+            - name: data
+              mountPath: /config/silo/artwork
+              subPath: store
+            - name: transcode
+              mountPath: /transcode
+            - name: media
+              mountPath: /media
+              readOnly: true
+      volumes:
+        - name: config
+          persistentVolumeClaim:
+            claimName: config
+        - name: data
+          persistentVolumeClaim:
+            claimName: data
+        - name: transcode
+          persistentVolumeClaim:
+            claimName: transcode
+        - name: media
+          persistentVolumeClaim:
+            claimName: media

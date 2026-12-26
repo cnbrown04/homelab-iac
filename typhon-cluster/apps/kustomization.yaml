@@ -18,5 +18,6 @@ resources:
   - radarr
   - seerr
   - shelfmark
+  - silo
   - sonarr
   - sure

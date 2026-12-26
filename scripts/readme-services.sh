@@ -57,7 +57,7 @@ TYPHON="typhon|talos|Talos Kubernetes on the VMs of @gaia and @hyperion"
 TYPHON_NODES=(gaia hyperion)
 TYPHON_GROUPS=(
   "Platform|Flux:flux-cd,Dynacat:dynacat"
-  "Media|Jellyfin:jellyfin,Audiobookshelf:audiobookshelf,Seerr:seerr"
+  "Media|Jellyfin:jellyfin,Silo:silo-server,Audiobookshelf:audiobookshelf,Seerr:seerr"
   "Library|Sonarr:sonarr,Radarr:radarr,Chaptarr:chaptarr,File Browser:filebrowser-quantum"
   "Downloads|Prowlarr:prowlarr,Jackett:jackett,qBittorrent:qbittorrent,Shelfmark:https://raw.githubusercontent.com/selfhst/icons/main/png/shelfmark.png"
   "Apps|Gitea:gitea,Gitea Runner:gitea,Karakeep:selfhst/karakeep,Sure:selfhst/sure-finance,Patchbay:freepbx"

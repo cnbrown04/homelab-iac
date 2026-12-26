@@ -20,6 +20,9 @@ server:
           # them.
           - folderPath: /media/transcode
             viewable: true
+          # The transcodes of Silo.
+          - folderPath: /silo-transcode
+            viewable: true
     - path: /shares
       name: shares
       config:

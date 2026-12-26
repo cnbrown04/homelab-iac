@@ -206,6 +206,28 @@ the cluster.
   - To restore the config: put the folders `config`, `data`, `plugins`, and
     `root` in `/lethe/k8s/jellyfin/migrate/`, then delete the pod and the
     claim `config`. The init container copies them.
+- Silo is at `silo.buildwithcaleb.com`, with no Pangolin login. It is a second
+  media server, next to Jellyfin. On the LAN, it is at
+  `http://10.0.20.202:8080`.
+  - It runs on `typhon-w-3` and shares the iGPU with Jellyfin. The Intel GPU
+    plugin gives the iGPU to two pods (`-shared-dev-num=2`).
+  - The first visitor of a new Silo makes the admin account, and Silo has no
+    setup code. So delete its Pangolin resource before you empty its database.
+  - It reads `/lethe/data/media` at `/media`, read-only. The transcodes are in
+    `/lethe/data/silo-transcode`. Do not put them in the transcode folder of
+    Jellyfin, because Jellyfin deletes old files there.
+  - It has its own Postgres pod with pgvector, and a Redis pod. The database
+    and the plugins are on `local-path`. The artwork is in
+    `/lethe/k8s/silo/store`.
+  - Silo makes its own daily backup (02:00 UTC) in
+    `/lethe/k8s/silo/store/backups`, so it has no CronJob. The command
+    `silo backup restore` restores it. A restore needs the same `SECRET_KEY`,
+    from `silo.sops.yaml`.
+  - The container starts the program `silo`, not the entrypoint of the image,
+    which needs root.
+  - Silo has no release yet, so the image has a tag `build-<number>`. A build
+    can change the database, and Silo cannot go back to an older build. Read
+    the changes before you merge its pull request.
 - Sonarr, Radarr, Prowlarr, Chaptarr, and qBittorrent are at
   `<app>.buildwithcaleb.com`, with the Pangolin login. Chaptarr manages the
   audiobooks in `/media/audiobooks`.

@@ -170,6 +170,7 @@ K8S_APPS = [
     ("qBittorrent", "qbittorrent", "qbittorrent", 1, 1),
     ("Radarr", "radarr", "radarr", 1, 1),
     ("Seerr", "jellyseerr", "seerr", 0, 1),
+    ("Silo", "silo-server", "silo", 1, 1),
     ("Sonarr", "sonarr", "sonarr", 1, 1),
 ]
 

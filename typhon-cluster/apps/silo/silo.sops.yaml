@@ -1,0 +1,37 @@
+# The secrets of Silo. SECRET_KEY encrypts the keys and tokens in the
+# database. Silo does not start on its database with a different one.
+# POSTGRES_PASSWORD is the password of the role silo in the Postgres of the
+# pod. DATABASE_URL has the same password. Each is a random value.
+apiVersion: v1
+kind: Secret
+metadata:
+    name: silo
+type: Opaque
+stringData:
+    SECRET_KEY: ENC[AES256_GCM,data:yIPYes+rhV5fAgsTlJL+sO/riTrDL2fI+htgvIw3KokJduThQWHlNkexY39FQ0NDiwHGMPIXCOkCd0oo1QcSNQ==,iv:4dUErV7K6urtgaHtWRrCJbQUrU4KHEQ3ValWze38Bl4=,tag:XEg9POF/t+QV9kGA4C3Dwg==,type:str]
+    POSTGRES_PASSWORD: ENC[AES256_GCM,data:O5C7jArIran8Frl9y8Yw3wk4fla3UtNhAQanVDQi+1R17/DcEGAPm+f/sYQGTS8+,iv:syq2r1zAHt/c8URxhL46le7oMWJ4U+sQW62EiYRobmw=,tag:RUG9DbctI4ZfbjgeRVWAKA==,type:str]
+    DATABASE_URL: ENC[AES256_GCM,data:9Yq6LpnAlPPnBwOqIMVh/DMe5cOomrbYrhS27o2+/SASu1f687AJzMhPuFD/F7QVrJX5M3670C0aAOFaKQuKcXWZ5uv5cK97OxisleD3oT+BwkY3HEkSb6dJbwvrWSyg+bw8,iv:eOiukdFrk1WJydAEohp/pA1vyW+XPRx7qPk2C+wXpro=,tag:WvpKSEUeW/JjbfwPm7TO5Q==,type:str]
+sops:
+    age:
+        - enc: |
+            -----BEGIN AGE ENCRYPTED FILE-----
+            YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBrY3FzOEpjVFhsMXJJem84
+            amtLQTBJcDBnRzFCSW9SVkM4emhjdUloV1ZJCi82NGgyTGpzS2pDV2lsYkE1L1RF
+            TzdZYU9ETEdVUTBQUW16ZXA4QXJrbzQKLS0tIDNPYnhqY25sRmFCaWliM1NOWUVo
+            UmdGVTVLdFFUMys1dHB2ck9OZEZiZjgKfID4EV+4Mdhj32QNiS8wUDI3TUv1apoM
+            PChxSI/rKfZP42Q/aak3uSAe0gWUeoJhR6NSa5xv78FKgy+kz5NYyw==
+            -----END AGE ENCRYPTED FILE-----
+          recipient: age1dj7cjpt7nmnm89sn5e6evshkkc6zacga8eazkce5eww789clw9jq5tlp4d
+        - enc: |
+            -----BEGIN AGE ENCRYPTED FILE-----
+            YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBUY1h2eGJYaXMrQjFmemV4
+            SWEyU3VSalYvdVZqamZJemxpVVMxeml5MUFJCjlybXhPT2h6U3RvVXRSWlFPN0FC
+            d25IajV2MDk1T1R6QnJpL2poTWdWYlkKLS0tIFZJMzlCem1Qb3A1VjlEZ0FnbnZr
+            V25MV3p3WVp2Sm1RcElTQUVWcm11SEUKx33LkiWMdK6QE718hAuBx4Q+cZWgz5UE
+            oEUsQSTyUrJOGK4PlP0fg556TLXI8cCCOURTyzeZxQXh26/1BB9BWA==
+            -----END AGE ENCRYPTED FILE-----
+          recipient: age1zzl2a35end05nnw7ajecjyk3zz46azqjnhq09h63k9yjhznua3yqvqmcwk
+    encrypted_regex: ^(data|stringData)$
+    lastmodified: "2026-12-26T01:49:08Z"
+    mac: ENC[AES256_GCM,data:ufKb+15XXiCQX2Ze8jTOFzKCxoZmOxnU4llEKfzFA7cmvi2Q99pAWqEWlLdc0E0/PJYJMYdgoPhhXHD8VbTSNakPC238v6ZmOHl3PL2mpnZGR19530dwTddlSamDVuysmbqkyFczDvcl/4i00CrLf2HT9elAQbx7qy9nCTCjSTE=,iv:TsOaGVfo8bCcbjIDVRy2TpCC4W+FDWAR8eXgDnpr1kg=,tag:B6SyiSd22et48wRrzImZWg==,type:str]
+    version: 3.13.3

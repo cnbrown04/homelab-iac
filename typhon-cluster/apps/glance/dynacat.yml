@@ -921,6 +921,10 @@ pages:
                 url: https://jellyfin.buildwithcaleb.com
                 check-url: http://jellyfin.jellyfin.svc.cluster.local/health
                 icon: di:jellyfin
+              - title: Silo
+                url: https://silo.buildwithcaleb.com
+                check-url: http://silo.silo.svc.cluster.local/api/v1/health
+                icon: di:silo-server
               - title: Seerr
                 url: https://seerr.buildwithcaleb.com
                 check-url: http://seerr.seerr.svc.cluster.local/api/v1/status

@@ -153,6 +153,20 @@ pangolin_blueprint_resources:
           method: http
           hostname: "{{ pangolin_typhon_target }}"
           port: 80
+    # Silo has its own login. Its apps cannot pass the Pangolin login, so SSO
+    # is off. The first visitor of a new Silo makes the admin account. So make
+    # the account on the LAN before you deploy this resource.
+    silo:
+      name: Silo
+      mode: http
+      full-domain: silo.buildwithcaleb.com
+      auth:
+        sso-enabled: false
+      targets:
+        - site: "{{ pangolin_typhon_site }}"
+          method: http
+          hostname: "{{ pangolin_typhon_target }}"
+          port: 80
     # Sonarr has no login of its own. Keep SSO on. Ruddarr cannot pass the
     # Pangolin login, so it uses basic auth. The API still needs the API key.
     sonarr:

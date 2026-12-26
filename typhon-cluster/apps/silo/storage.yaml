@@ -1,0 +1,131 @@
+# The volumes of Silo:
+# - media: /lethe/data/media on gaia, read-only. Silo has the same paths as
+#   Jellyfin: /media/movies, /media/tv, and /media/anime.
+# - transcode: /lethe/data/silo-transcode on gaia. It is not in the transcode
+#   folder of Jellyfin, because Jellyfin deletes old files there. No snapshot
+#   and no restic backup covers it.
+# - data: /lethe/k8s/silo on gaia. store/ holds the artwork, the subtitles,
+#   and the daily backups of Silo.
+# - config: the plugins, on the disk of typhon-w-3.
+# - postgres: the database, on the disk of a worker.
+# The static volumes keep their data when the claim goes away.
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: silo-media
+spec:
+  capacity:
+    storage: 4Ti
+  accessModes: [ReadWriteMany]
+  persistentVolumeReclaimPolicy: Retain
+  storageClassName: ""
+  claimRef:
+    namespace: silo
+    name: media
+  mountOptions: [nfsvers=4.2, hard, noatime]
+  csi:
+    driver: nfs.csi.k8s.io
+    volumeHandle: silo-media
+    volumeAttributes:
+      server: 10.0.20.5
+      share: /lethe/data/media
+---
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: silo-transcode
+spec:
+  capacity:
+    storage: 100Gi
+  accessModes: [ReadWriteMany]
+  persistentVolumeReclaimPolicy: Retain
+  storageClassName: ""
+  claimRef:
+    namespace: silo
+    name: transcode
+  mountOptions: [nfsvers=4.2, hard, noatime]
+  csi:
+    driver: nfs.csi.k8s.io
+    volumeHandle: silo-transcode
+    volumeAttributes:
+      server: 10.0.20.5
+      share: /lethe/data/silo-transcode
+---
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: silo-data
+spec:
+  capacity:
+    storage: 50Gi
+  accessModes: [ReadWriteMany]
+  persistentVolumeReclaimPolicy: Retain
+  storageClassName: ""
+  claimRef:
+    namespace: silo
+    name: data
+  mountOptions: [nfsvers=4.2, hard, noatime]
+  csi:
+    driver: nfs.csi.k8s.io
+    volumeHandle: silo-data
+    volumeAttributes:
+      server: 10.0.20.5
+      share: /lethe/k8s/silo
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: media
+spec:
+  accessModes: [ReadWriteMany]
+  storageClassName: ""
+  volumeName: silo-media
+  resources:
+    requests:
+      storage: 4Ti
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: transcode
+spec:
+  accessModes: [ReadWriteMany]
+  storageClassName: ""
+  volumeName: silo-transcode
+  resources:
+    requests:
+      storage: 100Gi
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: data
+spec:
+  accessModes: [ReadWriteMany]
+  storageClassName: ""
+  volumeName: silo-data
+  resources:
+    requests:
+      storage: 50Gi
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: config
+spec:
+  accessModes: [ReadWriteOnce]
+  storageClassName: local-path
+  resources:
+    requests:
+      storage: 5Gi
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: postgres
+spec:
+  accessModes: [ReadWriteOnce]
+  storageClassName: local-path
+  resources:
+    requests:
+      storage: 10Gi
