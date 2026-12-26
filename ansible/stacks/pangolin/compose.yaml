@@ -44,6 +44,9 @@ services:
       - 80:80
       # The SSH of Gitea. See gitea-ssh in pangolin_blueprint_resources.
       - 2222:2222
+      # The game servers on dionysus. See pangolin_blueprint_port_ranges.
+      - "${PANGOLIN_GAME_PORTS}:${PANGOLIN_GAME_PORTS}/tcp"
+      - "${PANGOLIN_GAME_PORTS}:${PANGOLIN_GAME_PORTS}/udp"
 
   traefik:
     image: docker.io/traefik:v3.8.3

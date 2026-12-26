@@ -1,0 +1,13 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: calagopus
+resources:
+  - namespace.yaml
+  - calagopus.sops.yaml
+  - storage.yaml
+  - postgres.yaml
+  - redis.yaml
+  - panel.yaml
+  - backup.yaml
+  - httproute.yaml
+  - networkpolicy.yaml

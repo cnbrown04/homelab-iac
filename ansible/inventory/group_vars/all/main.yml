@@ -49,3 +49,7 @@ owner_user_extra_ssh_keys: []
 # agents on daedalus is also on GitHub, and must not log in to a host.
 owner_user_agent_ssh_key: ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIG7xNtxj6U5k3oROf3YUWjjHlM4s/pbD4PZuE1nO2D42 agent@daedalus
 owner_user_refused_ssh_keys: "{{ admin_user_ssh_keys + admin_user_extra_ssh_keys + [owner_user_agent_ssh_key] }}"
+
+# The tunnel address of dionysus, from the basic WireGuard site dionysus in
+# Pangolin. The blueprint of hermes and the tunnel of dionysus both use it.
+pangolin_dionysus_address: 100.89.128.20

@@ -1,0 +1,21 @@
+---
+# Wings runs the game servers of Calagopus in Docker, and the panel in typhon
+# controls it. The panel and Wings must have the same version. Change this
+# version with the image in typhon-cluster/apps/calagopus/panel.yaml. Do not
+# upgrade Wings from the panel, because the next run of this role puts this
+# version back.
+calagopus_wings_version: 1.2.11
+# The SHA-256 of the asset wings-rs-x86_64-linux of the release.
+calagopus_wings_checksum: sha256:844e6a0ecda5b0298a820da9906d9ce03d0b2fcbfe741ddb40000e091665376e
+
+# The networks that reach the API of Wings. Only the panel uses it, from the
+# address of a Talos node.
+calagopus_wings_api_sources:
+  - 10.0.20.0/24
+# The networks that reach the files of the servers with SFTP.
+calagopus_wings_sftp_sources:
+  - 10.0.1.0/24
+  - 100.64.0.0/10
+# The user of mc-router. No account has this ID. The firewall uses it to limit
+# the router.
+calagopus_wings_router_uid: 25565

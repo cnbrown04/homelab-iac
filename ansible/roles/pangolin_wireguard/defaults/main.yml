@@ -1,0 +1,16 @@
+---
+# The host is a basic WireGuard site of Pangolin. Gerbil on hermes and the host
+# both use kernel WireGuard, which is faster than Newt. Pangolin sends each
+# connection to the tunnel address, and the firewall of the host limits it.
+#
+# The tunnel address, with no prefix, from the config that Pangolin shows.
+pangolin_wireguard_address: ""
+# The PrivateKey from the same config. Keep it in secrets.sops.yml.
+pangolin_wireguard_private_key: ""
+# The public key, the endpoint, and the tunnel address of Gerbil. They are the
+# same for each site.
+pangolin_wireguard_server_public_key: yYkj172PXZ4BIuqDTc7eIrkBHrv94rI9SfFKqv+smzA=
+pangolin_wireguard_server_endpoint: pangolin.buildwithcaleb.com:51820
+pangolin_wireguard_server_address: 100.89.128.1
+# The MTU of Gerbil.
+pangolin_wireguard_mtu: 1280

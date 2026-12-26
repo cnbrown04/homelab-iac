@@ -150,3 +150,16 @@
     tailscale_needs_join | bool
     or ((tailscale_prefs.stdout | from_json).RouteAll | default(false) | bool)
        != (tailscale_accept_routes | bool)
+
+# The preferences hold the mode as a number.
+- name: Set the firewall mode of Tailscale
+  ansible.builtin.command:
+    argv:
+      - tailscale
+      - set
+      - --netfilter-mode={{ tailscale_netfilter_mode }}
+  changed_when: true
+  when: >-
+    tailscale_needs_join | bool
+    or (tailscale_prefs.stdout | from_json).NetfilterMode | default(2) | int
+       != {'off': 0, 'nodivert': 1, 'on': 2}[tailscale_netfilter_mode]

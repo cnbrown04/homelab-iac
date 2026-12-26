@@ -26,7 +26,7 @@ if [[ ! "$host" =~ ^[a-z][a-z0-9-]*$ ]] || [[ ! -f "$playbook" ]] ||
 fi
 
 case "$host" in
-  mnemosyne|argus)
+  mnemosyne|argus|dionysus)
     echo "Refused: $host is a protected stateful VM. Rebuild it by hand after a backup." >&2
     exit 1
     ;;

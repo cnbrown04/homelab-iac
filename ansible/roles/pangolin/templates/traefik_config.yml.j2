@@ -66,6 +66,16 @@ entryPoints:
   # to the entry point tcp-2222.
   tcp-2222:
     address: ":2222/tcp"
+  # The game servers. The default UDP timeout of 3 s ends the session of a quiet
+  # player.
+{% for port in range(pangolin_game_ports_first | int, pangolin_game_ports_last | int + 1) %}
+  tcp-{{ port }}:
+    address: ":{{ port }}/tcp"
+  udp-{{ port }}:
+    address: ":{{ port }}/udp"
+    udp:
+      timeout: "60s"
+{% endfor %}
 
 serversTransport:
   insecureSkipVerify: true

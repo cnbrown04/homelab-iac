@@ -6,8 +6,9 @@
       - pangolin_blueprint_api_key is match('^[^.]+[.][^.]+$')
       - pangolin_blueprint_resources is mapping
       - pangolin_blueprint_resources | length > 0
+      - pangolin_blueprint_port_ranges | rejectattr("hostname") | length == 0
     fail_msg: >-
-      Set pangolin_blueprint_org_id, the blueprint, and pangolin_blueprint_api_key in
+      Set pangolin_blueprint_org_id, the blueprint, the hostname of each port range, and pangolin_blueprint_api_key in
       secrets.sops.yml.
   no_log: true
 
@@ -24,12 +25,30 @@
       http://{{ pangolin_blueprint_container.container.NetworkSettings.Networks.pangolin.IPAddress
       }}:{{ pangolin_blueprint_integration_port }}/v1
 
+# The result of the template is a mapping, because the template gives JSON.
+- name: Add the resources of the port ranges
+  ansible.builtin.set_fact:
+    pangolin_blueprint_all_resources: >-
+      {%- set ports = {} -%}
+      {%- for range_item in pangolin_blueprint_port_ranges -%}
+      {%- for port in range(range_item.first | int, range_item.last | int + 1) -%}
+      {%- for mode in ['tcp', 'udp'] -%}
+      {%- set _ = ports.update({range_item.key ~ '-' ~ mode ~ '-' ~ port: {
+            'name': range_item.name ~ ' ' ~ port ~ ' ' ~ (mode | upper),
+            'mode': mode,
+            'proxy-port': port,
+            'targets': [{'site': range_item.site, 'hostname': range_item.hostname, 'port': port}]}}) -%}
+      {%- endfor -%}
+      {%- endfor -%}
+      {%- endfor -%}
+      {{ pangolin_blueprint_resources | combine({'public-resources': ports}, recursive=true) }}
+
 # Ansible keeps the last blueprint that Pangolin accepted. It applies the
 # blueprint again only after a change. The blueprint holds the basic auth
 # passwords, so the diff must not go to the public pipeline log.
 - name: Write the blueprint
   ansible.builtin.copy:
-    content: "{{ pangolin_blueprint_resources | to_nice_json }}\n"
+    content: "{{ pangolin_blueprint_all_resources | to_nice_json }}\n"
     dest: "{{ pangolin_blueprint_stack_root }}/pangolin/blueprint.json"
     owner: root
     group: root
@@ -49,7 +68,7 @@
           Authorization: "Bearer {{ pangolin_blueprint_api_key }}"
         body_format: json
         body:
-          blueprint: "{{ pangolin_blueprint_resources | to_json | b64encode }}"
+          blueprint: "{{ pangolin_blueprint_all_resources | to_json | b64encode }}"
         # Pangolin answers 201 when it creates the blueprint record.
         status_code: [200, 201]
       register: pangolin_blueprint_result

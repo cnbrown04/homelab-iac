@@ -1,0 +1,63 @@
+#!/usr/sbin/nft -f
+# Ansible writes this file. Docker and tailscaled keep their rules in their own
+# tables, so this file changes only the table "games". A drop here is final,
+# also when Docker accepts the packet.
+table inet games
+delete table inet games
+
+table inet games {
+  # A game server runs mods and plugins of third parties. So it reaches the
+  # internet and the other game servers, but not the LAN or the tailnet.
+  # calagopus_nw is the network that Wings makes.
+  chain forward {
+    type filter hook forward priority filter; policy accept;
+    ct state established,related accept
+    iifname { "calagopus_nw", "docker0" } jump containers
+    iifname "br-*" jump containers
+    # The tunnel of Pangolin reaches only a port that Docker publishes.
+    iifname "pangolin" ct status dnat accept
+    iifname "pangolin" counter drop
+  }
+
+  chain containers {
+    oifname { "calagopus_nw", "docker0" } accept
+    oifname "br-*" accept
+    ip daddr { 0.0.0.0/8, 10.0.0.0/8, 100.64.0.0/10, 169.254.0.0/16, 172.16.0.0/12, 192.168.0.0/16, 224.0.0.0/4 } counter reject
+    # A device on the LAN can have a public IPv6 address, so the game servers
+    # use IPv4 only.
+    meta nfproto ipv6 counter reject
+  }
+
+  # Docker sends the ports of the game servers through the chain forward, so
+  # they are not here.
+  chain input {
+    type filter hook input priority filter; policy drop;
+    iifname "lo" accept
+    ct state established,related accept
+    # tailscaled has no firewall rules here. So this rule stops a device on the LAN
+    # that uses an address of the tailnet.
+    iifname != { "tailscale0", "pangolin" } ip saddr 100.64.0.0/10 counter drop
+    # The tunnel of Pangolin reaches mc-router only.
+    iifname "pangolin" tcp dport 25565 accept
+    iifname "pangolin" counter drop
+    meta l4proto { icmp, ipv6-icmp } accept
+    iifname { "calagopus_nw", "docker0" } counter drop
+    iifname "br-*" counter drop
+    tcp dport 22 accept
+    udp dport 41641 accept
+    ip saddr { {{ calagopus_wings_api_sources | join(', ') }} } tcp dport 8080 accept
+    ip saddr { {{ calagopus_wings_sftp_sources | join(', ') }} } tcp dport 2022 accept
+    counter drop
+  }
+
+  # mc-router uses the network of the host, so the chain forward does not limit
+  # it. It answers the players and reaches the containers, and nothing more.
+  chain output {
+    type filter hook output priority filter; policy accept;
+    meta skuid != {{ calagopus_wings_router_uid }} accept
+    ct state established,related accept
+    meta skuid {{ calagopus_wings_router_uid }} oifname { "calagopus_nw", "docker0" } accept
+    meta skuid {{ calagopus_wings_router_uid }} oifname "br-*" accept
+    meta skuid {{ calagopus_wings_router_uid }} counter reject
+  }
+}

@@ -17,3 +17,5 @@
   ansible.builtin.import_playbook: argus.yml
 - name: Configure the VM of the Multica agents
   ansible.builtin.import_playbook: daedalus.yml
+- name: Configure the VM of the game servers
+  ansible.builtin.import_playbook: dionysus.yml

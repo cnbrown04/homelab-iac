@@ -1,0 +1,112 @@
+# The panel of Calagopus (Rust), for the game servers. The game servers do not
+# run here. Wings on the VM dionysus runs them. The panel applies the
+# migrations at each start.
+#
+# The panel and Wings must have the same version. Change
+# calagopus_wings_version in the role calagopus_wings with this image.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: panel
+  # The widget of glance-k8s shows each Deployment with glance/name.
+  annotations:
+    glance/name: Calagopus
+    glance/icon: https://cdn.jsdelivr.net/gh/selfhst/icons/svg/calagopus.svg
+spec:
+  replicas: 1
+  # A local-path volume allows one pod only.
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: panel
+  template:
+    metadata:
+      labels:
+        app: panel
+    spec:
+      enableServiceLinks: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: panel
+          image: docker.io/calagopus/panel:1.2.11
+          env:
+            - name: PORT
+              value: "8000"
+            - name: REDIS_URL
+              value: redis://redis:6379
+            - name: DATABASE_MIGRATE
+              value: "true"
+            # The browser of a user reaches Wings through the panel, so Wings
+            # needs no public name.
+            - name: APP_ENABLE_WINGS_PROXY
+              value: "true"
+            # The Gateway sends the requests, from an address of a pod.
+            - name: APP_TRUSTED_PROXIES
+              value: 10.244.0.0/16
+          # calagopus.sops.yaml gives DATABASE_URL and APP_ENCRYPTION_KEY.
+          envFrom:
+            - secretRef:
+                name: calagopus
+          ports:
+            - name: http
+              containerPort: 8000
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: [ALL]
+          # A new version can migrate the database for some minutes.
+          startupProbe:
+            httpGet:
+              path: /api/settings
+              port: http
+            failureThreshold: 60
+            periodSeconds: 5
+          readinessProbe:
+            httpGet:
+              path: /api/settings
+              port: http
+            timeoutSeconds: 5
+          livenessProbe:
+            tcpSocket:
+              port: http
+            periodSeconds: 30
+            timeoutSeconds: 5
+            failureThreshold: 5
+          resources:
+            requests:
+              cpu: 50m
+              memory: 128Mi
+            limits:
+              memory: 768Mi
+          volumeMounts:
+            - name: storage
+              mountPath: /var/lib/calagopus
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: storage
+          persistentVolumeClaim:
+            claimName: storage
+        # The panel copies an egg repository here before the import.
+        - name: tmp
+          emptyDir: {}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: panel
+spec:
+  selector:
+    app: panel
+  ports:
+    - name: http
+      port: 80
+      targetPort: http

@@ -1,0 +1,62 @@
+name: mc-router
+services:
+  # Minecraft Java sends the host name of the server at the start of each
+  # connection. mc-router reads it, and sends the player to the game server with
+  # the same name. So each server uses port 25565 and has its own name.
+  #
+  # The panel of Calagopus holds the names, as two labels of the server:
+  #   mc-router.host: survival.play.buildwithcaleb.com
+  #   mc-router.port: 25566
+  mc-router:
+    image: docker.io/itzg/mc-router:1.58.8
+    container_name: mc-router
+    restart: unless-stopped
+    # The games firewall of the role calagopus_wings finds the router by this
+    # user, and lets it reach the game servers only.
+    user: "${ROUTER_UID:?}:${ROUTER_UID:?}"
+    # The network of the host reaches each game server on its container address.
+    network_mode: host
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 256m
+    environment:
+      PORT: "25565"
+      IN_DOCKER: "true"
+      DOCKER_SOCKET: unix:///run/docker-proxy/docker.sock
+      # The default is one connection in a second for all players together. Each
+      # look at the server list is also a connection.
+      CONNECTION_RATE_LIMIT: "20"
+    volumes:
+      - docker-proxy:/run/docker-proxy:ro
+    depends_on:
+      - docker-proxy
+
+  # Players reach mc-router from the internet, and the Docker socket gives root on
+  # the host. So mc-router gets this socket, which can only read the containers.
+  docker-proxy:
+    image: docker.io/wollomatic/socket-proxy:1.14.0
+    container_name: mc-router-docker-proxy
+    restart: unless-stopped
+    # root owns the Docker socket. The container has no capability and no network.
+    user: "0:0"
+    network_mode: none
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 64m
+    environment:
+      SP_PROXYSOCKETENDPOINT: /run/docker-proxy/docker.sock
+      SP_PROXYSOCKETENDPOINTFILEMODE: "0666"
+      SP_ALLOW_HEAD: /_ping
+      SP_ALLOW_GET: '(/_ping|/v1\.[0-9]+/(events|containers/json|containers/[0-9a-zA-Z_.-]+/json))'
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - docker-proxy:/run/docker-proxy
+
+volumes:
+  docker-proxy:
+    driver_opts:
+      type: tmpfs
+      device: tmpfs
+      o: size=1m,mode=0755

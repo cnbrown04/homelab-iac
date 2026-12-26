@@ -38,7 +38,7 @@ tailscale_tags:
 wazuh_agent_manager_address: 100.64.0.112
 
 # The firewall. Docker publishes the ports of Gerbil (UDP 51820, UDP 21820,
-# UDP 443, and TCP 2222) and of the iroh relay (UDP 7842) with its own iptables
+# UDP 443, TCP 2222, and the game ports) and of the iroh relay (UDP 7842) with its own iptables
 # rules, so they are not here. The headscale role adds the rule for the Pangolin
 # network.
 ufw_rules:
@@ -85,6 +85,24 @@ pangolin_argus_target: 127.0.0.1
 # address only.
 pangolin_mnemosyne_site: mnemosyne
 pangolin_mnemosyne_target: 127.0.0.1
+# The basic WireGuard site of dionysus. Docker publishes each game server on the
+# tunnel address of the VM. group_vars/all holds the address.
+pangolin_dionysus_site: dionysus
+pangolin_dionysus_target: "{{ pangolin_dionysus_address }}"
+
+# The public ports of the game servers, on <server>.play.buildwithcaleb.com.
+# Gerbil publishes them, so UFW has no rule for them. The first port is for
+# mc-router on dionysus, which sends each Minecraft Java player to the server with
+# that name. A port with no game server gives no answer.
+pangolin_game_ports_first: 25565
+pangolin_game_ports_last: 25574
+pangolin_blueprint_port_ranges:
+  - key: game
+    name: Game
+    first: "{{ pangolin_game_ports_first }}"
+    last: "{{ pangolin_game_ports_last }}"
+    site: "{{ pangolin_dionysus_site }}"
+    hostname: "{{ pangolin_dionysus_target }}"
 
 # Pangolin resources. Headscale is not here: a Pangolin resource sends each
 # request through the Pangolin app, and Headscale must not depend on it.
@@ -96,6 +114,21 @@ pangolin_blueprint_resources:
       name: Audiobookshelf
       mode: http
       full-domain: audiobooks.buildwithcaleb.com
+      auth:
+        sso-enabled: false
+      targets:
+        - site: "{{ pangolin_typhon_site }}"
+          method: http
+          hostname: "{{ pangolin_typhon_target }}"
+          port: 80
+    # Calagopus logs in with Pocket ID or a password. Wings on dionysus calls it
+    # with no Pangolin login, so SSO is off. The first visitor of a new panel
+    # makes the admin account. So make the account before you apply this resource
+    # to an empty panel.
+    calagopus:
+      name: Calagopus
+      mode: http
+      full-domain: games.buildwithcaleb.com
       auth:
         sso-enabled: false
       targets:

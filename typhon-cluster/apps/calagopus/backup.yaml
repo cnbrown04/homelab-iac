@@ -1,0 +1,90 @@
+# Daily backup of the panel: dumps the Postgres database with pg_dump and copies
+# the assets into /lethe/k8s/calagopus/Backups on gaia. A restore needs the same
+# APP_ENCRYPTION_KEY, from calagopus.sops.yaml. This backup does not hold the
+# files of the game servers.
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: calagopus-backup
+spec:
+  schedule: "50 2 * * *"
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 2
+  failedJobsHistoryLimit: 2
+  jobTemplate:
+    spec:
+      activeDeadlineSeconds: 600
+      template:
+        metadata:
+          labels:
+            app: calagopus-backup
+        spec:
+          restartPolicy: OnFailure
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 1000
+            runAsGroup: 1000
+            seccompProfile:
+              type: RuntimeDefault
+          containers:
+            - name: backup
+              image: docker.io/library/postgres:18.7-alpine
+              command:
+                - /bin/sh
+                - -eu
+                - -c
+                - |
+                  rm -rf /backups/Backups/staging
+                  mkdir -p /backups/Backups/staging/storage
+                  pg_dump --format=custom --no-owner -f /tmp/calagopus.dump
+                  cp /tmp/calagopus.dump /backups/Backups/staging/calagopus.dump
+                  rm -f /tmp/calagopus.dump
+                  cp -r /storage/. /backups/Backups/staging/storage/
+                  rm -rf /backups/Backups/previous
+                  if [ -d /backups/Backups/current ]; then
+                    mv /backups/Backups/current /backups/Backups/previous
+                  fi
+                  mv /backups/Backups/staging /backups/Backups/current
+                  rm -rf /backups/Backups/previous
+                  echo "Backed up the Postgres and the assets of Calagopus."
+              env:
+                - name: PGHOST
+                  value: postgres
+                - name: PGPORT
+                  value: "5432"
+                - name: PGUSER
+                  value: calagopus
+                - name: PGDATABASE
+                  value: calagopus
+                - name: PGPASSWORD
+                  valueFrom:
+                    secretKeyRef:
+                      name: calagopus-postgres
+                      key: POSTGRES_PASSWORD
+              securityContext:
+                allowPrivilegeEscalation: false
+                capabilities:
+                  drop: [ALL]
+              resources:
+                requests:
+                  cpu: 50m
+                  memory: 128Mi
+                limits:
+                  memory: 512Mi
+              volumeMounts:
+                - name: storage
+                  mountPath: /storage
+                  readOnly: true
+                - name: backups
+                  mountPath: /backups
+                - name: tmp
+                  mountPath: /tmp
+          volumes:
+            - name: storage
+              persistentVolumeClaim:
+                claimName: storage
+            - name: backups
+              persistentVolumeClaim:
+                claimName: backups
+            - name: tmp
+              emptyDir: {}

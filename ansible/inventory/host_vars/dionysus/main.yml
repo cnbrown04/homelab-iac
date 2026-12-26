@@ -1,0 +1,25 @@
+---
+# The VM of the game servers on theia. Wings runs them in Docker, and the panel
+# of Calagopus in typhon controls Wings. The servers run mods of third parties,
+# so this host is not in the group homelab_backup: it must not hold the R2 keys
+# of the other hosts.
+
+ssh_hardening_allow_users:
+  - caleb
+  - iac-admin
+
+# The policy gives tag:games no way to a different node.
+tailscale_login_server: https://vpn.buildwithcaleb.com
+tailscale_tags:
+  - tag:games
+
+# The firewall of Tailscale drops the tunnel of Pangolin. games-firewall limits
+# the tailnet and the tunnel. See the role calagopus_wings.
+tailscale_netfilter_mode: "off"
+
+# The basic WireGuard site dionysus in Pangolin. It sends the game ports of hermes
+# to this VM. secrets.sops.yml holds pangolin_wireguard_private_key.
+pangolin_wireguard_address: "{{ pangolin_dionysus_address }}"
+
+# The weekly check for a necessary reboot. See the role reboot_if_needed.
+reboot_if_needed_calendar: "Sun *-*-* 03:50:00 America/Chicago"

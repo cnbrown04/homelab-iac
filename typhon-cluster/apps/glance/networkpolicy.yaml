@@ -188,6 +188,21 @@ spec:
         - ports:
             - port: "8080"
               protocol: TCP
+    - toEndpoints:
+        - matchLabels:
+            io.kubernetes.pod.namespace: calagopus
+            app: panel
+      toPorts:
+        - ports:
+            - port: "8000"
+              protocol: TCP
+    # Wings on dionysus.
+    - toCIDR:
+        - 10.0.1.20/32
+      toPorts:
+        - ports:
+            - port: "8080"
+              protocol: TCP
     # Proxmox API checks on atlas, gaia, hyperion, tartarus, and theia.
     - toCIDR:
         - 10.0.1.101/32

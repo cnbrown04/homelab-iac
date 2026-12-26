@@ -1,0 +1,18 @@
+---
+# mc-router gives each Minecraft Java server its own name on port 25565. It reads
+# the names from the labels of the containers.
+# A check run on a new host does not install Docker. Then the deploy skips.
+- name: Find Docker
+  ansible.builtin.stat:
+    path: /usr/bin/docker
+  register: calagopus_wings_docker
+
+- name: Deploy the Compose stack of mc-router
+  when: calagopus_wings_docker.stat.exists or not ansible_check_mode
+  ansible.builtin.include_role:
+    name: compose_stack
+  vars:
+    compose_stack_name: mc-router
+    compose_stack_source: "{{ playbook_dir }}/../stacks/mc-router"
+    compose_stack_environment:
+      ROUTER_UID: "{{ calagopus_wings_router_uid }}"

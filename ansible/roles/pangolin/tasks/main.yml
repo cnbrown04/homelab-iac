@@ -80,3 +80,4 @@
     compose_stack_environment:
       PANGOLIN_NETWORK_SUBNET: "{{ pangolin_network_subnet }}"
       PANGOLIN_NETWORK_GATEWAY: "{{ pangolin_network_gateway }}"
+      PANGOLIN_GAME_PORTS: "{{ pangolin_game_ports_first }}-{{ pangolin_game_ports_last }}"

@@ -1,0 +1,66 @@
+# The secrets of Calagopus. APP_ENCRYPTION_KEY encrypts the tokens of the nodes
+# and the OAuth secrets in the database. Without it, a backup is of no use.
+apiVersion: v1
+kind: Secret
+metadata:
+    name: calagopus
+type: Opaque
+stringData:
+    DATABASE_URL: ENC[AES256_GCM,data:euy3Dc6yY6TyK8dtUl7ZDg9t/RqV1b6rfZ+qcT/q1GpAdIbU8ihYQZJIn3kwzsSyZG7MAZgqOe9mK618+8qMChD3r0Pe6t6VatmkU/IKrtmqi7ke27xLgP0mjt4ZsaY=,iv:UeHYcpIX/Mvp5OA8WLL23lTN1eppUqFdm+wuKuT8KtU=,tag:49Z81uLvBT3LByWIwGNa2g==,type:str]
+    APP_ENCRYPTION_KEY: ENC[AES256_GCM,data:iRhhyQ2wVoLAsvmr5riXE7cdRZZ/EEpLIr/NPQ6Lebju8UuRQMCtFIMPatcMaeZhJNGBKO9s4QYBUYDa0DK9Tg==,iv:+FE6faTGnQHY7PCVnjhOgV+qTBoFrVBKeK7q96XhkqI=,tag:Jjg97pALtZfdSofprPY6CQ==,type:str]
+sops:
+    age:
+        - enc: |
+            -----BEGIN AGE ENCRYPTED FILE-----
+            YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBzTWJGM2xsY1NlUk8wM0Fi
+            V203Z3hJMjZRK0VpV0JpeHk4L0RIS08yckZnCjZCUHNZdW1PeHFVbVlzaGRFTVd4
+            OCtIalNkMzk3MnVpeTg0aU4rWkhXczgKLS0tIGNoM2MyTjBjaitzOWZpQ0luL1Jj
+            aG5jSzdCRHhjL05KTUtIU0xiSGlnMFEKQDh1oFSSxtk+j7KZnSNenHZA4NfekrTP
+            j/D9K+b9OYbesioMizcbVAg0SngPzijA3DmK/37vVOakb2f5yZcnfA==
+            -----END AGE ENCRYPTED FILE-----
+          recipient: age1dj7cjpt7nmnm89sn5e6evshkkc6zacga8eazkce5eww789clw9jq5tlp4d
+        - enc: |
+            -----BEGIN AGE ENCRYPTED FILE-----
+            YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBCYnpHT1owZERjbmdKKzFD
+            MzZ2bTVHeDZlbUtYZ282eXVXMFJNUG8zMEFnCmY4a0xLK1I3ZWhENzZTVHBuZWdI
+            eEV5YWxCUllzSTRrejRQdStjYnNLZncKLS0tIERvSDdrcU5VNXVkTnhLTnA0eEIv
+            NjAyVGtlVDdDTW9SeGdFOFdFYXNoVW8KidsEJQsf0Pzmk3JRiOPjCMRtaz1kR92Q
+            I+ncA7KOaHii2UvhDSGWiBXH3fPYGpDJ+ujEDGPmu7MKrWG5TkCEhQ==
+            -----END AGE ENCRYPTED FILE-----
+          recipient: age1zzl2a35end05nnw7ajecjyk3zz46azqjnhq09h63k9yjhznua3yqvqmcwk
+    encrypted_regex: ^(data|stringData)$
+    lastmodified: "2026-12-26T19:08:17Z"
+    mac: ENC[AES256_GCM,data:Xb/M1UPo+IjQpBC+44EKLn/lYeq2iV3ldJ3A0HMr0W50YAlqPEGBBIg5SJRkXjLUMcbomm3qJYUkhanm+Gy32h8vxDENu13922jgtN7tCeJyiQtGy0jGAaD4LkRKND0ce2t86TLjn741fxFXHHxn/7bqWNAkt25DWSE/f4AxPHQ=,iv:BX20p40nyCTNLk/QdtCxVZh8BVo3M/4QQ67nda/pFw8=,tag:d7TIPAgGjIvPuX5FkuGMxQ==,type:str]
+    version: 3.13.3
+---
+apiVersion: v1
+kind: Secret
+metadata:
+    name: calagopus-postgres
+type: Opaque
+stringData:
+    POSTGRES_PASSWORD: ENC[AES256_GCM,data:Eje6oEWCuB4cx2/M7o4Bg1DZrVe/YBjDcDb7+BM2qwhmTAi6URSOM0rwDCUcQwZU,iv:Ut9d9tPBdGqz/IdC/9v9qbkjnm7VH7MD7iofpmqd4qg=,tag:YbUkNhOqTvF5LUM8oQJBtA==,type:str]
+sops:
+    age:
+        - enc: |
+            -----BEGIN AGE ENCRYPTED FILE-----
+            YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBzTWJGM2xsY1NlUk8wM0Fi
+            V203Z3hJMjZRK0VpV0JpeHk4L0RIS08yckZnCjZCUHNZdW1PeHFVbVlzaGRFTVd4
+            OCtIalNkMzk3MnVpeTg0aU4rWkhXczgKLS0tIGNoM2MyTjBjaitzOWZpQ0luL1Jj
+            aG5jSzdCRHhjL05KTUtIU0xiSGlnMFEKQDh1oFSSxtk+j7KZnSNenHZA4NfekrTP
+            j/D9K+b9OYbesioMizcbVAg0SngPzijA3DmK/37vVOakb2f5yZcnfA==
+            -----END AGE ENCRYPTED FILE-----
+          recipient: age1dj7cjpt7nmnm89sn5e6evshkkc6zacga8eazkce5eww789clw9jq5tlp4d
+        - enc: |
+            -----BEGIN AGE ENCRYPTED FILE-----
+            YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBCYnpHT1owZERjbmdKKzFD
+            MzZ2bTVHeDZlbUtYZ282eXVXMFJNUG8zMEFnCmY4a0xLK1I3ZWhENzZTVHBuZWdI
+            eEV5YWxCUllzSTRrejRQdStjYnNLZncKLS0tIERvSDdrcU5VNXVkTnhLTnA0eEIv
+            NjAyVGtlVDdDTW9SeGdFOFdFYXNoVW8KidsEJQsf0Pzmk3JRiOPjCMRtaz1kR92Q
+            I+ncA7KOaHii2UvhDSGWiBXH3fPYGpDJ+ujEDGPmu7MKrWG5TkCEhQ==
+            -----END AGE ENCRYPTED FILE-----
+          recipient: age1zzl2a35end05nnw7ajecjyk3zz46azqjnhq09h63k9yjhznua3yqvqmcwk
+    encrypted_regex: ^(data|stringData)$
+    lastmodified: "2026-12-26T19:08:17Z"
+    mac: ENC[AES256_GCM,data:Xb/M1UPo+IjQpBC+44EKLn/lYeq2iV3ldJ3A0HMr0W50YAlqPEGBBIg5SJRkXjLUMcbomm3qJYUkhanm+Gy32h8vxDENu13922jgtN7tCeJyiQtGy0jGAaD4LkRKND0ce2t86TLjn741fxFXHHxn/7bqWNAkt25DWSE/f4AxPHQ=,iv:BX20p40nyCTNLk/QdtCxVZh8BVo3M/4QQ67nda/pFw8=,tag:d7TIPAgGjIvPuX5FkuGMxQ==,type:str]
+    version: 3.13.3

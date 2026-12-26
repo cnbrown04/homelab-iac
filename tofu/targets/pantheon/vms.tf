@@ -169,6 +169,34 @@ locals {
         }
       }
     }
+
+    # The game servers of Calagopus. Wings runs each server in Docker, and the
+    # panel in typhon controls Wings. Ansible configures it. See
+    # ansible/playbooks/dionysus.yml.
+    dionysus = {
+      node_name   = "theia"
+      vm_id       = 600
+      description = "The game servers of Calagopus, Ubuntu 24.04. OpenTofu manages this VM from homelab-iac."
+      protection  = true
+      tags        = ["games", "ubuntu"]
+      cpu_type    = "host"
+      cpu_cores   = 12
+      memory_mb   = 12288
+      # The image has no guest agent. Ansible installs it.
+      agent_wait_for_ip = false
+      disks             = [{ interface = "scsi0", datastore_id = "local-lvm", size = 200, import_from = proxmox_download_file.ubuntu["theia"].id }]
+      network_devices   = [{ bridge = "vmbr0" }]
+      initialization = {
+        datastore_id = "local-lvm"
+        ipv4_address = "10.0.1.20/24"
+        ipv4_gateway = "10.0.1.1"
+        dns_servers  = ["10.0.1.1"]
+        user_account = {
+          username = "iac-admin"
+          keys     = ["ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIP88BOfNMfJoF99u1UYpf3CDUGl5nv+Ovbh0B8fyaqTH"]
+        }
+      }
+    }
   }
 }
 

@@ -6,6 +6,10 @@ pangolin_acme_email: ""
 pangolin_server_secret: ""
 pangolin_network_subnet: 10.200.0.0/24
 pangolin_network_gateway: 10.200.0.1
+# Gerbil publishes these ports, and Traefik has an entry point for each one, for
+# TCP and for UDP. A resource in the blueprint gives a port its target.
+pangolin_game_ports_first: 25565
+pangolin_game_ports_last: 25574
 # renovate: datasource=github-releases depName=fosrl/badger
 pangolin_badger_version: v1.8.0
 

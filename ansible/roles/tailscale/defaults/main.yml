@@ -14,3 +14,8 @@ tailscale_advertise_routes: []
 # Use the subnet routes of the other nodes. The policy of Headscale still limits
 # each connection.
 tailscale_accept_routes: false
+
+# With "on", tailscaled adds its own firewall rules. One rule drops each packet
+# from 100.64.0.0/10 that does not come from the tailnet, and the tunnel of
+# Pangolin also uses this range. With "off", the host needs its own firewall.
+tailscale_netfilter_mode: "on"

@@ -1,0 +1,20 @@
+# Ansible writes this file. It is the unit of "wings service-install". Wings
+# needs root for the Docker socket and the files of the servers.
+[Unit]
+Description=Calagopus Wings, the daemon of the game servers
+After=docker.service games-firewall.service
+Requires=docker.service games-firewall.service
+PartOf=docker.service
+StartLimitIntervalSec=180
+StartLimitBurst=30
+
+[Service]
+User=root
+KillMode=process
+LimitNOFILE=4096
+ExecStart=/usr/local/bin/wings
+Restart=on-failure
+RestartSec=5s
+
+[Install]
+WantedBy=multi-user.target

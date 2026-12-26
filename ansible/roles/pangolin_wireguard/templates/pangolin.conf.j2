@@ -1,0 +1,11 @@
+# Ansible writes this file. The peer is Gerbil on hermes.
+[Interface]
+Address = {{ pangolin_wireguard_address }}/32
+PrivateKey = {{ pangolin_wireguard_private_key }}
+MTU = {{ pangolin_wireguard_mtu }}
+
+[Peer]
+PublicKey = {{ pangolin_wireguard_server_public_key }}
+AllowedIPs = {{ pangolin_wireguard_server_address }}/32
+Endpoint = {{ pangolin_wireguard_server_endpoint }}
+PersistentKeepalive = 5

@@ -84,6 +84,14 @@
       "groupSlug": "safe-updates"
     },
     {
+      "description": "The panel of Calagopus and Wings must have the same version, so the panel keeps its own pull request. Before the merge, change calagopus_wings_version and calagopus_wings_checksum in the same branch.",
+      "matchPackageNames": [
+        "docker.io/calagopus/panel"
+      ],
+      "groupName": "calagopus",
+      "groupSlug": "calagopus"
+    },
+    {
       "description": "Pangolin Enterprise Edition tags have the form ee-<version>",
       "matchDatasources": [
         "docker"

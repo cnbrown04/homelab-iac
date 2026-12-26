@@ -4,6 +4,7 @@ kind: Kustomization
 resources:
   - audiobookshelf
   - buildkit
+  - calagopus
   - chaptarr
   - filebrowser
   - gitea

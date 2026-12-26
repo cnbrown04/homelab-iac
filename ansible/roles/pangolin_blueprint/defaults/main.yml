@@ -7,4 +7,8 @@ pangolin_blueprint_org_id: ""
 pangolin_blueprint_api_key: ""
 # The blueprint, as data. See https://docs.pangolin.net/manage/blueprints.
 pangolin_blueprint_resources: {}
+# Ranges of raw ports. Each port gets one TCP and one UDP resource, and the
+# target has the same port. Each item has key, name, first, last, site, and
+# hostname. Traefik needs an entry point for each port. See the role pangolin.
+pangolin_blueprint_port_ranges: []
 pangolin_blueprint_integration_port: 3003

@@ -131,6 +131,7 @@ Always refer to a machine by its hostname, not by its provider.
 | `mnemosyne` | File server VM on `gaia` (VMID `200`), Debian 13. Runs Samba and OpenCloud. | `10.0.1.16` | MagicDNS |
 | `argus` | SIEM VM on `tartarus` (VMID `400`), Ubuntu 24.04. Runs Wazuh. | `10.0.1.18` | MagicDNS |
 | `daedalus` | VM of the coding agents on `hyperion` (VMID `300`), Ubuntu 24.04. Runs the daemon of Multica. | `10.0.1.19` | MagicDNS |
+| `dionysus` | VM of the game servers on `theia` (VMID `600`), Ubuntu 24.04. Runs Wings of Calagopus and mc-router. | `10.0.1.20` | MagicDNS |
 
 `theia` and `hyperion` have Intel AMT (Standard Manageability, no KVM), for
 power control only. The web UI is at `https://10.0.1.221:16993` (`theia`) and
@@ -327,6 +328,29 @@ the cluster.
     app cannot forward a WebSocket.
   - Postgres (with pgvector) and the uploads are on `local-path`. A daily
     CronJob copies them to `/lethe/k8s/multica/Backups`.
+- Calagopus is at `games.buildwithcaleb.com`, with no Pangolin login. It is
+  the panel for the game servers. The owner chose it on 26 December 2026.
+  - The game servers do not run in `typhon`. Wings on the VM `dionysus` runs
+    them. The panel calls Wings at `http://10.0.1.20:8080`. Wings calls the panel
+    at its public name.
+  - The browser of a user reaches Wings through the panel
+    (`APP_ENABLE_WINGS_PROXY`), so Wings has no public name.
+  - The panel and Wings must have the same version. Change the image in
+    `panel.yaml` with `calagopus_wings_version` and `calagopus_wings_checksum` in
+    the role `calagopus_wings`. Then run the playbook of `dionysus`. Do not
+    upgrade Wings from the panel.
+  - The database holds the settings, the nodes, and the OAuth provider, not this
+    repository. The Pocket ID client is `calagopus`.
+  - The first visitor of an empty panel makes the admin account, and a new panel
+    lets each visitor register. So delete its Pangolin resource before you empty
+    its database.
+  - The OAuth provider makes an account for each user of Pocket ID, also when
+    registration is off. The option "Only allow Login" stops this.
+  - If the password is lost, run `kubectl -n calagopus exec -it deploy/panel --
+    panel-rs users reset-password`.
+  - Postgres and the assets are on `local-path`. A daily CronJob copies them to
+    `/lethe/k8s/calagopus/Backups`. A restore needs the same
+    `APP_ENCRYPTION_KEY`, from `calagopus.sops.yaml`.
 - Gitea is at `git.buildwithcaleb.com`, with no Pangolin login. It holds
   private repositories and pull mirrors of GitHub. GitHub stays the source of
   `homelab-iac`. The owner chose this on 22 December 2026.
@@ -603,7 +627,7 @@ the cluster.
   `wazuh_agent_version` together. Upgrade the server first, because an agent
   must not be newer than the manager.
 - The role `wazuh_agent` puts the agent on the Proxmox nodes, `mnemosyne`,
-  and `hermes`. Each agent sends its events to `10.0.1.18` on TCP `1514`, and
+  `dionysus`, and `hermes`. Each agent sends its events to `10.0.1.18` on TCP `1514`, and
   enrolls on TCP `1515` with `wazuh_enrollment_password`. `argus` has no agent,
   because the manager watches its own host. Talos nodes get no agent.
 - `hermes` joins the tailnet as `tag:hermes` only for Wazuh. Its Wazuh agent
@@ -660,6 +684,55 @@ the cluster.
 - `agent` runs Docker without root. mise installs the agents and the
   languages, and `agent-tools-upgrade.timer` upgrades them each Sunday at
   02:30 CT.
+- Run its playbook by hand. No pipeline reaches it.
+
+### The game server VM `dionysus`
+
+- `dionysus` has 12 vCPU, 12 GiB of RAM, and a disk of 200 GB. `theia` has 16
+  GiB of RAM, so it has no space for one more large VM.
+- The role `calagopus_wings` installs Wings and its firewall. Wings runs each
+  game server in Docker. The panel writes `/etc/calagopus-wings/config.yml` when
+  the owner pairs the node. The files of the servers are in
+  `/var/lib/calagopus-wings`.
+- Each game server has its own name, `<server>.play.buildwithcaleb.com`. The
+  owner chose this on 26 December 2026. The wildcard DNS record gives each name.
+  - The public ports are `25565` to `25574`, TCP and UDP. The path is Gerbil,
+    Traefik, the Pangolin site `dionysus`, and Docker.
+  - Port `25565` is for mc-router (`ansible/stacks/mc-router/`). So do not make
+    an allocation with this port. The servers use `25566` to `25574`.
+  - A Minecraft Java player gives the name only, with no port. Minecraft Java
+    sends the name, and mc-router sends the player to the server with that name.
+    The admin sets two labels on the server in the panel: `mc-router.host` is the
+    name, and `mc-router.port` is the port of the allocation. A change starts to
+    work at the next start of the server.
+  - Other games do not send the name. So a player gives the name and the port. The
+    port selects the server, and each name works.
+  - Make each allocation in the panel with the IP `0.0.0.0` and the alias
+    `<server>.play.buildwithcaleb.com`.
+  - Do not add an SRV record below `play.buildwithcaleb.com`. It stops the
+    wildcard for `play` and for that server.
+  - mc-router reads the containers through a proxy of the Docker socket, which
+    refuses each write. `games-firewall` lets its user (`25565`) reach the
+    containers only.
+  - A game server does not see the IP of a player. So a ban by IP does not work.
+  - `pangolin_game_ports_first` and `pangolin_game_ports_last` in
+    `host_vars/hermes` set the range. Gerbil, Traefik, and the blueprint use
+    them. A change starts Gerbil again, which stops each public service for a
+    moment.
+- A game server runs mods of third parties. The firewall (`games-firewall`)
+  blocks the LAN, the tailnet, and IPv6 for each container. `tag:games` is the
+  source of no grant. Ask the owner before you give the game servers more.
+- The Pangolin site `dionysus` is a basic WireGuard site (the role
+  `pangolin_wireguard`). `pangolin_dionysus_address` in `group_vars/all` holds its
+  tunnel address, for the tunnel and for the blueprint.
+  - The firewall of Tailscale drops each packet of this tunnel to the host, because
+    the tunnel uses `100.64.0.0/10`. So `tailscale_netfilter_mode` is `off` here, and
+    `games-firewall` limits the tailnet and the tunnel.
+  - The tunnel reaches mc-router and the ports of the game servers only.
+- SFTP is on port `2022`, on the LAN and the tailnet only.
+- The files of the game servers have no backup out of the VM. Do not add
+  `dionysus` to the group `homelab_backup`, because the group gives the R2 keys of
+  the other hosts.
 - Run its playbook by hand. No pipeline reaches it.
 
 ### The UPS of `pantheon`
@@ -822,6 +895,9 @@ These decisions are closed. Ask the owner before you re-open one.
     Administrator. `pocketid` is the default realm on the login page.
     `root@pam` stays as the fallback login. Run the role by hand: no pipeline
     reaches the nodes.
+13. **Use a basic WireGuard site for Pangolin, not Newt.** Use Newt only when
+    WireGuard cannot do the job, for example in Home Assistant OS. The owner chose
+    this on 26 December 2026. `argus` and `mnemosyne` still use Newt.
 
 ### The repository
 
@@ -830,7 +906,7 @@ tofu/modules/{vm,lxc}/      # one guest each
 tofu/targets/{atlas,pantheon}/  # one root and one state each; guests are data in vms.tf and containers.tf
 tofu/targets/asphodel/      # the PlanetScale Postgres asphodel; databases are data in databases.tf
 ansible/inventory/          # hosts.yml, group_vars/{all,proxmox_nodes}, host_vars/hermes
-ansible/playbooks/          # site, hermes, headscale, hermes_tailnet, pangolin_resources, stacks, proxmox_nodes, proxmox_bootstrap, mnemosyne, argus, daedalus, vm_retire
+ansible/playbooks/          # site, hermes, headscale, hermes_tailnet, pangolin_resources, stacks, proxmox_nodes, proxmox_bootstrap, mnemosyne, argus, daedalus, dionysus, vm_retire
 ansible/roles/              # one job each
 ansible/stacks/             # Compose files
 secrets/tofu.sops.yaml      # R2 keys, state passphrase, Proxmox API tokens, PlanetScale service token
@@ -852,7 +928,7 @@ new resource block.
 
 To make a VM of `pantheon` again, run `mise run rebuild -- <host>`. The VM
 needs an entry in `vms.tf` and a playbook `<host>.yml`. The script refuses the
-protected stateful VMs `mnemosyne` and `argus`. It plans the replacement and
+protected stateful VMs `mnemosyne`, `argus`, and `dionysus`. It plans the replacement and
 asks for the name of the VM. Then it applies the plan, deletes the old node in
 Headscale and the old agent in Wazuh (`playbooks/vm_retire.yml`), trusts the
 new host key, and runs the playbook. It deletes the disk of the VM.
@@ -978,6 +1054,7 @@ mise run plan:pantheon
   | `ansible/inventory/host_vars/hermes/secrets.sops.yml` | The secrets of the services on `hermes`, the backup keys |
   | `ansible/inventory/host_vars/mnemosyne/secrets.sops.yml` | The password of each Samba user, the secret of the Newt site `mnemosyne` |
   | `ansible/inventory/host_vars/argus/secrets.sops.yml` | The Wazuh OIDC client secret and the secret of the Newt site `argus` |
+  | `ansible/inventory/host_vars/dionysus/secrets.sops.yml` | The private key of the WireGuard site `dionysus` |
   | `secrets/typhon-age-key.sops.yaml` | The private age key of `typhon`. Flux uses it as the secret `sops-age`. |
   | `typhon-cluster/talos/talsecret.sops.yaml` | The secrets of Talos. The owner key only. |
 

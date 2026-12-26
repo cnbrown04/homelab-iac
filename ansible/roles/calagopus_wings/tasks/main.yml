@@ -1,0 +1,43 @@
+---
+- name: Check the host of Wings
+  ansible.builtin.assert:
+    that:
+      - ansible_facts['architecture'] == "x86_64"
+    fail_msg: "The host must be x86_64."
+
+# The firewall comes first, so no game server runs without it.
+- name: Limit the network of the game servers
+  ansible.builtin.import_tasks: firewall.yml
+
+- name: Install Wings
+  ansible.builtin.get_url:
+    url: "https://github.com/calagopus/wings/releases/download/release-{{ calagopus_wings_version }}/wings-rs-x86_64-linux"
+    dest: /usr/local/bin/wings
+    checksum: "{{ calagopus_wings_checksum }}"
+    owner: root
+    group: root
+    mode: "0755"
+  notify: Restart Wings
+
+- name: Write the service of Wings
+  ansible.builtin.copy:
+    src: wings.service
+    dest: /etc/systemd/system/wings.service
+    owner: root
+    group: root
+    mode: "0644"
+  notify: Restart Wings
+
+# With no /etc/calagopus-wings/config.yml, Wings writes a pairing code to its
+# journal and waits for the panel. The panel then writes the file. A check run
+# does not write the service file, so the unit does not exist.
+- name: Start and enable Wings
+  ansible.builtin.systemd_service:
+    name: wings
+    enabled: true
+    state: started
+    daemon_reload: true
+  when: not ansible_check_mode
+
+- name: Route the players of Minecraft by the name of the server
+  ansible.builtin.import_tasks: router.yml

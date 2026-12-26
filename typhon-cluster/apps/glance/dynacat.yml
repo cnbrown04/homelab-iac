@@ -1003,6 +1003,10 @@ pages:
                 url: https://patchbay.buildwithcaleb.com
                 check-url: http://patchbay.patchbay.svc.cluster.local/healthz
                 icon: mdi:phone-classic
+              - title: Calagopus
+                url: https://games.buildwithcaleb.com
+                check-url: http://panel.calagopus.svc.cluster.local/api/settings
+                icon: auto-invert sh:calagopus-dark
 
           # check-url tests the service on the network of the homelab, where
           # the cluster can reach it.
@@ -1074,6 +1078,18 @@ pages:
                 check-url: https://10.0.1.18
                 allow-insecure: true
                 icon: di:wazuh
+
+          # The game server VM on theia, outside the cluster. Wings gives 401 with
+          # no token.
+          - type: monitor
+            title: Games
+            cache: 1m
+            sites:
+              - title: Wings
+                url: https://games.buildwithcaleb.com/admin/nodes
+                check-url: http://10.0.1.20:8080/api/system
+                alt-status-codes: [401]
+                icon: auto-invert sh:calagopus-dark
 
           # Home Assistant OS runs on atlas, outside the cluster.
           - type: monitor
@@ -1158,6 +1174,9 @@ pages:
               - karakeep-app/karakeep
               - we-promise/sure
               - multica-ai/multica
+              - calagopus/panel
+              - calagopus/wings
+              - itzg/mc-router
               - siderolabs/talos
               - fosrl/pangolin
               - juanfont/headscale
