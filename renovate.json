@@ -105,14 +105,18 @@
       "versioning": "regex:^(?<major>\\d+)\\.(?<minor>\\d+)\\.(?<patch>\\d{8})-(?<build>\\d{6})$"
     },
     {
-      "description": "Silo has no release yet. Each build of main has the tag build-<number>. A build can change the database, so it keeps its own pull request.",
+      "description": "Silo has no release yet. Each build of main has the tag build-<number>. A build can change the database, so it keeps its own pull request. Silo makes many builds each day, so Renovate updates it on Monday only.",
       "matchDatasources": [
         "docker"
       ],
       "matchPackageNames": [
         "ghcr.io/silo-server/silo-server"
       ],
-      "versioning": "regex:^build-(?<major>\\d+)$"
+      "versioning": "regex:^build-(?<major>\\d+)$",
+      "schedule": [
+        "* 0-5 * * 1"
+      ],
+      "updateNotScheduled": false
     },
     {
       "description": "A stable Sure tag has the form <version> or <version>-hotfix.<n>. The alpha and rc tags do not match, so Renovate skips them.",
