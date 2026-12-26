@@ -708,6 +708,11 @@ the cluster.
     keys at the URL. So a copy on GitHub does not change the access.
   - Do not put the key of `iac-admin` on GitHub. A key
     on GitHub can also push to the repositories of the owner.
+  - The user `agent` on `daedalus` has its own key, on the GitHub and Gitea
+    accounts of the owner. So the agents can push to each repository, also to
+    `homelab-iac`. The owner chose this on 25 December 2026. `owner_user` refuses
+    this key (`owner_user_agent_ssh_key`), so it logs in to no host. After a
+    rebuild of `daedalus`, change the key there first, and then on the accounts.
 - On `mnemosyne`, `caleb` is also the Samba user. The Samba role does not
   change the account.
 

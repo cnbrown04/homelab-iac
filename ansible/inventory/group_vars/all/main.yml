@@ -45,5 +45,7 @@ owner_user_name: caleb
 owner_user_ssh_keys_url: https://github.com/cnbrown04.keys
 owner_user_extra_ssh_keys: []
 # The role drops these keys from the keys at the URL. So a copy on GitHub
-# does not let the key of iac-admin log in as the owner.
-owner_user_refused_ssh_keys: "{{ admin_user_ssh_keys + admin_user_extra_ssh_keys }}"
+# does not let the key of iac-admin log in as the owner. The key of the coding
+# agents on daedalus is also on GitHub, and must not log in to a host.
+owner_user_agent_ssh_key: ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIG7xNtxj6U5k3oROf3YUWjjHlM4s/pbD4PZuE1nO2D42 agent@daedalus
+owner_user_refused_ssh_keys: "{{ admin_user_ssh_keys + admin_user_extra_ssh_keys + [owner_user_agent_ssh_key] }}"
