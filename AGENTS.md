@@ -138,6 +138,10 @@ power control only. The web UI is at `https://10.0.1.221:16993` (`theia`) and
 `https://10.0.1.222:16993` (`hyperion`), with the user `admin`. AMT uses TLS
 only, and the tailnet does not reach it.
 
+`gaia` has an iDRAC at `https://10.0.1.121`, with a virtual console. Use it when
+the network of `gaia` is down. The network card of `gaia` is a Dell NWMNX, since
+29 December 2026. `vmbr0` uses its RJ45 port `eno3`, at 1 Gbit/s.
+
 Proxmox VE is 9.3 on Debian trixie. The `pantheon` cluster runs the Talos
 Kubernetes cluster `typhon`.
 The web UI of each node is at `https://<host>.vnet.buildwithcaleb.com`, with a
@@ -1200,6 +1204,13 @@ mise run plan:pantheon
   disk shows 512-byte sectors, so a pool made in a VM has its GPT at byte
   512. The host looks at byte 4096 and finds no partition. Do not wipe the
   disk. Write a new GPT with the same partition in bytes.
+- The Proxmox installer ties each name `nic<number>` to a MAC address, in
+  `/usr/local/lib/systemd/network/`. So a new network card gets a different name,
+  and `vmbr0` has no port. Ansible does not manage `bridge-ports`. Set the new
+  name in `/etc/network/interfaces` from the console, then run `ifreload -a`.
+- The SFP+ ports of `gaia` (BCM57412, driver `bnxt_en`) are not tested. Reports on
+  the Proxmox forum say that this chip loses its network with the kernel
+  `7.0.14-20-pve`. Test the ports before you move `vmbr0` to them.
 
 ### Open work
 
