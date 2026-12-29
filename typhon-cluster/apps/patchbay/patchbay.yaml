@@ -78,7 +78,7 @@ spec:
         # RustPBX listens on loopback only. It has no user list of its own: it
         # asks Patchbay for each phone. So it needs no permanent storage.
         - name: rustpbx
-          image: ghcr.io/restsend/rustpbx@sha256:2707982a572741c356d87ff0b785bfdd806b96b0d599dd59a7d5f5cbf075ee69
+          image: ghcr.io/restsend/rustpbx@sha256:c98d32e2b603fd0b0b5a4942d27f78ea6b6d17272055fb5435891c7c2b455e4c
           args: ["--conf", "/etc/rustpbx/config.toml"]
           securityContext:
             allowPrivilegeEscalation: false
