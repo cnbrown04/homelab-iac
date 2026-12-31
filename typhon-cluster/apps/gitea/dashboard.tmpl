@@ -1,10 +1,18 @@
 {{/*
 The home page of a signed-in user, with a layout like the home page of GitHub.
 themes.sh installs it as templates/user/dashboard/dashboard.tmpl. It replaces
-the page of Gitea 28, and also serves the dashboard of an organization.
+the page of Gitea 29, and also serves the dashboard of an organization.
 The colors come from the variables of the theme, so each theme works.
 */}}
 {{template "base/head" .}}
+{{/*
+Gitea 29 has two tabs, and gives the feed and the heatmap to the tab "activity"
+only. A page number always selects this tab, so this changes no user setting.
+*/}}
+{{if ne .DashboardTab "activity"}}
+<script nonce="{{ctx.CspScriptNonce}}">window.location.replace('?page=1');</script>
+<noscript><a href="?page=1">{{ctx.Locale.Tr "home.dashboard_tab_activity"}}</a></noscript>
+{{else}}
 {{$isOrg := .ContextUser.IsOrganization}}
 {{$base := AppSubUrl}}
 {{if $isOrg}}{{$base = .ContextUser.OrganisationLink}}{{end}}
@@ -154,6 +162,11 @@ The colors come from the variables of the theme, so each theme works.
 		padding: 0;
 	}
 	.home-heatmap { padding: var(--home-pad); }
+	/* This page shows the two tabs of Gitea together. */
+	.dashboard-navbar-links [data-url*="/dashboard_tab"] { display: none !important; }
+	/* The heatmap puts its menu of years here. */
+	.home-card-header #heatmap-year-nav { margin-left: auto; font-size: 12px; font-weight: 400; }
+	.home-card-header #heatmap-year-nav .item { padding: 0; }
 	.home-heatmap .divider { display: none; }
 	.home-heatmap #user-heatmap > div { background: none !important; box-shadow: none !important; padding: 0 !important; }
 	.page-content.dashboard.feeds .home-feed #activity-feed > .item { padding: 12px var(--home-pad); }
@@ -232,7 +245,7 @@ The colors come from the variables of the theme, so each theme works.
 
 				{{if .EnableHeatmap}}
 				<section class="home-card">
-					<div class="home-card-header">{{svg "octicon-graph"}} Contributions</div>
+					<div class="home-card-header">{{svg "octicon-graph"}} Contributions{{if not (or $isOrg .Orgs)}}<div id="heatmap-year-nav"></div>{{end}}</div>
 					<div class="home-heatmap">{{template "user/heatmap" .}}</div>
 				</section>
 				{{end}}
@@ -240,11 +253,7 @@ The colors come from the variables of the theme, so each theme works.
 				<section class="home-card">
 					<div class="home-card-header">{{svg "octicon-pulse"}} Recent activity</div>
 					<div class="home-feed">
-						{{if .Page.Paginator.TotalPages}}
-							{{template "user/dashboard/feeds" .}}
-						{{else}}
-							{{template "user/dashboard/guide" .}}
-						{{end}}
+						{{template "user/dashboard/feeds" .}}
 					</div>
 				</section>
 			</div>
@@ -282,12 +291,9 @@ The colors come from the variables of the theme, so each theme works.
 <script nonce="{{ctx.CspScriptNonce}}" type="module">
 // The template gets no issues and no mirrors, so the page asks Gitea for them.
 const limit = 5;
-const isOrg = {{$isOrg}};
-const owner = {{.ContextUser.Name}};
+const base = {{$base}};
 const ownerId = {{.ContextUser.ID}};
-// The search for issues has no "or", so each filter is one request.
-const filters = isOrg ? [{owner}] : [{owner}, {created: 'true'}, {assigned: 'true'}, {review_requested: 'true'}];
-
+const ICONS = ['octicon-git-pull-request-draft', 'octicon-git-pull-request', 'octicon-issue-opened'];
 const icon = (name) => document.querySelector('#home-icons').content.querySelector(`.${name}`).cloneNode(true);
 
 function element(tag, className, ...children) {
@@ -309,26 +315,24 @@ function row(href, ...children) {
 	return element('li', '', link);
 }
 
-function label({name, color}) {
-	const el = element('span', 'home-label', name);
-	el.style.setProperty('--home-label-color', `#${color}`);
+function label(source) {
+	const el = element('span', 'home-label', source.textContent.trim());
+	el.style.setProperty('--home-label-color', source.style.backgroundColor);
 	return el;
 }
 
-function issueRow(issue) {
-	const time = document.createElement('relative-time');
-	time.setAttribute('datetime', issue.updated_at);
-	time.setAttribute('prefix', '');
-	let name = 'octicon-issue-opened';
-	if (issue.pull_request) name = issue.pull_request.draft ? 'octicon-git-pull-request-draft' : 'octicon-git-pull-request';
+function issueRow(item) {
+	const link = item.querySelector('a.list-item-large-title');
 	const text = element('div', 'home-item-text',
-		element('div', 'home-item-title', issue.title),
-		element('div', 'home-item-meta', `${issue.repository.full_name}#${issue.number} · `, time),
+		element('div', 'home-item-title', link.textContent.trim()),
+		element('div', 'home-item-meta', item.querySelector('a.index').textContent.trim(), ' · opened ', item.querySelector('.item-body relative-time') ?? ''),
 	);
-	if (issue.labels?.length) text.append(element('div', 'home-item-labels', ...issue.labels.map(label)));
-	const parts = [icon(name), text];
-	if (issue.comments) parts.push(element('div', 'home-comments', icon('octicon-comment'), String(issue.comments)));
-	return row(issue.html_url, ...parts);
+	const labels = [...item.querySelectorAll('.labels-list .ui.label')];
+	if (labels.length) text.append(element('div', 'home-item-labels', ...labels.map(label)));
+	const parts = [icon(ICONS.find((name) => item.querySelector(`.item-leading .${name}`)) ?? ICONS[0]), text];
+	const comments = item.querySelector('.octicon-comment')?.parentElement.textContent.trim();
+	if (comments) parts.push(element('div', 'home-comments', icon('octicon-comment'), comments));
+	return row(link.getAttribute('href'), ...parts);
 }
 
 // The search for repositories gives no avatars. The page "Explore" has them, so
@@ -377,11 +381,18 @@ const addAvatars = () => repoList.querySelectorAll('.dashboard-repos .repo-list-
 new MutationObserver(addAvatars).observe(repoList, {childList: true, subtree: true});
 addAvatars();
 
+// The API of Gitea does not know the user of this page, and gives public issues
+// only. So this reads the pages "Issues" and "Pull Requests", as they are.
 async function searchIssues(type) {
-	const found = await Promise.all(filters.map((filter) => getJson('/issues/search', {type, state: 'open', limit: '50', ...filter})));
-	const issues = [...new Map(found.flatMap(({data}) => data).map((issue) => [issue.id, issue])).values()]
-		.sort((a, b) => new Date(b.updated_at) - new Date(a.updated_at));
-	return {total: issues.length, rows: issues.slice(0, limit).map(issueRow)};
+	const path = `${base}/${type}`;
+	const resp = await fetch(`${path}?type=your_repositories&state=open&sort=recentupdate`);
+	if (!resp.ok) throw new Error(`${path} failed: ${resp.status}`);
+	const doc = new DOMParser().parseFromString(await resp.text(), 'text/html');
+	const list = doc.querySelector('#issue-list');
+	if (!list) throw new Error(`${path} has no list`);
+	const items = [...list.querySelectorAll(':scope > .item')].filter((item) => item.querySelector('a.list-item-large-title'));
+	const open = [...doc.querySelectorAll('a.item.active[href*="state=open"]')].map((el) => /^[\d,.]+/.exec(el.textContent.trim())?.[0]).find(Boolean);
+	return {total: open === '0' ? '' : open ?? items.length, rows: items.slice(0, limit).map(issueRow)};
 }
 
 async function searchMirrors() {
@@ -406,4 +417,5 @@ for (const card of document.querySelectorAll('.home [data-search]')) {
 	});
 }
 </script>
+{{end}}
 {{template "base/footer" .}}

@@ -15,16 +15,16 @@ custom=${GITEA_CUSTOM:-/var/lib/gitea/custom}
 stamp="$custom/themes.sha256"
 self=$(sha256sum "$0" | cut -d ' ' -f 1)
 
-# The home page of a signed-in user. Its template is for Gitea 28 only, and a wrong
+# The home page of a signed-in user. Its template is for Gitea 29 only, and a wrong
 # template can stop Gitea. So a different major version gets the page of Gitea.
 # git holds each template, so the folder has no other files.
 rm -rf "$custom/templates"
 case $(gitea --version) in
-  "gitea version 28."*)
+  "gitea version 29."*)
     mkdir -p "$custom/templates/user/dashboard"
     cp /scripts/dashboard.tmpl "$custom/templates/user/dashboard/dashboard.tmpl"
     ;;
-  *) echo "dashboard.tmpl is for Gitea 28. Gitea uses its own home page." >&2 ;;
+  *) echo "dashboard.tmpl is for Gitea 29. Gitea uses its own home page." >&2 ;;
 esac
 
 if [ "$(cat "$stamp" 2>/dev/null)" = "$self" ]; then
