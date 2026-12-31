@@ -40,7 +40,7 @@ spec:
         # https://git.buildwithcaleb.com/user/oauth2/Cerberus/callback
         - name: login-source
           # Write the full image on each line. Renovate does not read a YAML anchor.
-          image: docker.io/gitea/gitea:28.5.0-rootless
+          image: docker.io/gitea/gitea:29.0.0-rootless
           command:
             - /usr/local/bin/docker-entrypoint.sh
             - /bin/sh
@@ -164,7 +164,7 @@ spec:
               mountPath: /tmp
         # The themes stay on the volume "data", so a start needs no internet.
         - name: themes
-          image: docker.io/gitea/gitea:28.5.0-rootless
+          image: docker.io/gitea/gitea:29.0.0-rootless
           command: [/bin/sh, /scripts/themes.sh]
           securityContext: *container-security
           volumeMounts:
@@ -177,7 +177,7 @@ spec:
               mountPath: /tmp
       containers:
         - name: gitea
-          image: docker.io/gitea/gitea:28.5.0-rootless
+          image: docker.io/gitea/gitea:29.0.0-rootless
           env: *env
           envFrom: *env-from
           ports:
