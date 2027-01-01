@@ -11,3 +11,18 @@ spec:
   resources:
     requests:
       storage: 25Gi
+---
+# The tools that build an iOS app: the iOS SDK of Apple, the Swift toolchain, and
+# accord. scripts/ios-tools.sh writes them, and a job with the label "ios" reads
+# them at /opt/ios. Do not put them in an image, because the registry of Gitea
+# gives each image to a visitor with no login.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: ios-tools
+spec:
+  accessModes: [ReadWriteOnce]
+  storageClassName: local-path
+  resources:
+    requests:
+      storage: 15Gi

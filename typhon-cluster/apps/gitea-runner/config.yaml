@@ -12,12 +12,14 @@ runner:
     BUILDKIT_ENDPOINT: tcp://buildkitd.buildkit.svc.cluster.local:1234
   # Each tag has no version, so a job always gets the newest packages. The
   # label ubuntu-kvm gives /dev/kvm to an unprivileged pod, so a job can boot a
-  # VM for tests that need Docker or systemd.
+  # VM for tests that need Docker or systemd. The label ios gives the tools that
+  # build an iOS app. See storage.yaml.
   labels:
     - ubuntu-latest:kubernetes://docker.io/gitea/runner-images:ubuntu-latest
     - ubuntu-24.04:kubernetes://docker.io/gitea/runner-images:ubuntu-24.04
     - ubuntu-26.04:kubernetes://docker.io/gitea/runner-images:ubuntu-26.04
     - ubuntu-kvm:kubernetes://docker.io/gitea/runner-images:ubuntu-24.04
+    - ios:kubernetes://docker.io/gitea/runner-images:ubuntu-26.04
   default_image: docker.io/gitea/runner-images:ubuntu-latest
 
 cache:
@@ -77,6 +79,19 @@ kubernetes:
                 memory: 5Gi
                 ephemeral-storage: 30Gi
                 squat.ai/kvm: "1"
+    ios:
+      spec:
+        containers:
+          - name: job
+            volumeMounts:
+              - name: ios-tools
+                mountPath: /opt/ios
+                readOnly: true
+        volumes:
+          - name: ios-tools
+            persistentVolumeClaim:
+              claimName: ios-tools
+              readOnly: true
 
 # The health endpoints /healthz and /readyz.
 metrics:

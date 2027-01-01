@@ -397,7 +397,15 @@ the cluster.
     privileged. The owner chose no privileged pods on 24 December 2026. Talos
     allows user namespaces on `typhon-w-5` only.
   - A job has no Docker daemon. So a Docker action and a `docker://` step do
-    not work. An iOS or macOS job stays on GitHub.
+    not work. A job that needs Xcode, for example `multica-ios.yml`, stays on
+    GitHub.
+  - A job with the label `ios` builds an iOS app on Linux, with no Xcode. The
+    owner chose this on 1 January 2027, for personal use only. Hypnos uses it.
+    - The job reads the iOS SDK, the Swift toolchain, and `accord` at `/opt/ios`,
+      from the claim `ios-tools`. Do not put them in an image, because each image
+      in the registry is public.
+    - After an update of the SDK on the desktop, run `scripts/ios-tools.sh`. It
+      writes the tools to the claim.
   - A job with the label `ubuntu-kvm` gets `/dev/kvm` through
     `kvm-device-plugin` (`squat.ai/kvm`, one job at a time), with no privileged
     container. It can boot a temporary QEMU VM for tests that need Docker or
